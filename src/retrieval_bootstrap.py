@@ -37,7 +37,7 @@ def create_retrieval_service(
     client = create_client(
         str(settings.url),
         settings.api_key.get_secret_value(),
-        options=ClientOptions(persist_session=False, auto_refresh_token=False, postgrest_client_timeout=10),
+        options=ClientOptions(persist_session=False, auto_refresh_token=False, postgrest_client_timeout=30),
     )
     dense_retriever: LegalRetriever | None = None
     dense_indexes: IndexReader | None = None
