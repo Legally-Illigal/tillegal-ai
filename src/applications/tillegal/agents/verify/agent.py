@@ -1,0 +1,244 @@
+"""Complete synchronous native Verify flow. Providers/readers are explicit dependencies."""
+
+from copy import deepcopy
+from time import perf_counter
+
+from .adapter import bind_native
+from .context import ContextBuilder, check, initial_dimensions
+from .contracts import ClaimReport, VerificationReport, VerifyError, VerifyLimits
+from .decision import aggregate, combine_dimensions, content_supported, decide
+from .semantic import SemanticVerifier
+
+
+class VerifyAgent:
+    def __init__(
+        self,
+        verifier: SemanticVerifier | None = None,
+        *,
+        context_builder: ContextBuilder | None = None,
+        limits: VerifyLimits | None = None,
+        mode: str = "offline",
+    ):
+        self.limits = limits or VerifyLimits()
+        self.context_builder = context_builder or ContextBuilder(limits=self.limits)
+        self.verifier = verifier
+        self.mode = mode
+        if mode not in {"offline", "fixture", "live"}:
+            raise VerifyError("VERIFY_INVALID_MODE")
+        if mode == "live":
+            from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion
+
+            if getattr(verifier, "mode", None) != "live" or not isinstance(
+                getattr(verifier, "completion", None), BudgetedGeminiCompletion
+            ):
+                raise VerifyError("VERIFY_LIVE_PROVIDER_REQUIRED_NO_FIXTURE_PROOFS")
+            if self.context_builder.reader is not None:
+                from src.integrations.database.repositories.verify_read_repository import VerifyReadRepository
+
+                if not isinstance(self.context_builder.reader, VerifyReadRepository):
+                    raise VerifyError("VERIFY_LIVE_READER_REQUIRED_NO_FIXTURE_PROOFS")
+        elif getattr(verifier, "mode", None) == "live":
+            raise VerifyError("VERIFY_EXPLICIT_LIVE_MODE_REQUIRED")
+        elif mode == "offline" and verifier is not None:
+            raise VerifyError("VERIFY_EXPLICIT_FIXTURE_MODE_REQUIRED")
+
+    def verify(self, summary, carrier=None) -> dict:
+        started = perf_counter()
+        binding = {}
+        reports = []
+        manifest = []
+        errors = []
+        calls = 0
+        consecutive_errors = 0
+        execution = {"mode": self.mode, "attempt_count": 0}
+        try:
+            bound = bind_native(summary, carrier)
+            binding = bound.binding()
+            original = bound.summary()
+        except VerifyError as exc:
+            return self._report(
+                binding, "ERROR", None, (), (), ({"code": exc.code, "stage": "intake"},), execution, started
+            )
+        if original["status"] in {"ERROR", "ABSTAINED_UNVERIFIED"}:
+            state = "ERROR" if original["status"] == "ERROR" else "SKIPPED"
+            upstream = ({"code": "VERIFY_UPSTREAM_SUMMARY_ERROR", "stage": "intake"},) if state == "ERROR" else ()
+            return self._report(binding, state, None, (), (), upstream, execution, started)
+        citations = {c["citation_id"]: c for c in original["citations"]}
+        ledger = getattr(getattr(self.verifier, "completion", None), "budget", None)
+        before_all = len(ledger.entries()) if ledger else 0
+        for index, claim in enumerate(original["claims"]):
+            selected = [deepcopy(citations[r]) for r in claim["citation_ids"]]
+            pairs = {
+                r["citation_id"]: {
+                    "original_citation": r,
+                    "dimensions": initial_dimensions(claim),
+                    "semantic": None,
+                    "attribution_quality": "UNKNOWN",
+                    "verification_status": None,
+                }
+                for r in selected
+            }
+            contexts = ()
+            joint = None
+            claim_errors = []
+            meta = {"execution_state": "NOT_EVALUATED", "attempt_count": 0}
+            before = len(ledger.entries()) if ledger else 0
+            try:
+                if index >= self.limits.max_claims or calls >= self.limits.max_calls or consecutive_errors >= 2:
+                    raise VerifyError("VERIFY_BUDGET_EXHAUSTED")
+                if perf_counter() - started >= self.limits.draft_timeout_seconds:
+                    raise VerifyError("VERIFY_DRAFT_DEADLINE")
+                contexts, pairs, context_errors = self.context_builder.build(deepcopy(claim), deepcopy(selected))
+                claim_errors.extend(context_errors)
+                if not contexts:
+                    raise VerifyError("VERIFY_SOURCE_CONTENT_MISSING")
+                confirmed_invalid = any(p["dimensions"]["source_identity"].outcome == "FAIL" for p in pairs.values())
+                if confirmed_invalid:
+                    meta["reason_code"] = "SEMANTIC_SKIPPED_CONFIRMED_CITATION_DEFECT"
+                else:
+                    if self.verifier is None:
+                        raise VerifyError("VERIFY_SEMANTIC_NOT_CONFIGURED")
+                    remaining = self.limits.draft_timeout_seconds - (perf_counter() - started)
+                    if remaining < getattr(self.verifier, "timeout_seconds", 0):
+                        raise VerifyError("VERIFY_DRAFT_DEADLINE")
+                    calls += 1
+                    semantic_claim = deepcopy(claim)
+                    if claim.get("statement_type") == "application":
+                        plan = bound.carrier()["adapted"]["native_context"]["plan"]
+                        facts = plan.get("facts", [])
+                        valid = [
+                            f for f in facts if f["text"] == f["source_quote"] and f["source_quote"] in plan["original"]
+                        ]
+                        semantic_claim["supplied_facts"] = [
+                            {**f, "source": "user_supplied", "independently_verified": False} for f in valid
+                        ]
+                        semantic_claim["supplied_facts_omitted"] = len(facts) - len(valid)
+                        meta["user_supplied_fact_count"] = len(valid)
+                        meta["ungrounded_fact_count"] = len(facts) - len(valid)
+                    assessments, joint, provider_meta = self.verifier.assess(
+                        semantic_claim, deepcopy(selected), contexts
+                    )
+                    meta.update(provider_meta, execution_state="COMPLETE")
+                    complete_support_seen = False
+                    for rid in pairs:
+                        assessment = assessments[rid]
+                        pairs[rid]["semantic"] = assessment
+                        if assessment.label == "SUPPORTED":
+                            quality = "REDUNDANT" if complete_support_seen else "SUPPORTING"
+                            complete_support_seen = True
+                        elif assessment.label == "PARTIALLY_SUPPORTED":
+                            quality = "COMPLEMENTARY"
+                        elif assessment.label == "NOT_SUPPORTED":
+                            quality = "UNRELATED"
+                        else:
+                            quality = "UNKNOWN"
+                        pairs[rid]["attribution_quality"] = quality
+                    consecutive_errors = 0
+            except (VerifyError, TimeoutError) as exc:
+                claim_errors.append(
+                    {
+                        "code": getattr(exc, "code", "VERIFY_MODEL_TIMEOUT"),
+                        "stage": "verify",
+                        "claim_id": claim["claim_id"],
+                    }
+                )
+                meta["execution_state"] = "ERROR"
+                consecutive_errors += 1
+            except Exception:
+                # Boundary prevents disappearing claims; safe internal diagnostic, no raw exception/credentials.
+                claim_errors.append({"code": "VERIFY_INTERNAL_ERROR", "stage": "verify", "claim_id": claim["claim_id"]})
+                meta["execution_state"] = "ERROR"
+                consecutive_errors += 1
+            after = len(ledger.entries()) if ledger else before
+            if ledger and after > before:
+                entry = ledger.entries()[-1]
+                meta.update(
+                    attempt_count=after - before,
+                    requested_model=entry["model"],
+                    returned_model=entry.get("returned_model"),
+                    usage=entry.get("usage"),
+                    estimated_cost_usd=entry.get("estimated_cost_usd"),
+                    latency_seconds=entry.get("latency_seconds"),
+                )
+            technical = bool(claim_errors)
+            if technical:
+                meta["execution_state"] = "ERROR"
+            for rid, pair in pairs.items():
+                pair["dimensions"]["execution"] = check(
+                    "ERROR" if technical else "PASS", "EXECUTION_ERROR" if technical else "POLICY_STEPS_COMPLETED"
+                )
+                pair["verification_status"] = decide(pair["dimensions"], pair["semantic"], execution_error=technical)
+                # Preserve identity without repeating full text; exact text remains bound and in contexts.
+                pair["original_citation"] = {
+                    k: v
+                    for k, v in pair["original_citation"].items()
+                    if k
+                    in {
+                        "citation_id",
+                        "evidence_id",
+                        "document_id",
+                        "chunk_id",
+                        "document_version_id",
+                        "content_sha256",
+                        "title",
+                        "source_url",
+                    }
+                }
+            dimensions = combine_dimensions(pairs)
+            invalid = any(p["verification_status"] == "INVALID" for p in pairs.values())
+            status = decide(
+                dimensions,
+                joint,
+                confirmed_invalid=invalid,
+                execution_error=technical,
+                attribution_uncertain=any(p["attribution_quality"] in {"UNRELATED", "UNKNOWN"} for p in pairs.values()),
+            )
+            reports.append(
+                ClaimReport(
+                    claim_id=claim["claim_id"],
+                    original_text=claim["text"],
+                    original_citation_ids=tuple(claim["citation_ids"]),
+                    pairs=pairs,
+                    joint=joint if len(selected) > 1 else None,
+                    joint_derived_from_citation_id=selected[0]["citation_id"] if len(selected) == 1 else None,
+                    content_supported=content_supported(joint),
+                    dimensions=dimensions,
+                    verification_status=status,
+                    execution=meta,
+                    errors=tuple(claim_errors),
+                )
+            )
+            manifest.extend(contexts)
+            errors.extend(claim_errors)
+        try:
+            bound.recheck()
+        except VerifyError as exc:
+            return self._report(
+                binding, "ERROR", None, (), (), ({"code": exc.code, "stage": "report"},), execution, started
+            )
+        execution["attempt_count"] = len(ledger.entries()) - before_all if ledger else 0
+        execution["semantic_invocations"] = calls
+        statuses = [r.verification_status for r in reports]
+        return self._report(
+            binding,
+            "PARTIAL" if errors else "COMPLETE",
+            aggregate(statuses),
+            tuple(reports),
+            tuple(manifest),
+            tuple(errors),
+            execution,
+            started,
+        )
+
+    @staticmethod
+    def _report(binding, state, status, claims, contexts, errors, execution, started):
+        execution = {**execution, "latency_seconds": round(perf_counter() - started, 3)}
+        return VerificationReport(
+            binding=binding,
+            run_status=state,
+            overall_status=status,
+            claim_reports=claims,
+            context_manifest=contexts,
+            errors=errors,
+            execution=execution,
+        ).model_dump(mode="json")

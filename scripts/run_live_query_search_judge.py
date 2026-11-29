@@ -19,7 +19,16 @@ def main():
     parser.add_argument("--as-of-date", type=date.fromisoformat, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--with-summary", action="store_true")
+    parser.add_argument("--with-verify", action="store_true", help="Opt-in budgeted five-agent CLI, not LangGraph")
+    parser.add_argument("--budget-ledger", type=Path, help="Shared persistent ledger across all paid agents")
+    parser.add_argument("--verify-max-calls", type=int, default=10)
     args = parser.parse_args()
+    if args.with_verify:
+        # Existing prompts/agents/retrieval are reused; only composition/provider transport changes.
+        sys.path.insert(0, str(args.repo.resolve()))
+        from verify_pipeline import run_five_agent
+
+        return run_five_agent(args)
     sys.path.insert(0, str(args.repo.resolve()))
     os.chdir(args.repo)
     from dotenv import load_dotenv
