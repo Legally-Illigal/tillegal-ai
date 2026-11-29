@@ -343,6 +343,23 @@ class RecoveryNodes(MultiRoundNodes):
             }
             validate_llm_output(llm, value, carrier.judge_result["usable_evidence_ids"])
             candidate = render_draft(value, llm, [])
+            if not source_repair and hasattr(self.verify_agent, "prepare_context"):
+                pack = await asyncio.to_thread(self.verify_agent.prepare_context, candidate, carrier)
+                remaining_time(updated)
+                old = state["verification_report"].get("context_pack", {})
+
+                def selected(value):
+                    return {
+                        (x["claim_id"], x["original_citation_id"], x["evidence_id"], x["context"]["sha256"])
+                        for x in value.get("candidates", [])
+                        if x.get("context")
+                    }
+
+                events.append(
+                    await self.emit(updated, "verify_context", "selected", output=pack.model_dump(mode="json"))
+                )
+                if not (selected(pack.model_dump(mode="json")) - selected(old)):
+                    return self.stop(updated, "NO_NEW_ELIGIBLE_VERIFY_CONTEXT", recovery_counts=counts, events=events)
             # A new source never rewrites claim text; only a separate versioned candidate changes citation.
             return self.update(
                 updated,

@@ -36,6 +36,12 @@ class ContextBuilder:
         self.reader = reader
         self.limits = limits or VerifyLimits()
 
+    def build_accumulated(self, claim, context_pack):
+        """Pure projection of a pack already validated by the Verify intake."""
+        from .context_pack import claim_contexts
+
+        return claim_contexts(context_pack, claim["claim_id"])
+
     def build(self, claim: dict, citations: list[dict]) -> tuple[tuple[ContextBlock, ...], dict[str, dict], list[dict]]:
         contexts, pairs, errors = [], {}, []
         if len(citations) > self.limits.max_citations:

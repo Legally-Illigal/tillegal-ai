@@ -12,7 +12,13 @@ from .contracts import VerificationReport
 from .report_validation import validate_report_content
 
 
-def check_report(summary, carrier, report):
+def check_report(summary, carrier, report, *, context_pack=None):
+    if report.get("schema_version") == "verify-expanded-v1":
+        from .expanded import validate_expanded_report
+
+        return validate_expanded_report(summary, carrier, report, expected_context_pack=context_pack)
+    if context_pack is not None:
+        raise ValueError("VERIFY_CONTEXT_REPORT_VERSION_REQUIRED")
     parsed_report = VerificationReport.model_validate_json(json.dumps(report))
     bound = bind_native(summary, restore_carrier(carrier))
     if report["binding"] != bound.binding():
@@ -46,17 +52,28 @@ async def verify_state(nodes, state):
             )
     summary, carrier = deepcopy(state["summary_result"]), deepcopy(state["judge_carrier"])
     payload = {"summary": summary, "carrier": asdict(carrier)}
+    prepared = None
+    if hasattr(agent, "prepare_context"):
+        prepared = await asyncio.to_thread(agent.prepare_context, summary, carrier)
+        remaining = remaining_time(state)
+        agent.limits = replace(agent.limits, draft_timeout_seconds=min(agent.limits.draft_timeout_seconds, remaining))
+        agent.context_builder.limits = agent.limits
+        payload["context_pack"] = prepared.model_dump(mode="json")
 
     async def invoke():
         started = perf_counter()
 
         def run():
-            bound = bind_native(summary, carrier)
-            report = agent.verify(summary, carrier)
-            check_report(summary, payload["carrier"], report)
+            bind_native(summary, carrier)
+            report = (
+                agent.verify(summary, carrier, context_pack=prepared)
+                if prepared is not None
+                else agent.verify(summary, carrier)
+            )
+            binding = check_report(summary, payload["carrier"], report, context_pack=prepared)
             return {
                 "report": report,
-                "binding": bound.binding(),
+                "binding": binding,
                 "telemetry": {
                     **report["execution"],
                     "elapsed_seconds": perf_counter() - started,
@@ -99,5 +116,21 @@ def display_report(report):
         lines.append(f"• Ý {index}: " + labels[claim["verification_status"]])
     if report["run_status"] in {"ERROR", "PARTIAL"}:
         lines.append("• Quá trình kiểm chứng gặp lỗi hoặc chưa hoàn tất.")
+    if report.get("schema_version") == "verify-expanded-v1":
+        lines.append("Đối chiếu hai phạm vi (không nâng nhãn citation gốc):")
+        cited = {c["claim_id"]: c for c in report["claim_reports"]}
+        for index, entry in enumerate(report["expanded_claim_reports"], 1):
+            original = cited[entry["claim_id"]]["content_supported"]
+            left = (
+                "có hỗ trợ" if original is True else "chưa hỗ trợ đầy đủ" if original is False else "chưa đánh giá đủ"
+            )
+            right = (
+                "có hỗ trợ trong ngữ cảnh được cấp"
+                if entry["content_supported"] is True
+                else (
+                    "chưa hỗ trợ đầy đủ" if entry["content_supported"] is False else "chưa đánh giá đủ/giới hạn context"
+                )
+            )
+            lines.append(f"• Ý {index}: citation gốc {left}; khi đọc thêm context: {right}.")
     lines.append("• Báo cáo áp dụng cho các claim có cấu trúc; không xác nhận toàn bộ câu trả lời.")
     return "\n".join(lines)

@@ -195,10 +195,20 @@ class GeminiSemanticVerifier:
         if "supplied_facts" in claim:
             projection["supplied_facts"] = claim["supplied_facts"]
             projection["supplied_facts_omitted"] = claim.get("supplied_facts_omitted", 0)
+        expanded = claim.get("assessment_scope") == "ACCUMULATED_EXPANDED_CONTEXT"
+        if expanded:
+            projection["assessment_scope"] = claim["assessment_scope"]
         try:
             request = self.completion(
                 model=self.model,
-                system=SYSTEM,
+                system=SYSTEM
+                + (
+                    "\nĐây là lượt đánh giá expanded context riêng: xét claim trong toàn bộ ngữ cảnh "
+                    "được cấp, không kết luận citation gốc đã trích dẫn đủ/chính xác "
+                    "và không tạo proof hiệu lực/thẩm quyền."
+                    if expanded
+                    else ""
+                ),
                 user=json.dumps(projection, ensure_ascii=False),
                 schema=output_schema(citations),
             )

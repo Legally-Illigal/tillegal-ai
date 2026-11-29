@@ -38,6 +38,27 @@ def propose_recovery(report):
         if errors <= TRANSIENT:
             return RecoveryAction(action="RETRY_VERIFY", reason="TRANSIENT_PROVIDER_ERROR")
         return RecoveryAction(action="STOP", reason="NON_RETRYABLE_VERIFY_ERROR")
+    if report.get("schema_version") == "verify-expanded-v1":
+        expanded = {x["claim_id"]: x for x in report["expanded_claim_reports"]}
+        # Separate scope: stop the context search once extra context supports the
+        # claim. Attribution remains unresolved; do not rewrite citations here.
+        active = [c for c in report["claim_reports"] if c["content_supported"] is not True]
+        if active and all(expanded[c["claim_id"]]["content_supported"] is True for c in active):
+            return RecoveryAction(
+                action="STOP",
+                reason="EXPANDED_SUPPORT_CITATION_ATTRIBUTION_UNRESOLVED",
+                claim_ids=[c["claim_id"] for c in active],
+            )
+        # Use actual expanded gaps when assessed; retain citation-only results intact.
+        from copy import deepcopy
+
+        report = deepcopy(report)
+        for claim in report["claim_reports"]:
+            entry = expanded[claim["claim_id"]]
+            if entry["status"] == "COMPLETE":
+                claim["pairs"] = {rid: {"semantic": item} for rid, item in entry["pairs"].items()}
+                claim["joint"] = entry["joint"]
+
     revisions, searches, repairs, missing, refs = [], [], [], [], []
     missing_user_facts = False
     for claim in report["claim_reports"]:

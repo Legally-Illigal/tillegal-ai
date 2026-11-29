@@ -17,6 +17,9 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--allow-live", action="store_true")
     cli.add_argument("--with-verify", action="store_true")
+    cli.add_argument(
+        "--expand-verify-context", action="store_true", help="Opt in to separate accumulated-context assessment"
+    )
     cli.add_argument("--repair-mode", action="store_true", help="Opt in to bounded post-Verify recovery")
     cli.add_argument("--max-draft-revisions", type=int, default=1)
     cli.add_argument("--max-source-repairs", type=int, default=1)
@@ -81,7 +84,12 @@ def build_live(args, config, audit_sink):
             if not os.getenv("DATABASE_URL"):
                 raise ValueError("VERIFY_DATABASE_URL_REQUIRED")
             reader = VerifyReadRepository(SecretStr(os.environ["DATABASE_URL"]))
-        verify_agent = VerifyAgent(
+        agent_type = VerifyAgent
+        if args.expand_verify_context:
+            from src.applications.tillegal.agents.verify.expanded import AccumulatedVerifyAgent
+
+            agent_type = AccumulatedVerifyAgent
+        verify_agent = agent_type(
             GeminiSemanticVerifier(
                 BudgetedGeminiCompletion(key, GenerationBudget(args.run_folder / "verify/budget.json")),
                 os.getenv("VERIFY_GEMINI_MODEL") or query.model,
@@ -188,7 +196,12 @@ async def execute(args):
         workflow = build_live(args, config, audit_sink)
         question = args.question
     else:
-        if args.repair_mode:
+        if args.expand_verify_context:
+            from examples.orchestrator_context_offline import fixture_context_workflow
+
+            def fixture_workflow(**kwargs):
+                return fixture_context_workflow(recovery_config=args.recovery_config, **kwargs)
+        elif args.repair_mode:
             from examples.orchestrator_recovery_offline import fixture_recovery_workflow
 
             def fixture_workflow(**kwargs):
@@ -233,7 +246,16 @@ async def execute(args):
         verify_folder = folder / "verify"
         verify_folder.mkdir(exist_ok=True)
         for name, value in {
-            "input": {"summary": result.summary_output, "carrier": result.judge_carrier},
+            "input": {
+                "summary": result.summary_output,
+                "carrier": result.judge_carrier,
+                **({"context_pack": report["context_pack"]} if "context_pack" in report else {}),
+            },
+            **(
+                {"context_pack": report["context_pack"], "binding": report["binding"]}
+                if "context_pack" in report
+                else {}
+            ),
             "report": report,
             "telemetry": result.verify_telemetry,
         }.items():
@@ -256,6 +278,17 @@ async def execute(args):
                 )
         readable += "\n\nKhắc phục có giới hạn\n• Đã kết thúc các thao tác khắc phục khả dụng trong ngân sách."
         readable += "\n• Kết quả cuối vẫn giữ các giới hạn và nhãn kiểm chứng nêu trên."
+        context_stops = {
+            "NO_NEW_ELIGIBLE_VERIFY_CONTEXT": (
+                "Không có ngữ cảnh mới đủ điều kiện về nguồn, snapshot và cấu trúc để kiểm chứng lại."
+            ),
+            "EXPANDED_SUPPORT_CITATION_ATTRIBUTION_UNRESOLVED": (
+                "Ngữ cảnh bổ sung hỗ trợ nội dung; citation gốc vẫn chưa hỗ trợ đầy đủ và chưa được tự sửa."
+            ),
+        }
+        if result.recovery_info["stop_reason"] in context_stops:
+            readable += "\n• " + context_stops[result.recovery_info["stop_reason"]]
+
     (folder / "telemetry.json").write_text(
         json.dumps(
             {
@@ -312,6 +345,8 @@ def main(argv=None):
         sys.path.insert(0, str(ROOT))
     cli = parser()
     args = cli.parse_args(argv)
+    if args.expand_verify_context and not args.with_verify:
+        cli.error("--expand-verify-context requires --with-verify")
     if args.repair_mode and not args.with_verify:
         cli.error("--repair-mode requires --with-verify")
     if args.verify_resolve_source and not (args.with_verify and args.allow_live):
