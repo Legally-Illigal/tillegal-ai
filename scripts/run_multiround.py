@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--allow-live", action="store_true")
+    cli.add_argument("--with-verify", action="store_true")
+    cli.add_argument("--verify-resolve-source", action="store_true")
     cli.add_argument("--question")
     cli.add_argument("--as-of-date", type=date.fromisoformat)
     cli.add_argument("--env-file", type=Path, default=ROOT / ".env")
@@ -60,6 +62,29 @@ def build_live(args, config, audit_sink):
     query = pipeline.query_agent
     loop = asyncio.get_running_loop()
     key = SecretStr(os.environ["GOOGLE_API_KEY"])
+    verify_agent = None
+    if args.with_verify:
+        from src.applications.tillegal.agents.verify.agent import VerifyAgent
+        from src.applications.tillegal.agents.verify.context import ContextBuilder
+        from src.applications.tillegal.agents.verify.semantic import GeminiSemanticVerifier
+        from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion, GenerationBudget
+
+        reader = None
+        if args.verify_resolve_source:
+            from src.integrations.database.repositories.verify_read_repository import VerifyReadRepository
+
+            if not os.getenv("DATABASE_URL"):
+                raise ValueError("VERIFY_DATABASE_URL_REQUIRED")
+            reader = VerifyReadRepository(SecretStr(os.environ["DATABASE_URL"]))
+        verify_agent = VerifyAgent(
+            GeminiSemanticVerifier(
+                BudgetedGeminiCompletion(key, GenerationBudget(args.run_folder / "verify/budget.json")),
+                os.getenv("VERIFY_GEMINI_MODEL") or query.model,
+                loop=loop,
+            ),
+            context_builder=ContextBuilder(reader),
+            mode="live",
+        )
     return create_multi_round_workflow(
         pipeline,
         judge_provider=OwnerLoopProvider(
@@ -80,6 +105,7 @@ def build_live(args, config, audit_sink):
         config=config,
         audit_sink=audit_sink,
         allow_live=True,
+        verify_agent=verify_agent,
     )
 
 
@@ -96,6 +122,10 @@ async def execute(args):
     run_id = "multi-" + uuid4().hex
     folder = args.output_root / run_id
     folder.mkdir(parents=True, exist_ok=False)
+    args.run_folder = folder
+    (folder / "run.log").write_text(
+        json.dumps({"event": "started", "run_id": run_id, "verify_enabled": args.with_verify}) + "\n", encoding="utf-8"
+    )
     sequence = 0
 
     async def audit_sink(event):
@@ -108,6 +138,18 @@ async def execute(args):
             # A unique sequence plus round/stage/attempt keeps all earlier events.
             target = folder / f"{number:04d}-{event['stage']}-{event['phase']}.json"
             target.write_text(detached + "\n", encoding="utf-8")
+            with (folder / "run.log").open("a", encoding="utf-8") as handle:
+                handle.write(
+                    json.dumps(
+                        {
+                            k: event[k]
+                            for k in ("at", "request_id", "run_id", "stage", "phase", "round_id", "attempt_id", "code")
+                            if k in event
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
 
         await asyncio.to_thread(write)
 
@@ -115,7 +157,10 @@ async def execute(args):
         workflow = build_live(args, config, audit_sink)
         question = args.question
     else:
-        from examples.orchestrator_multiround_offline import fixture_workflow
+        if args.with_verify:
+            from examples.orchestrator_verify_offline import fixture_verified_workflow as fixture_workflow
+        else:
+            from examples.orchestrator_multiround_offline import fixture_workflow
 
         workflow, question, *_ = fixture_workflow(config=config, audit_sink=audit_sink)
     try:
@@ -144,6 +189,46 @@ async def execute(args):
             else "Chưa thể tạo câu trả lời do lỗi xử lý."
         )
     )
+    report = result.verification_report
+    if report is not None:
+        from src.applications.tillegal.agents.verify.integration import display_report
+
+        readable += "\n\n" + display_report(report)
+        verify_folder = folder / "verify"
+        verify_folder.mkdir(exist_ok=True)
+        for name, value in {
+            "input": {"summary": result.summary_output, "carrier": result.judge_carrier},
+            "report": report,
+            "telemetry": result.verify_telemetry,
+        }.items():
+            (verify_folder / (name + ".json")).write_text(
+                json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+    (folder / "telemetry.json").write_text(
+        json.dumps(
+            {
+                "run_id": result.run_id,
+                "counters": result.counters.model_dump(),
+                "verify": result.verify_telemetry,
+                "verification_status": result.verification_status,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    with (folder / "run.log").open("a", encoding="utf-8") as handle:
+        handle.write(
+            json.dumps(
+                {
+                    "event": "finished",
+                    "run_id": result.run_id,
+                    "trace": result.trace,
+                    "verification_status": result.verification_status,
+                }
+            )
+            + "\n"
+        )
     (folder / "display.txt").write_text(readable + "\n", encoding="utf-8")
     print(readable)
     print(
@@ -170,6 +255,8 @@ def main(argv=None):
         sys.path.insert(0, str(ROOT))
     cli = parser()
     args = cli.parse_args(argv)
+    if args.verify_resolve_source and not (args.with_verify and args.allow_live):
+        cli.error("--verify-resolve-source requires --with-verify --allow-live")
     if args.allow_live and (not args.question or not args.question.strip() or args.as_of_date is None):
         cli.error("live requires --question and --as-of-date")
     if not args.allow_live and args.question is not None:

@@ -72,7 +72,11 @@ class RunCounters(BaseModel):
 class MultiRoundOutput(SinglePassOutput):
     """New envelope; Summary/citations keep their existing public schema."""
 
-    schema_version: Literal["multi-round-workflow-v1"] = "multi-round-workflow-v1"
+    schema_version: Literal["multi-round-workflow-v1", "verified-workflow-v1"] = "multi-round-workflow-v1"
+    verification_status: Literal["NOT_RUN", "COMPLETE", "PARTIAL", "ERROR", "SKIPPED"] = "NOT_RUN"
+    verification_report: dict | None = None
+    verify_telemetry: dict = Field(default_factory=dict)
+    verify_binding: dict | None = None
     stop_reason: StopReason
     counters: RunCounters
     budgets: MultiRoundConfig
@@ -131,10 +135,25 @@ class MultiRoundOutput(SinglePassOutput):
             or self.judge_carrier["adapted"]["judge_input"]["search_rounds_completed"] != len(self.search_rounds)
         ):
             raise ValueError("Summary must use the latest completed round")
+        if self.verification_report is not None:
+            from src.applications.tillegal.agents.verify.integration import check_report
+
+            if self.summary_output is None or self.judge_carrier is None:
+                raise ValueError("Verify requires Summary/carrier")
+            bound = check_report(self.summary_output, self.judge_carrier, self.verification_report)
+            if self.verify_binding != bound or self.verification_status != self.verification_report["run_status"]:
+                raise ValueError("Verify binding/status differs")
+            if self.verification_status in {"ERROR", "PARTIAL"} and self.workflow_status != "ERROR":
+                raise ValueError("Technical Verify failure cannot complete")
+        elif self.verification_status != "NOT_RUN" or self.verify_binding is not None:
+            raise ValueError("No Verify status/binding without report")
         return self
 
 
 class MultiRoundState(SinglePassState, total=False):
+    verification_report: dict
+    verify_binding: dict
+    verify_telemetry: dict
     canonical_plan: dict
     query_diagnostics: dict
     rounds: list
@@ -205,10 +224,11 @@ def compare_progress(previous, current):
 
 
 class MultiRoundNodes:
-    def __init__(self, pipeline, judge, summary, refiner, config, audit_sink=None):
+    def __init__(self, pipeline, judge, summary, refiner, config, audit_sink=None, verify_agent=None):
         self.pipeline, self.judge_agent, self.summary_agent = pipeline, judge, summary
         self.refiner, self.config, self.audit_sink = refiner, config, audit_sink
         self.single = SinglePassNodes(pipeline, judge, summary)
+        self.verify_agent = verify_agent
 
     @staticmethod
     def update(state, node, **values):
@@ -547,12 +567,17 @@ class MultiRoundNodes:
         _, events = await self.run(state, "summary_retry", invoke, {"retry_number": state["summary_retries"] + 1})
         return self.update(state, "summary_retry", summary_retries=state["summary_retries"] + 1, events=events)
 
+    async def verify(self, state):
+        from src.applications.tillegal.agents.verify.integration import verify_state
+
+        return await verify_state(self, state)
+
     async def finalize(self, state):
         remaining_time(state)
         summary, carrier = state.get("summary_result"), state.get("judge_carrier")
         clarification = state.get("clarification")
         reason = "clarification_required" if clarification else state["stop_reason"]
-        limits = ["VERIFY_NOT_RUN"]
+        limits = [] if state.get("verification_report") is not None else ["VERIFY_NOT_RUN"]
         if carrier:
             limits += carrier.adapted.judge_input["context"]["limitations"] + carrier.judge_result["missing_items"]
             if carrier.judge_result["status"] == "INSUFFICIENT":
@@ -562,7 +587,13 @@ class MultiRoundNodes:
         trace = [*state.get("node_trace", []), "finalize"]
         events = [*state.get("events", [])]
         events.append(await self.emit(state, "finalize", "finished", stop_reason=reason))
+        report = state.get("verification_report")
         output = MultiRoundOutput(
+            schema_version="verified-workflow-v1" if self.verify_agent is not None else "multi-round-workflow-v1",
+            verification_report=deepcopy(report),
+            verification_status=report["run_status"] if report is not None else "NOT_RUN",
+            verify_binding=deepcopy(state.get("verify_binding")),
+            verify_telemetry=deepcopy(state.get("verify_telemetry", {})),
             request_id=state["request_id"],
             run_id=state["run_id"],
             workflow_status="CLARIFICATION_REQUIRED"
@@ -591,8 +622,8 @@ class MultiRoundNodes:
         return {"output": output, "node_trace": trace, "status": output.workflow_status}
 
 
-def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_sink=None):
-    nodes = MultiRoundNodes(pipeline, judge, summary, refiner, config, audit_sink)
+def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_sink=None, verify_agent=None):
+    nodes = MultiRoundNodes(pipeline, judge, summary, refiner, config, audit_sink, verify_agent)
     builder = create_state_graph(MultiRoundState)
     for name in (
         "query",
@@ -617,20 +648,42 @@ def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_s
         builder.add_conditional_edges(source, lambda s: s["decision"], {name: name for name in targets})
     builder.add_edge("judge_retry", "judge")
     builder.add_conditional_edges(
-        "summary", lambda s: s["decision"], {"summary_retry": "summary_retry", "finalize": "finalize"}
+        "summary",
+        lambda s: (
+            "verify"
+            if (
+                verify_agent is not None
+                and s.get("summary_result", {}).get("status") in {"DRAFT_UNVERIFIED", "ABSTAINED_UNVERIFIED"}
+                and s["decision"] == "finalize"
+            )
+            else s["decision"]
+        ),
+        {
+            "summary_retry": "summary_retry",
+            "finalize": "finalize",
+            **({"verify": "verify"} if verify_agent is not None else {}),
+        },
     )
+    if verify_agent is not None:
+        builder.add_node("verify", nodes.verify)
+        builder.add_edge("verify", "finalize")
     builder.add_edge("summary_retry", "summary")
     builder.add_edge("finalize", END)
     return compile_graph(builder, name="qa-multi-round")
 
 
 class MultiRoundWorkflow:
-    def __init__(self, pipeline, judge, summary, refiner, *, config=None, audit_sink=None):
+    def __init__(self, pipeline, judge, summary, refiner, *, config=None, audit_sink=None, verify_agent=None):
+        if verify_agent is not None:
+            from src.applications.tillegal.agents.verify.agent import VerifyAgent
+
+            if not isinstance(verify_agent, VerifyAgent):
+                raise ValueError("QA_VERIFY_AGENT_REQUIRED")
         self.config = MultiRoundConfig.model_validate(config if config is not None else {})
         self.audit_sink = audit_sink
         if refiner is None:
             raise ValueError("QA_REFINER_REQUIRED")
-        self.graph = compile_multi_round_graph(pipeline, judge, summary, refiner, self.config, audit_sink)
+        self.graph = compile_multi_round_graph(pipeline, judge, summary, refiner, self.config, audit_sink, verify_agent)
         self.executor = GraphExecutor()
 
     async def execute(
