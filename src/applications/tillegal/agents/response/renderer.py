@@ -8,14 +8,15 @@ from .schemas import empty_result, validate_public_output
 
 def render_draft(value, model_output, limitations, context_gaps=None):
     result = empty_result(value, limitations=list(dict.fromkeys(limitations + model_output["limitations"])))
-    result["schema_version"] = "2"
+    result["schema_version"] = "2" if value["draft_version"] == 1 else "3"
+    prefix = "" if value["draft_version"] == 1 else str(value["draft_version"]) + "_"
     evidence = value["carrier"]["adapted"]["evidence_map"]
     refs = {}
     for unit in model_output["units"]:
         ids = []
         for eid in unit["evidence_ids"]:
             if eid not in refs:
-                rid = refs[eid] = "R" + str(len(refs) + 1)
+                rid = refs[eid] = "R" + prefix + str(len(refs) + 1)
                 native = evidence[eid]["native"]
                 result["citations"].append(
                     {
@@ -42,7 +43,7 @@ def render_draft(value, model_output, limitations, context_gaps=None):
             ids.append(refs[eid])
         result["claims"].append(
             {
-                "claim_id": "C" + str(len(result["claims"]) + 1),
+                "claim_id": "C" + prefix + str(len(result["claims"]) + 1),
                 "text": unit["text"],
                 "issue_ids": deepcopy(unit["issue_ids"]),
                 "citation_ids": ids,

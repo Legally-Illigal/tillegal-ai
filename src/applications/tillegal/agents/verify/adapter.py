@@ -78,7 +78,7 @@ def bind_native(summary, carrier: NativeJudgeResult | None) -> BoundInput:
             raise VerifyError("VERIFY_INVALID_SUMMARY")
         status = summary.get("status")
         expected_keys = BASE_KEYS if status == "ERROR" else BASE_KEYS | {"issue_reports", "display_response"}
-        if set(summary) != expected_keys or summary.get("schema_version") != "2":
+        if set(summary) != expected_keys or summary.get("schema_version") not in {"2", "3"}:
             raise VerifyError("VERIFY_SUMMARY_VARIANT")
         validate_public_output(summary)
         if status == "ERROR":
@@ -88,7 +88,7 @@ def bind_native(summary, carrier: NativeJudgeResult | None) -> BoundInput:
             if (
                 summary["error"] is not None
                 or type(summary["draft_version"]) is not int
-                or summary["draft_version"] != 1
+                or not 1 <= summary["draft_version"] <= 32
             ):
                 raise VerifyError("VERIFY_DRAFT_VERSION")
             date.fromisoformat(summary["as_of_date"])

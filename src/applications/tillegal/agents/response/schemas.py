@@ -210,7 +210,7 @@ def empty_result(value, *, code=None, stage="input", limitations=None):
     except (ValueError, TypeError):
         as_of = None
     return {
-        "schema_version": "2",
+        "schema_version": "3" if type(version) is int and version > 1 else "2",
         "request_id": valid_text(value.get("request_id"), 256),
         "as_of_date": as_of,
         "stop_reason": valid_text(value.get("stop_reason"), 256),
@@ -235,7 +235,15 @@ def validate_input(value, limits=None):
 
 def validate_public_output(result):
     # Top-level legacy names/status preserved; native citation representation is version 2.
-    if result["schema_version"] != "2" or result["status"] not in {"DRAFT_UNVERIFIED", "ABSTAINED_UNVERIFIED", "ERROR"}:
+    version = result["draft_version"]
+    if result["status"] != "ERROR" and (type(version) is not int or not 1 <= version <= 32):
+        raise SummaryError("SUMMARY_INVALID_VERSION")
+    expected_schema = "3" if type(version) is int and version > 1 else "2"
+    if result["schema_version"] != expected_schema or result["status"] not in {
+        "DRAFT_UNVERIFIED",
+        "ABSTAINED_UNVERIFIED",
+        "ERROR",
+    }:
         raise SummaryError("SUMMARY_INVALID_PUBLIC_OUTPUT")
     check_shape(result["claims"], array(CLAIM_SCHEMA, 64))
     _unique(result["claims"], "claim_id")

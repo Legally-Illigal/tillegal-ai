@@ -25,10 +25,20 @@ def validate_native(value):
             "judge_result",
         }:
             raise ValueError("fields")
-        if value["schema_version"] != "2" or value["draft_version"] != 1 or type(value["draft_version"]) is not int:
+        version = value["draft_version"]
+        if type(version) is not int or not 1 <= version <= 32:
             raise ValueError("version")
-        if value["previous_draft"] is not None or value["verification_report"] is not None:
-            raise ValueError("revision unavailable")
+        if value["schema_version"] != ("2" if version == 1 else "3"):
+            raise ValueError("version/schema")
+        if (value["previous_draft"] is None) != (value["verification_report"] is None):
+            raise ValueError("revision binding pair")
+        if value["previous_draft"] is not None:
+            from src.applications.tillegal.agents.verify.integration import check_report
+
+            previous = value["previous_draft"]
+            if version != previous["draft_version"] + 1:
+                raise ValueError("revision version")
+            check_report(previous, value["carrier"], value["verification_report"])
         carrier = value["carrier"]
         if set(carrier) != {"adapted", "judge_result", "telemetry"}:
             raise ValueError("carrier fields")
@@ -52,7 +62,7 @@ def validate_native(value):
 def adapt_judge(result: NativeJudgeResult, *, stop_reason="single_pass_completed", draft_version=1):
     ji = result.adapted.judge_input
     value = {
-        "schema_version": "2",
+        "schema_version": "2" if draft_version == 1 else "3",
         "carrier": asdict(result),
         **{k: deepcopy(ji[k]) for k in ("request_id", "question", "query_plan", "as_of_date")},
         "draft_version": draft_version,
