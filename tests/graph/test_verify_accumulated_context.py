@@ -341,7 +341,9 @@ def test_expansion_cli_artifacts_and_opt_in(tmp_path, monkeypatch, capsys):
     assert pack == report["context_pack"] == actual["context_pack"]
     assert (folder / "recovery/01/report.json").exists()
     assert (folder / "recovery/02/report.json").exists()
-    assert "khi đọc thêm context" in (folder / "display.txt").read_text(encoding="utf-8")
+    readable = (folder / "display.txt").read_text(encoding="utf-8")
+    assert "có hỗ trợ khi đọc thêm ngữ cảnh" in readable
+    assert "trích dẫn gốc vẫn chưa hỗ trợ đầy đủ" in readable
 
 
 def test_abstain_remains_skipped():

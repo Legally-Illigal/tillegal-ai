@@ -569,8 +569,13 @@ class MultiRoundNodes:
         failed = result["status"] == "ERROR"
         retry = (
             failed
-            and result["error"]["code"] in RETRYABLE_JUDGE_CODES
-            and data["telemetry"].get("stage") == "provider"
+            and (
+                (result["error"]["code"] in RETRYABLE_JUDGE_CODES and data["telemetry"].get("stage") == "provider")
+                or (
+                    result["error"]["code"] == "SUMMARY_INVALID_OUTPUT_REFERENCE"
+                    and data["telemetry"].get("stage") == "output"
+                )
+            )
             and data["telemetry"].get("provider_calls") == 1
             and state["summary_retries"] < self.config.max_summary_retries
         )

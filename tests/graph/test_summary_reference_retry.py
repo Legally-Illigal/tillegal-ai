@@ -1,0 +1,42 @@
+"""Invalid model references remain rejected; retries use existing shared budgets."""
+
+import asyncio
+import json
+
+import pytest
+
+from examples.orchestrator_multiround_offline import FixtureJudge, FixtureSummary
+from examples.orchestrator_verify_offline import fixture_verified_workflow
+from src.framework.runtime.execution_context import ExecutionContext
+
+
+@pytest.mark.parametrize("always_bad,budget,expected_calls", [(False, 1, 2), (True, 1, 2), (True, 0, 1)])
+def test_reference_retry_is_bounded(always_bad, budget, expected_calls):
+    class Provider(FixtureSummary):
+        def generate(self, messages):
+            result = json.loads(super().generate(messages))
+            if always_bad or len(self.inputs) == 1:
+                result["units"][0]["evidence_ids"] = ["foreign-id"]
+            return json.dumps(result)
+
+    async def execute():
+        provider = Provider()
+        workflow, question, *_ = fixture_verified_workflow(
+            judge=FixtureJudge(1), summary_provider=provider, config={"max_summary_retries": budget}
+        )
+        output = await workflow.execute(question, ExecutionContext(request_id="refs", run_id="refs"))
+        return output, provider
+
+    output, provider = asyncio.run(execute())
+    assert len(provider.inputs) == expected_calls
+    assert output.counters.summary_retries == expected_calls - 1
+    assert provider.inputs[0]["allowed_references"]["evidence_ids"]
+    if always_bad:
+        assert output.workflow_status == "ERROR"
+        assert output.verification_status == "NOT_RUN"
+        assert output.summary_telemetry["reference_diagnostics"] == [
+            {"unit_index": 0, "invalid_issue_count": 0, "invalid_evidence_count": 1}
+        ]
+    else:
+        assert output.workflow_status == "COMPLETED"
+        assert output.verification_status == "COMPLETE"

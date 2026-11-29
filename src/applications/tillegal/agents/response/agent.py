@@ -85,7 +85,25 @@ class SummaryAgent:
                 parsed = strict_json(raw)
             except (ValueError, RecursionError):
                 raise SummaryError("SUMMARY_INVALID_OUTPUT_JSON") from None
-            model_output = validate_llm_output(parsed, value, [e["evidence_id"] for e in selected], context_gaps)
+            try:
+                model_output = validate_llm_output(parsed, value, [e["evidence_id"] for e in selected], context_gaps)
+            except SummaryError as exc:
+                if exc.code == "SUMMARY_INVALID_OUTPUT_REFERENCE":
+                    allowed_issues = {i["issue_id"] for i in value["query_plan"]["issues"]}
+                    allowed_evidence = {e["evidence_id"] for e in selected}
+                    # Only counts/indexes: never record arbitrary model strings or raw responses.
+                    info["reference_diagnostics"] = [
+                        {
+                            "unit_index": index,
+                            "invalid_issue_count": len(set(unit["issue_ids"]) - allowed_issues),
+                            "invalid_evidence_count": len(set(unit["evidence_ids"]) - allowed_evidence),
+                        }
+                        for index, unit in enumerate(parsed["units"])
+                        if not set(unit["issue_ids"]) <= allowed_issues
+                        or not set(unit["evidence_ids"]) <= allowed_evidence
+                    ]
+                raise
+
             # Deterministic removal guard only; paraphrase faithfulness needs future Verify.
             if value["verification_report"] is not None:
                 old = {c["claim_id"]: c["text"] for c in value["previous_draft"]["claims"]}

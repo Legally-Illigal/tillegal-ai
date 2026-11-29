@@ -123,15 +123,42 @@ def display_report(report):
         "UNAVAILABLE": "Không truy cập được nguồn",
         "INSUFFICIENT_EVIDENCE": "Thiếu bằng chứng để kiểm chứng",
     }
-    lines = ["Kết quả kiểm chứng", "• " + labels.get(report["overall_status"], "Chưa có kết luận kiểm chứng")]
+    states = {
+        "COMPLETE": "Đã hoàn tất lượt kiểm tra claim và trích dẫn.",
+        "PARTIAL": "Lượt kiểm chứng mới hoàn tất một phần.",
+        "ERROR": "Lượt kiểm chứng gặp lỗi, chưa thể hoàn tất.",
+        "SKIPPED": "Không thực hiện kiểm chứng vì không có claim trong bản trả lời từ chối kết luận.",
+    }
+    lines = ["Kết quả kiểm chứng", "• " + states[report["run_status"]]]
     for index, claim in enumerate(report["claim_reports"], 1):
-        lines.append(f"• Ý {index}: " + labels[claim["verification_status"]])
+        support = claim.get("content_supported")
+        detail = (
+            "đoạn nguồn viện dẫn hỗ trợ nội dung."
+            if support is True
+            else "đoạn nguồn chưa hỗ trợ đầy đủ nội dung."
+            if support is False
+            else "chưa đủ dữ liệu để đánh giá mức hỗ trợ của đoạn nguồn."
+        )
+        lines.append(f"• Ý {index}: " + detail)
+        if claim["verification_status"] != "VERIFIED":
+            lines.append("  Kết luận: " + labels[claim["verification_status"]] + ".")
     if report["run_status"] in {"ERROR", "PARTIAL"}:
         lines.append("• Quá trình kiểm chứng gặp lỗi hoặc chưa hoàn tất.")
     if report.get("schema_version") == "verify-expanded-v1":
-        lines.append("Đối chiếu hai phạm vi (không nâng nhãn citation gốc):")
+        lines.append("Kiểm tra với ngữ cảnh bổ sung:")
         cited = {c["claim_id"]: c for c in report["claim_reports"]}
         for index, entry in enumerate(report["expanded_claim_reports"], 1):
+            if entry["status"] == "NOT_EVALUATED":
+                reason = {
+                    "NO_ELIGIBLE_CONTEXT": "không có ngữ cảnh bổ sung đủ điều kiện.",
+                    "RELATION_UNPROVEN": "chưa xác định được quan hệ nguồn của ngữ cảnh bổ sung.",
+                    "CONTEXT_SELECTION_CAP": "ngữ cảnh bổ sung bị giới hạn bởi dung lượng cho phép.",
+                }
+                lines.append(
+                    f"• Ý {index}: chưa thực hiện đánh giá mở rộng vì "
+                    + reason.get(entry["reason_code"], "chưa đủ điều kiện thực hiện lượt kiểm tra này.")
+                )
+                continue
             original = cited[entry["claim_id"]]["content_supported"]
             left = (
                 "có hỗ trợ" if original is True else "chưa hỗ trợ đầy đủ" if original is False else "chưa đánh giá đủ"
@@ -151,5 +178,19 @@ def display_report(report):
             "• Không truy cập được nguồn; giữ nguyên trích dẫn, không tìm nguồn thay thế. "
             "Chưa thể xác nhận phần nội dung phụ thuộc nguồn này."
         )
+    checks = {
+        "citation_location": "vị trí trích dẫn",
+        "source_authority": "thẩm quyền nguồn",
+        "legal_version": "phiên bản văn bản",
+        "temporal_validity": "hiệu lực theo thời điểm",
+        "evidence_completeness": "độ đầy đủ ngữ cảnh",
+    }
+    unknown = [
+        label
+        for key, label in checks.items()
+        if any(c["dimensions"][key]["outcome"] in {"UNKNOWN", "NOT_EVALUATED"} for c in report["claim_reports"])
+    ]
+    if unknown:
+        lines.append("• Chưa xác minh đầy đủ: " + ", ".join(unknown) + ".")
     lines.append("• Báo cáo áp dụng cho các claim có cấu trúc; không xác nhận toàn bộ câu trả lời.")
     return "\n".join(lines)

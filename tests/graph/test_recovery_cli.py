@@ -23,7 +23,7 @@ def test_fixture_cli_records_version_history(tmp_path, capsys):
     second = json.loads((folder / "recovery/02/summary.json").read_text(encoding="utf-8"))
     assert first["draft_version"] == 1 and second["draft_version"] == 2
     assert (folder / "verify/report.json").is_file()
-    assert "Khắc phục có giới hạn" in capsys.readouterr().out
+    assert "Kết quả kiểm chứng" in capsys.readouterr().out
 
 
 def test_legacy_cli_never_enables_repair_implicitly(tmp_path, capsys):

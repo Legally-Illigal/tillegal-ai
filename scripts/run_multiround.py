@@ -29,6 +29,9 @@ def parser():
     cli.add_argument("--question")
     cli.add_argument("--as-of-date", type=date.fromisoformat)
     cli.add_argument("--env-file", type=Path, default=ROOT / ".env")
+    cli.add_argument(
+        "--top-k", type=int, choices=range(1, 51), default=3, metavar="1..50", help="Results per Search subquery (live)"
+    )
     cli.add_argument("--max-search-rounds", type=int, default=3)
     cli.add_argument("--max-judge-retries", type=int, default=1)
     cli.add_argument("--max-summary-retries", type=int, default=1)
@@ -63,7 +66,9 @@ def build_live(args, config, audit_sink):
         raise ValueError("MULTI_ROUND_CONFIGURATION_REQUIRED")
     pipeline = create_query_search(
         load_settings(environ=os.environ).supabase,
-        SearchOptions(mode="bm25", top_k=3, as_of_date=args.as_of_date, allowed_usage_policies=("EXPERIMENTAL_ONLY",)),
+        SearchOptions(
+            mode="bm25", top_k=args.top_k, as_of_date=args.as_of_date, allowed_usage_policies=("EXPERIMENTAL_ONLY",)
+        ),
         semantic_mode="gemini",
         timeout_seconds=30,
     )
@@ -240,22 +245,11 @@ async def execute(args):
         (folder / "failure.json").write_text(json.dumps({"code": code}), encoding="utf-8")
         raise
     (folder / "output.json").write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    from src.applications.tillegal.agents.response.renderer import render_display_response
+    from src.applications.tillegal.graphs.display import render_workflow_display
 
-    readable = (
-        (result.summary_output.get("display_response") or render_display_response(result.summary_output))
-        if result.summary_output
-        else (
-            "Cần bổ sung thông tin: " + result.clarification
-            if result.clarification
-            else "Chưa thể tạo câu trả lời do lỗi xử lý."
-        )
-    )
+    readable = render_workflow_display(result)
     report = result.verification_report
     if report is not None:
-        from src.applications.tillegal.agents.verify.integration import display_report
-
-        readable += "\n\n" + display_report(report)
         verify_folder = folder / "verify"
         verify_folder.mkdir(exist_ok=True)
         for name, value in {
@@ -289,23 +283,6 @@ async def execute(args):
                 (target / (name + ".json")).write_text(
                     json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8"
                 )
-        readable += "\n\nKhắc phục có giới hạn\n• Đã kết thúc các thao tác khắc phục khả dụng trong ngân sách."
-        readable += "\n• Kết quả cuối vẫn giữ các giới hạn và nhãn kiểm chứng nêu trên."
-        context_stops = {
-            "SOURCE_UNAVAILABLE_NO_REPLACEMENT": (
-                "Không truy cập được nguồn; hệ thống giữ nguyên trích dẫn và không tìm nguồn thay thế. "
-                "Chưa thể xác nhận phần nội dung phụ thuộc nguồn này."
-            ),
-            "NO_NEW_ELIGIBLE_VERIFY_CONTEXT": (
-                "Không có ngữ cảnh mới đủ điều kiện về nguồn, snapshot và cấu trúc để kiểm chứng lại."
-            ),
-            "EXPANDED_SUPPORT_CITATION_ATTRIBUTION_UNRESOLVED": (
-                "Ngữ cảnh bổ sung hỗ trợ nội dung; citation gốc vẫn chưa hỗ trợ đầy đủ và chưa được tự sửa."
-            ),
-        }
-        if result.recovery_info["stop_reason"] in context_stops:
-            readable += "\n• " + context_stops[result.recovery_info["stop_reason"]]
-
     (folder / "telemetry.json").write_text(
         json.dumps(
             {

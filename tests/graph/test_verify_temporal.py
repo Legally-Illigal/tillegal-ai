@@ -281,7 +281,12 @@ def test_temporal_cli_artifacts_and_display(tmp_path, capsys, expanded):
     assert main(args) == 0
     raw = json.loads(next(tmp_path.glob("*/output.json")).read_text(encoding="utf-8"))
     assert raw["verification_report"]["schema_version"] == "verify-temporal-v1"
-    assert "Đối chiếu hiệu lực" in capsys.readouterr().out
+    readable = capsys.readouterr().out
+    assert "Chưa đủ dữ liệu xác nhận hiệu lực" in readable
+    assert raw["verification_report"]["binding"]["as_of_date"] in readable
+    assert all(
+        a["temporal_validity"]["outcome"] == "UNKNOWN" for a in raw["verification_report"]["temporal_assessments"]
+    )
     assert "temporal_assessments" in next(tmp_path.glob("*/verify/report.json")).read_text(encoding="utf-8")
 
 
