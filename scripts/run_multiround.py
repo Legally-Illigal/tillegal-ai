@@ -1,0 +1,184 @@
+"""Explicit multi-round CLI. Fixture by default; live requires --allow-live. Never pushes."""
+
+import argparse
+import asyncio
+import json
+import math
+import os
+import sys
+from datetime import date
+from pathlib import Path
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def parser():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--allow-live", action="store_true")
+    cli.add_argument("--question")
+    cli.add_argument("--as-of-date", type=date.fromisoformat)
+    cli.add_argument("--env-file", type=Path, default=ROOT / ".env")
+    cli.add_argument("--max-search-rounds", type=int, default=3)
+    cli.add_argument("--max-judge-retries", type=int, default=1)
+    cli.add_argument("--no-progress-patience", type=int, default=2)
+    cli.add_argument("--timeout-seconds", type=float, default=240)
+    cli.add_argument("--output-root", type=Path, default=ROOT / "tmp/multiround-runs")
+    return cli
+
+
+def build_live(args, config, audit_sink):
+    # Only reached after explicit live opt-in. Importing/help/fixture never reads .env.
+    from dotenv import load_dotenv
+    from pydantic import SecretStr
+
+    from src.applications.tillegal.agents.query.refine import QueryRefiner
+    from src.applications.tillegal.agents.search.agent import SearchOptions
+    from src.core.config import load_settings
+    from src.multi_round_bootstrap import create_multi_round_workflow
+    from src.query_search_bootstrap import create_query_search
+
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
+    from live_gemini_judge import wire_schema
+
+    from src.applications.tillegal.agents.judge.schemas import OUTPUT_SCHEMA
+    from src.applications.tillegal.agents.response.schemas import LLM_OUTPUT_SCHEMA
+    from src.applications.tillegal.owner_loop_provider import OwnerLoopProvider
+    from src.framework.llm.providers.gemini_adapter import GeminiStructuredCompletion
+
+    load_dotenv(args.env_file, override=False)
+    if any(not os.getenv(name, "").strip() for name in ["GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]):
+        raise ValueError("MULTI_ROUND_CONFIGURATION_REQUIRED")
+    pipeline = create_query_search(
+        load_settings(environ=os.environ).supabase,
+        SearchOptions(mode="bm25", top_k=3, as_of_date=args.as_of_date, allowed_usage_policies=("EXPERIMENTAL_ONLY",)),
+        semantic_mode="gemini",
+        timeout_seconds=30,
+    )
+    query = pipeline.query_agent
+    loop = asyncio.get_running_loop()
+    key = SecretStr(os.environ["GOOGLE_API_KEY"])
+    return create_multi_round_workflow(
+        pipeline,
+        judge_provider=OwnerLoopProvider(
+            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            os.getenv("JUDGE_GEMINI_MODEL") or query.model,
+            loop,
+            OUTPUT_SCHEMA,
+            wire_schema(OUTPUT_SCHEMA),
+        ),
+        summary_provider=OwnerLoopProvider(
+            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            os.getenv("SUMMARY_GEMINI_MODEL") or query.model,
+            loop,
+            LLM_OUTPUT_SCHEMA,
+            wire_schema(LLM_OUTPUT_SCHEMA),
+        ),
+        refiner=QueryRefiner(query.complete, query.model, timeout_seconds=query.timeout_seconds),
+        config=config,
+        audit_sink=audit_sink,
+        allow_live=True,
+    )
+
+
+async def execute(args):
+    from src.applications.tillegal.graphs.multi_round import MultiRoundConfig
+    from src.framework.runtime.execution_context import ExecutionContext
+
+    config = MultiRoundConfig(
+        max_search_rounds=args.max_search_rounds,
+        max_judge_retries=args.max_judge_retries,
+        no_progress_patience=args.no_progress_patience,
+    )
+    run_id = "multi-" + uuid4().hex
+    folder = args.output_root / run_id
+    folder.mkdir(parents=True, exist_ok=False)
+    sequence = 0
+
+    async def audit_sink(event):
+        nonlocal sequence
+        sequence += 1
+        number = sequence
+        detached = json.dumps(event, ensure_ascii=False, indent=2)
+
+        def write():
+            # A unique sequence plus round/stage/attempt keeps all earlier events.
+            target = folder / f"{number:04d}-{event['stage']}-{event['phase']}.json"
+            target.write_text(detached + "\n", encoding="utf-8")
+
+        await asyncio.to_thread(write)
+
+    if args.allow_live:
+        workflow = build_live(args, config, audit_sink)
+        question = args.question
+    else:
+        from examples.orchestrator_multiround_offline import fixture_workflow
+
+        workflow, question, *_ = fixture_workflow(config=config, audit_sink=audit_sink)
+    try:
+        result = await workflow.execute(
+            question, ExecutionContext(run_id=run_id, request_id=run_id), timeout_seconds=args.timeout_seconds
+        )
+    except BaseException as error:
+        code = (
+            "QA_CANCELLED"
+            if isinstance(error, asyncio.CancelledError)
+            else "QA_TIMEOUT"
+            if isinstance(error, TimeoutError)
+            else "QA_RUN_FAILED"
+        )
+        (folder / "failure.json").write_text(json.dumps({"code": code}), encoding="utf-8")
+        raise
+    (folder / "output.json").write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    from src.applications.tillegal.agents.response.renderer import render_display_response
+
+    readable = (
+        (result.summary_output.get("display_response") or render_display_response(result.summary_output))
+        if result.summary_output
+        else (
+            "Cần bổ sung thông tin: " + result.clarification
+            if result.clarification
+            else "Chưa thể tạo câu trả lời do lỗi xử lý."
+        )
+    )
+    (folder / "display.txt").write_text(readable + "\n", encoding="utf-8")
+    print(readable)
+    print(
+        json.dumps(
+            {
+                "workflow_status": result.workflow_status,
+                "stop_reason": result.stop_reason,
+                "counters": result.counters.model_dump(),
+                "artifacts": str(folder.resolve()),
+            }
+        )
+    )
+    return 1 if result.workflow_status == "ERROR" else 0
+
+
+def main(argv=None):
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    cli = parser()
+    args = cli.parse_args(argv)
+    if args.allow_live and (not args.question or not args.question.strip() or args.as_of_date is None):
+        cli.error("live requires --question and --as-of-date")
+    if not args.allow_live and args.question is not None:
+        cli.error("fixture uses its synthetic question; custom questions require --allow-live")
+    if not math.isfinite(args.timeout_seconds) or args.timeout_seconds <= 0:
+        cli.error("--timeout-seconds must be finite and positive")
+    try:
+        return asyncio.run(execute(args))
+    except KeyboardInterrupt:
+        print("QA_INTERRUPTED", file=sys.stderr)
+        return 130
+    except Exception:
+        print("QA_RUN_FAILED: inspect safe diagnostics and configuration", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    raise SystemExit(main())
