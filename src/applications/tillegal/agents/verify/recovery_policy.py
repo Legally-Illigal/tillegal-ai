@@ -1,0 +1,84 @@
+"""Pure reason-code policy; no model, Search or proof upgrades."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class RecoveryAction(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    action: Literal["REVISE_DRAFT", "SEARCH_MORE", "REPAIR_SOURCE", "RETRY_VERIFY", "STOP"]
+    reason: str
+    claim_ids: list[str] = Field(default_factory=list)
+    citation_ids: list[str] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
+
+
+TRANSIENT = frozenset({"GEMINI_RATE_LIMITED", "GEMINI_SERVICE_UNAVAILABLE", "GEMINI_HTTP_429", "GEMINI_HTTP_503"})
+
+
+def propose_recovery(report):
+    """Priority: nonretryable execution faults, transient retry, repair source,
+    concrete missing context, substantive revision, otherwise unsupported/complete.
+    Unknown temporal/authority/version gates alone never cause generic Search.
+    Caller validates binding before this policy and enforces all budgets.
+    """
+    errors = {e["code"] for e in report["errors"]}
+    if errors and errors <= {"VERIFY_SOURCE_UNAVAILABLE"}:
+        targets = [
+            c for c in report["claim_reports"] if any(e["code"] == "VERIFY_SOURCE_UNAVAILABLE" for e in c["errors"])
+        ]
+        return RecoveryAction(
+            action="REPAIR_SOURCE",
+            reason="CITATION_UNAVAILABLE",
+            claim_ids=[c["claim_id"] for c in targets],
+            citation_ids=list(dict.fromkeys(r for c in targets for r in c["original_citation_ids"])),
+        )
+    if errors:
+        if errors <= TRANSIENT:
+            return RecoveryAction(action="RETRY_VERIFY", reason="TRANSIENT_PROVIDER_ERROR")
+        return RecoveryAction(action="STOP", reason="NON_RETRYABLE_VERIFY_ERROR")
+    revisions, searches, repairs, missing, refs = [], [], [], [], []
+    missing_user_facts = False
+    for claim in report["claim_reports"]:
+        if claim["verification_status"] == "UNAVAILABLE":
+            repairs.append(claim["claim_id"])
+            refs.extend(claim["original_citation_ids"])
+            continue
+        semantics = [p.get("semantic") for p in claim["pairs"].values()]
+        if claim.get("joint") is not None:
+            semantics.append(claim["joint"])
+        semantics = [s for s in semantics if s]
+        gaps = [g for s in semantics for g in s.get("missing_conditions", []) if g.strip()]
+        if (
+            gaps
+            and claim["dimensions"]["applicability"]["outcome"] == "UNKNOWN"
+            and ("USER_FACTS_NOT_INDEPENDENTLY_VERIFIED" in claim["dimensions"]["applicability"]["reason_codes"])
+        ):
+            missing_user_facts = True
+            continue
+        if gaps and any(s["label"] in {"PARTIALLY_SUPPORTED", "INSUFFICIENT_CONTEXT"} for s in semantics):
+            searches.append(claim["claim_id"])
+            missing.extend(gaps)
+        elif any(s["label"] in {"CONTRADICTED", "NOT_SUPPORTED", "PARTIALLY_SUPPORTED"} for s in semantics):
+            revisions.append(claim["claim_id"])
+    if repairs:
+        return RecoveryAction(
+            action="REPAIR_SOURCE",
+            reason="CITATION_UNAVAILABLE",
+            claim_ids=repairs,
+            citation_ids=list(dict.fromkeys(refs)),
+        )
+    if searches:
+        return RecoveryAction(
+            action="SEARCH_MORE",
+            reason="SEARCHABLE_CONTEXT_GAP",
+            claim_ids=searches,
+            missing_information=list(dict.fromkeys(missing)),
+        )
+    if revisions:
+        return RecoveryAction(action="REVISE_DRAFT", reason="DRAFT_CONTENT_NOT_SUPPORTED", claim_ids=revisions)
+    return RecoveryAction(
+        action="STOP",
+        reason="USER_FACTS_OR_APPLICABILITY_UNKNOWN" if missing_user_facts else "NO_SUPPORTED_RECOVERY_ACTION",
+    )
