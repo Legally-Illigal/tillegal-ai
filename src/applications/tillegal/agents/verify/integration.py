@@ -12,7 +12,13 @@ from .contracts import VerificationReport
 from .report_validation import validate_report_content
 
 
-def check_report(summary, carrier, report, *, context_pack=None):
+def check_report(summary, carrier, report, *, context_pack=None, temporal_resolver=None, temporal_now=None):
+    if report.get("schema_version") == "verify-temporal-v1":
+        from .temporal_report import validate_temporal_report
+
+        return validate_temporal_report(
+            summary, carrier, report, resolver=temporal_resolver, now=temporal_now, context_pack=context_pack
+        )
     if report.get("schema_version") == "verify-expanded-v1":
         from .expanded import validate_expanded_report
 
@@ -104,6 +110,12 @@ async def verify_state(nodes, state):
 
 
 def display_report(report):
+    if report.get("schema_version") == "verify-temporal-v1":
+        from .temporal_report import display_temporal
+
+        projection = {k: v for k, v in report.items() if k not in {"base_report", "temporal_assessments"}}
+        projection["schema_version"] = report["base_report"]["schema_version"]
+        return display_report(projection) + "\n\n" + display_temporal(report)
     labels = {
         "VERIFIED": "Đã kiểm chứng",
         "INVALID": "Phát hiện lỗi kiểm chứng",

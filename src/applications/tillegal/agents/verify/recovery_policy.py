@@ -23,6 +23,10 @@ def propose_recovery(report):
     Unknown temporal/authority/version gates alone never cause generic Search.
     Caller validates binding before this policy and enforces all budgets.
     """
+    if report.get("schema_version") == "verify-temporal-v1":
+        if any(a["temporal_validity"]["outcome"] == "FAIL" for a in report["temporal_assessments"]):
+            return RecoveryAction(action="STOP", reason="TEMPORAL_INVALID_AT_AS_OF_DATE")
+        report = report["base_report"]
     errors = {e["code"] for e in report["errors"]}
     unavailable = [
         c

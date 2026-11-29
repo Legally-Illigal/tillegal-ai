@@ -17,6 +17,7 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--allow-live", action="store_true")
     cli.add_argument("--with-verify", action="store_true")
+    cli.add_argument("--check-temporal", action="store_true", help="Compare stored dates; no implicit legal proof")
     cli.add_argument(
         "--expand-verify-context", action="store_true", help="Opt in to separate accumulated-context assessment"
     )
@@ -88,6 +89,13 @@ def build_live(args, config, audit_sink):
             from src.applications.tillegal.agents.verify.expanded import AccumulatedVerifyAgent
 
             agent_type = AccumulatedVerifyAgent
+        if args.check_temporal:
+            from src.applications.tillegal.agents.verify.temporal_report import (
+                TemporalAccumulatedVerifyAgent,
+                TemporalVerifyAgent,
+            )
+
+            agent_type = TemporalAccumulatedVerifyAgent if args.expand_verify_context else TemporalVerifyAgent
         verify_agent = agent_type(
             GeminiSemanticVerifier(
                 BudgetedGeminiCompletion(key, GenerationBudget(args.run_folder / "verify/budget.json")),
@@ -194,7 +202,14 @@ async def execute(args):
         workflow = build_live(args, config, audit_sink)
         question = args.question
     else:
-        if args.expand_verify_context:
+        if args.check_temporal:
+            from examples.verify_temporal_offline import fixture_temporal_workflow
+
+            def fixture_workflow(**kwargs):
+                return fixture_temporal_workflow(
+                    recovery_config=args.recovery_config, expanded=args.expand_verify_context, **kwargs
+                )
+        elif args.expand_verify_context:
             from examples.orchestrator_context_offline import fixture_context_workflow
 
             def fixture_workflow(**kwargs):
@@ -347,6 +362,8 @@ def main(argv=None):
         sys.path.insert(0, str(ROOT))
     cli = parser()
     args = cli.parse_args(argv)
+    if args.check_temporal and not args.with_verify:
+        cli.error("--check-temporal requires --with-verify")
     if args.expand_verify_context and not args.with_verify:
         cli.error("--expand-verify-context requires --with-verify")
     if args.repair_mode and not args.with_verify:
