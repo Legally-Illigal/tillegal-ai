@@ -3,9 +3,7 @@
 from copy import deepcopy
 from dataclasses import asdict
 
-from src.applications.tillegal.agents.judge.adapter import AdaptedJudgeInput, NativeJudgeResult, adapt_search
-from src.applications.tillegal.agents.judge.schemas import validate_input as judge_input
-from src.applications.tillegal.agents.judge.schemas import validate_output
+from src.applications.tillegal.agents.judge.adapter import NativeJudgeResult, restore_judge_carrier
 from src.applications.tillegal.agents.judge.support import canonical_json
 
 from .schemas import SummaryError
@@ -34,23 +32,8 @@ def validate_native(value):
         carrier = value["carrier"]
         if set(carrier) != {"adapted", "judge_result", "telemetry"}:
             raise ValueError("carrier fields")
-        original = AdaptedJudgeInput(**carrier["adapted"])
-        ji = judge_input(original.judge_input)
-        state = original.native_context
-        if not state["requests"]:
-            raise ValueError("no native options")
-        options = {k: state["requests"][0][k] for k in ("mode", "top_k", "as_of_date", "allowed_usage_policies")}
-        rebuilt = adapt_search(
-            state,
-            request_id=ji["request_id"],
-            options=options,
-            search_rounds_completed=ji["search_rounds_completed"],
-            query_history=ji["query_history"],
-            query_text_history=ji["query_text_history"],
-        )
-        if asdict(rebuilt) != carrier["adapted"]:
-            raise ValueError("carrier mismatch")
-        validate_output(carrier["judge_result"], ji)
+        restored = restore_judge_carrier(carrier)
+        ji = restored.adapted.judge_input
         if value["judge_result"] != carrier["judge_result"]:
             raise ValueError("judge result mismatch")
         for key in ("request_id", "question", "query_plan", "as_of_date"):

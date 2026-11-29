@@ -7,17 +7,15 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Literal, Self
 
-from pydantic import ConfigDict, Field, StrictStr, TypeAdapter, field_validator, model_validator
+from pydantic import ConfigDict, Field, StrictStr, field_validator, model_validator
 
-from src.applications.tillegal.agents.contract_v2 import SearchEnvelopeV2
-from src.applications.tillegal.agents.judge.adapter import NativeJudgeResult, adapt_search
+from src.applications.tillegal.agents.judge.adapter import NativeJudgeResult, restore_judge_carrier
 from src.applications.tillegal.agents.judge.schemas import validate_output
 from src.applications.tillegal.agents.judge.support import canonical_json, strict_json
 from src.applications.tillegal.agents.query.agent import QueryPlan, Subquery, understand
 from src.applications.tillegal.agents.query.refine_prompts import REFINE_PROMPT_VERSION, REFINE_SYSTEM_PROMPT
 from src.applications.tillegal.agents.query.schemas import SearchObjective, SemanticModel
 from src.applications.tillegal.agents.query.semantic import StructuredCompletion
-from src.applications.tillegal.agents.search.agent import SearchOptions, SearchState
 
 
 class QueryRefineError(RuntimeError):
@@ -121,27 +119,21 @@ def _context(original_question, previous_plan, carrier, as_of_date, query_histor
         payload = [original_question, plan.model_dump(mode="json"), asdict(carrier), day.isoformat(), history]
         if len(canonical_json(payload)) > limits.max_input_bytes:
             raise QueryRefineError("QUERY_REFINE_INPUT_LIMIT")
-        native = carrier.adapted.native_context
-        parsed = TypeAdapter(SearchState).validate_python(SearchEnvelopeV2.restore_subtypes(native))
-        options = SearchOptions.model_validate({k: native["requests"][0][k] for k in SearchOptions.model_fields})
-        ji = carrier.adapted.judge_input
-        rebuilt = adapt_search(
-            parsed,
-            request_id=ji["request_id"],
-            options=options,
-            search_rounds_completed=ji["search_rounds_completed"],
-            query_history=ji["query_history"],
-            query_text_history=ji["query_text_history"],
-        )
-        if canonical_json(asdict(rebuilt)) != canonical_json(asdict(carrier.adapted)):
-            raise ValueError("Carrier projection/mapping differs")
-        if QueryPlan.model_validate(native["plan"]) != plan or ji["as_of_date"] != day.isoformat():
+        restored = restore_judge_carrier(asdict(carrier))
+        rebuilt = restored.adapted
+        native = rebuilt.native_context
+        ji = rebuilt.judge_input
+        if native.get("schema_version") == "multi-round-v1":
+            states = [r["native_state"] for r in native["aggregate"]["search_rounds"]]
+        else:
+            states = [native]
+        if QueryPlan.model_validate(states[-1]["plan"]) != plan or ji["as_of_date"] != day.isoformat():
             raise ValueError("Plan/date differs from assessed context")
         result = validate_output(carrier.judge_result, ji)
         if result["status"] != "INSUFFICIENT":
             raise QueryRefineError("QUERY_REFINE_REQUIRES_INSUFFICIENT")
         executed = {normalize_query(t) for t in history}
-        required = [*ji["query_text_history"], *(r.query for r in parsed["requests"])]
+        required = [*ji["query_text_history"], *(r["query"] for state in states for r in state["requests"])]
         if not {normalize_query(t) for t in required} <= executed:
             raise ValueError("History omits executed queries")
         incomplete = {c["issue_id"] for c in result["issue_checks"] if c["coverage"] != "full"}

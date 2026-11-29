@@ -1,7 +1,7 @@
 """Pure native SearchState boundary; no graph, retrieval or model I/O."""
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from hashlib import sha256
 
 from pydantic import TypeAdapter
@@ -168,3 +168,37 @@ def evaluate_search(state, *, judge, **context):
     telemetry = {}
     result = judge.evaluate(deepcopy(adapted.judge_input), telemetry=telemetry)
     return NativeJudgeResult(adapted, result, telemetry)
+
+
+def restore_judge_carrier(value) -> NativeJudgeResult:
+    """Version-dispatch and reconstruct an audited carrier; never trust flattened maps."""
+    from .schemas import validate_output
+
+    try:
+        if set(value) != {"adapted", "judge_result", "telemetry"} or not isinstance(value["telemetry"], dict):
+            raise ValueError("Carrier fields")
+        original = AdaptedJudgeInput(**deepcopy(value["adapted"]))
+        state = original.native_context
+        if "schema_version" in state:
+            from .multiround import adapt_rounds
+
+            if set(state) != {"schema_version", "aggregate"} or state["schema_version"] != "multi-round-v1":
+                raise ValueError("Unsupported native carrier version")
+            rebuilt = adapt_rounds(state["aggregate"])
+        else:
+            ji = validate_input(original.judge_input)
+            options = {k: state["requests"][0][k] for k in SearchOptions.model_fields}
+            rebuilt = adapt_search(
+                state,
+                request_id=ji["request_id"],
+                options=options,
+                search_rounds_completed=ji["search_rounds_completed"],
+                query_history=ji["query_history"],
+                query_text_history=ji["query_text_history"],
+            )
+        if canonical_json(asdict(rebuilt)) != canonical_json(value["adapted"]):
+            raise ValueError("Carrier mapping differs")
+        result = validate_output(value["judge_result"], rebuilt.judge_input)
+        return NativeJudgeResult(rebuilt, result, deepcopy(value["telemetry"]))
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
+        raise JudgeError("JUDGE_INVALID_NATIVE_CARRIER") from None

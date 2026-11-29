@@ -1,0 +1,680 @@
+{
+  "schema_version": "multi-round-v1",
+  "request_id": "synthetic-multiround-example",
+  "canonical_plan": {
+    "original": "Tôi muốn nghỉ việc theo hợp đồng lao động 2 năm",
+    "intent": "legal_question",
+    "domain": "labour",
+    "temporal_scope": [],
+    "subqueries": [
+      {
+        "text": "quy tắc chung khi nghỉ việc",
+        "purpose": "question_part"
+      }
+    ],
+    "clarification": null,
+    "analysis_method": "deterministic",
+    "analysis_model": null,
+    "facts": [
+      {
+        "text": "hợp đồng lao động 2 năm",
+        "source_quote": "hợp đồng lao động 2 năm"
+      },
+      {
+        "text": "muốn nghỉ việc",
+        "source_quote": "muốn nghỉ việc"
+      }
+    ],
+    "issues": [
+      "Đơn phương chấm dứt hợp đồng lao động và nghĩa vụ báo trước",
+      "Nghĩa vụ bồi thường khi chấm dứt hợp đồng lao động"
+    ],
+    "missing_information": [
+      "Lý do nghỉ việc và ngày dự kiến nghỉ là gì?",
+      "Có thỏa thuận đào tạo hoặc cam kết hoàn trả chi phí đào tạo không?"
+    ],
+    "citations": [],
+    "temporal_context": [
+      {
+        "text": "2 năm",
+        "start": 42,
+        "end": 47,
+        "role": "duration",
+        "iso_date": null,
+        "negated": false
+      }
+    ],
+    "search_objectives": [
+      {
+        "query_index": 0,
+        "issue_indices": [
+          0,
+          1
+        ]
+      }
+    ],
+    "planning_warnings": []
+  },
+  "options": {
+    "mode": "bm25",
+    "top_k": 3,
+    "as_of_date": "2026-11-29",
+    "allowed_usage_policies": [
+      "EXPERIMENTAL_ONLY"
+    ]
+  },
+  "search_rounds": [
+    {
+      "round_id": "round-1",
+      "round_index": 0,
+      "request_id": "synthetic-multiround-example",
+      "options": {
+        "mode": "bm25",
+        "top_k": 3,
+        "as_of_date": "2026-11-29",
+        "allowed_usage_policies": [
+          "EXPERIMENTAL_ONLY"
+        ]
+      },
+      "native_state": {
+        "plan": {
+          "original": "Tôi muốn nghỉ việc theo hợp đồng lao động 2 năm",
+          "intent": "legal_question",
+          "domain": "labour",
+          "temporal_scope": [],
+          "subqueries": [
+            {
+              "text": "quy tắc chung khi nghỉ việc",
+              "purpose": "question_part"
+            }
+          ],
+          "clarification": null,
+          "analysis_method": "deterministic",
+          "analysis_model": null,
+          "facts": [
+            {
+              "text": "hợp đồng lao động 2 năm",
+              "source_quote": "hợp đồng lao động 2 năm"
+            },
+            {
+              "text": "muốn nghỉ việc",
+              "source_quote": "muốn nghỉ việc"
+            }
+          ],
+          "issues": [
+            "Đơn phương chấm dứt hợp đồng lao động và nghĩa vụ báo trước",
+            "Nghĩa vụ bồi thường khi chấm dứt hợp đồng lao động"
+          ],
+          "missing_information": [
+            "Lý do nghỉ việc và ngày dự kiến nghỉ là gì?",
+            "Có thỏa thuận đào tạo hoặc cam kết hoàn trả chi phí đào tạo không?"
+          ],
+          "citations": [],
+          "temporal_context": [
+            {
+              "text": "2 năm",
+              "start": 42,
+              "end": 47,
+              "role": "duration",
+              "iso_date": null,
+              "negated": false
+            }
+          ],
+          "search_objectives": [
+            {
+              "query_index": 0,
+              "issue_indices": [
+                0,
+                1
+              ]
+            }
+          ],
+          "planning_warnings": []
+        },
+        "requests": [
+          {
+            "query": "quy tắc chung khi nghỉ việc",
+            "mode": "bm25",
+            "top_k": 3,
+            "as_of_date": "2026-11-29",
+            "allowed_usage_policies": [
+              "EXPERIMENTAL_ONLY"
+            ]
+          }
+        ],
+        "responses": [
+          {
+            "schema_version": "1",
+            "request_id": "00000000-0000-0000-0000-000000000001",
+            "query": "quy tắc chung khi nghỉ việc",
+            "query_used": "quy tắc chung khi nghỉ việc",
+            "mode": "bm25",
+            "top_k": 3,
+            "as_of_date": "2026-11-29",
+            "allowed_usage_policies": [
+              "EXPERIMENTAL_ONLY"
+            ],
+            "selected_index_name": "synthetic",
+            "index": null,
+            "status": "OK",
+            "evidence": [
+              {
+                "retrieval_chunk_id": "00000000-0000-0000-0000-000000000001",
+                "source_document_id": "00000000-0000-0000-0000-000000000065",
+                "document_structure_id": "00000000-0000-0000-0000-0000000000c9",
+                "chunk_key": "synthetic-1",
+                "content": "Đoạn nguồn tổng hợp 1; chỉ minh họa mapping, không phải quy định pháp luật.",
+                "content_sha256": "0d193fa7f9846ab7b05d4feecfe60d812fd6f06205af6dd1045e33197a2296ca",
+                "hash_check": "PAYLOAD_ONLY",
+                "content_representation": "retrieval_chunk_content",
+                "rank": 1,
+                "raw_score": 1.0,
+                "score_kind": "BM25",
+                "retrieval_method": "bm25",
+                "node_id": null,
+                "block_id": null,
+                "chunk_type": "synthetic",
+                "start_offset": null,
+                "end_offset": null,
+                "chunk_metadata": {},
+                "source_id": null,
+                "source_record_id": null,
+                "source_snapshot_id": null,
+                "title": "Nguồn fixture 1",
+                "source_url": "https://example.invalid/fixture/1",
+                "language": "vi",
+                "issued_on": null,
+                "effective_from": null,
+                "effective_to": null,
+                "effect_status_reported": null,
+                "usage_policy": "EXPERIMENTAL_ONLY",
+                "source_metadata": {}
+              }
+            ],
+            "warnings": [],
+            "error": null,
+            "retrieved_at": "2026-11-29T00:00:00Z",
+            "consistency": "BEST_EFFORT"
+          }
+        ],
+        "status": "COMPLETED",
+        "completeness": "COMPLETE",
+        "evidence": [
+          {
+            "evidence": {
+              "retrieval_chunk_id": "00000000-0000-0000-0000-000000000001",
+              "source_document_id": "00000000-0000-0000-0000-000000000065",
+              "document_structure_id": "00000000-0000-0000-0000-0000000000c9",
+              "chunk_key": "synthetic-1",
+              "content": "Đoạn nguồn tổng hợp 1; chỉ minh họa mapping, không phải quy định pháp luật.",
+              "content_sha256": "0d193fa7f9846ab7b05d4feecfe60d812fd6f06205af6dd1045e33197a2296ca",
+              "hash_check": "PAYLOAD_ONLY",
+              "content_representation": "retrieval_chunk_content",
+              "rank": 1,
+              "raw_score": 1.0,
+              "score_kind": "BM25",
+              "retrieval_method": "bm25",
+              "node_id": null,
+              "block_id": null,
+              "chunk_type": "synthetic",
+              "start_offset": null,
+              "end_offset": null,
+              "chunk_metadata": {},
+              "source_id": null,
+              "source_record_id": null,
+              "source_snapshot_id": null,
+              "title": "Nguồn fixture 1",
+              "source_url": "https://example.invalid/fixture/1",
+              "language": "vi",
+              "issued_on": null,
+              "effective_from": null,
+              "effective_to": null,
+              "effect_status_reported": null,
+              "usage_policy": "EXPERIMENTAL_ONLY",
+              "source_metadata": {}
+            },
+            "occurrences": [
+              {
+                "subquery_index": 0,
+                "response_index": 0,
+                "query": "quy tắc chung khi nghỉ việc",
+                "request_id": "00000000-0000-0000-0000-000000000001",
+                "rank": 1,
+                "raw_score": 1.0,
+                "score_kind": "BM25",
+                "issue_indices": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "errors": [],
+        "skipped_subqueries": [],
+        "executed_searches": 1
+      }
+    },
+    {
+      "round_id": "round-2",
+      "round_index": 1,
+      "request_id": "synthetic-multiround-example",
+      "options": {
+        "mode": "bm25",
+        "top_k": 3,
+        "as_of_date": "2026-11-29",
+        "allowed_usage_policies": [
+          "EXPERIMENTAL_ONLY"
+        ]
+      },
+      "native_state": {
+        "plan": {
+          "original": "Tôi muốn nghỉ việc theo hợp đồng lao động 2 năm",
+          "intent": "legal_question",
+          "domain": "labour",
+          "temporal_scope": [],
+          "subqueries": [
+            {
+              "text": "ngoại lệ và điều kiện còn thiếu",
+              "purpose": "question_part"
+            }
+          ],
+          "clarification": null,
+          "analysis_method": "deterministic",
+          "analysis_model": null,
+          "facts": [
+            {
+              "text": "hợp đồng lao động 2 năm",
+              "source_quote": "hợp đồng lao động 2 năm"
+            },
+            {
+              "text": "muốn nghỉ việc",
+              "source_quote": "muốn nghỉ việc"
+            }
+          ],
+          "issues": [
+            "Đơn phương chấm dứt hợp đồng lao động và nghĩa vụ báo trước",
+            "Nghĩa vụ bồi thường khi chấm dứt hợp đồng lao động"
+          ],
+          "missing_information": [
+            "Lý do nghỉ việc và ngày dự kiến nghỉ là gì?",
+            "Có thỏa thuận đào tạo hoặc cam kết hoàn trả chi phí đào tạo không?"
+          ],
+          "citations": [],
+          "temporal_context": [
+            {
+              "text": "2 năm",
+              "start": 42,
+              "end": 47,
+              "role": "duration",
+              "iso_date": null,
+              "negated": false
+            }
+          ],
+          "search_objectives": [
+            {
+              "query_index": 0,
+              "issue_indices": [
+                0,
+                1
+              ]
+            }
+          ],
+          "planning_warnings": []
+        },
+        "requests": [
+          {
+            "query": "ngoại lệ và điều kiện còn thiếu",
+            "mode": "bm25",
+            "top_k": 3,
+            "as_of_date": "2026-11-29",
+            "allowed_usage_policies": [
+              "EXPERIMENTAL_ONLY"
+            ]
+          }
+        ],
+        "responses": [
+          {
+            "schema_version": "1",
+            "request_id": "00000000-0000-0000-0000-00000000000a",
+            "query": "ngoại lệ và điều kiện còn thiếu",
+            "query_used": "ngoại lệ và điều kiện còn thiếu",
+            "mode": "bm25",
+            "top_k": 3,
+            "as_of_date": "2026-11-29",
+            "allowed_usage_policies": [
+              "EXPERIMENTAL_ONLY"
+            ],
+            "selected_index_name": "synthetic",
+            "index": null,
+            "status": "OK",
+            "evidence": [
+              {
+                "retrieval_chunk_id": "00000000-0000-0000-0000-000000000002",
+                "source_document_id": "00000000-0000-0000-0000-000000000066",
+                "document_structure_id": "00000000-0000-0000-0000-0000000000ca",
+                "chunk_key": "synthetic-2",
+                "content": "Đoạn nguồn tổng hợp 2; chỉ minh họa mapping, không phải quy định pháp luật.",
+                "content_sha256": "109c0adb6feda531406ccf39f69033c9b2c643b562a86fb4fd3ddf7ac5cc3c9d",
+                "hash_check": "PAYLOAD_ONLY",
+                "content_representation": "retrieval_chunk_content",
+                "rank": 1,
+                "raw_score": 1.0,
+                "score_kind": "BM25",
+                "retrieval_method": "bm25",
+                "node_id": null,
+                "block_id": null,
+                "chunk_type": "synthetic",
+                "start_offset": null,
+                "end_offset": null,
+                "chunk_metadata": {},
+                "source_id": null,
+                "source_record_id": null,
+                "source_snapshot_id": null,
+                "title": "Nguồn fixture 2",
+                "source_url": "https://example.invalid/fixture/2",
+                "language": "vi",
+                "issued_on": null,
+                "effective_from": null,
+                "effective_to": null,
+                "effect_status_reported": null,
+                "usage_policy": "EXPERIMENTAL_ONLY",
+                "source_metadata": {}
+              },
+              {
+                "retrieval_chunk_id": "00000000-0000-0000-0000-000000000001",
+                "source_document_id": "00000000-0000-0000-0000-000000000065",
+                "document_structure_id": "00000000-0000-0000-0000-0000000000c9",
+                "chunk_key": "synthetic-1",
+                "content": "Đoạn nguồn tổng hợp 1; chỉ minh họa mapping, không phải quy định pháp luật.",
+                "content_sha256": "0d193fa7f9846ab7b05d4feecfe60d812fd6f06205af6dd1045e33197a2296ca",
+                "hash_check": "PAYLOAD_ONLY",
+                "content_representation": "retrieval_chunk_content",
+                "rank": 2,
+                "raw_score": 0.5,
+                "score_kind": "BM25",
+                "retrieval_method": "bm25",
+                "node_id": null,
+                "block_id": null,
+                "chunk_type": "synthetic",
+                "start_offset": null,
+                "end_offset": null,
+                "chunk_metadata": {},
+                "source_id": null,
+                "source_record_id": null,
+                "source_snapshot_id": null,
+                "title": "Nguồn fixture 1",
+                "source_url": "https://example.invalid/fixture/1",
+                "language": "vi",
+                "issued_on": null,
+                "effective_from": null,
+                "effective_to": null,
+                "effect_status_reported": null,
+                "usage_policy": "EXPERIMENTAL_ONLY",
+                "source_metadata": {}
+              }
+            ],
+            "warnings": [],
+            "error": null,
+            "retrieved_at": "2026-11-29T00:00:00Z",
+            "consistency": "BEST_EFFORT"
+          }
+        ],
+        "status": "COMPLETED",
+        "completeness": "COMPLETE",
+        "evidence": [
+          {
+            "evidence": {
+              "retrieval_chunk_id": "00000000-0000-0000-0000-000000000002",
+              "source_document_id": "00000000-0000-0000-0000-000000000066",
+              "document_structure_id": "00000000-0000-0000-0000-0000000000ca",
+              "chunk_key": "synthetic-2",
+              "content": "Đoạn nguồn tổng hợp 2; chỉ minh họa mapping, không phải quy định pháp luật.",
+              "content_sha256": "109c0adb6feda531406ccf39f69033c9b2c643b562a86fb4fd3ddf7ac5cc3c9d",
+              "hash_check": "PAYLOAD_ONLY",
+              "content_representation": "retrieval_chunk_content",
+              "rank": 1,
+              "raw_score": 1.0,
+              "score_kind": "BM25",
+              "retrieval_method": "bm25",
+              "node_id": null,
+              "block_id": null,
+              "chunk_type": "synthetic",
+              "start_offset": null,
+              "end_offset": null,
+              "chunk_metadata": {},
+              "source_id": null,
+              "source_record_id": null,
+              "source_snapshot_id": null,
+              "title": "Nguồn fixture 2",
+              "source_url": "https://example.invalid/fixture/2",
+              "language": "vi",
+              "issued_on": null,
+              "effective_from": null,
+              "effective_to": null,
+              "effect_status_reported": null,
+              "usage_policy": "EXPERIMENTAL_ONLY",
+              "source_metadata": {}
+            },
+            "occurrences": [
+              {
+                "subquery_index": 0,
+                "response_index": 0,
+                "query": "ngoại lệ và điều kiện còn thiếu",
+                "request_id": "00000000-0000-0000-0000-00000000000a",
+                "rank": 1,
+                "raw_score": 1.0,
+                "score_kind": "BM25",
+                "issue_indices": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "evidence": {
+              "retrieval_chunk_id": "00000000-0000-0000-0000-000000000001",
+              "source_document_id": "00000000-0000-0000-0000-000000000065",
+              "document_structure_id": "00000000-0000-0000-0000-0000000000c9",
+              "chunk_key": "synthetic-1",
+              "content": "Đoạn nguồn tổng hợp 1; chỉ minh họa mapping, không phải quy định pháp luật.",
+              "content_sha256": "0d193fa7f9846ab7b05d4feecfe60d812fd6f06205af6dd1045e33197a2296ca",
+              "hash_check": "PAYLOAD_ONLY",
+              "content_representation": "retrieval_chunk_content",
+              "rank": 2,
+              "raw_score": 0.5,
+              "score_kind": "BM25",
+              "retrieval_method": "bm25",
+              "node_id": null,
+              "block_id": null,
+              "chunk_type": "synthetic",
+              "start_offset": null,
+              "end_offset": null,
+              "chunk_metadata": {},
+              "source_id": null,
+              "source_record_id": null,
+              "source_snapshot_id": null,
+              "title": "Nguồn fixture 1",
+              "source_url": "https://example.invalid/fixture/1",
+              "language": "vi",
+              "issued_on": null,
+              "effective_from": null,
+              "effective_to": null,
+              "effect_status_reported": null,
+              "usage_policy": "EXPERIMENTAL_ONLY",
+              "source_metadata": {}
+            },
+            "occurrences": [
+              {
+                "subquery_index": 0,
+                "response_index": 0,
+                "query": "ngoại lệ và điều kiện còn thiếu",
+                "request_id": "00000000-0000-0000-0000-00000000000a",
+                "rank": 2,
+                "raw_score": 0.5,
+                "score_kind": "BM25",
+                "issue_indices": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "errors": [],
+        "skipped_subqueries": [],
+        "executed_searches": 1
+      }
+    }
+  ],
+  "issue_map": {
+    "I:94518df8660e0784d7cd4cd0400ad608cb87f4d10f293cfec2ee8a66f782cb7a": {
+      "issue_index": 0,
+      "text": "Đơn phương chấm dứt hợp đồng lao động và nghĩa vụ báo trước"
+    },
+    "I:829ec33fb82d58a5c92394b62e09820bbeda3f50cd7c8d6a543c12ef0a6b3fd4": {
+      "issue_index": 1,
+      "text": "Nghĩa vụ bồi thường khi chấm dứt hợp đồng lao động"
+    }
+  },
+  "evidence_store": {
+    "E:74102540ccc7decae4d6e554f72cbb481093ccd20862f375f6b25be74374a92f": {
+      "evidence_id": "E:74102540ccc7decae4d6e554f72cbb481093ccd20862f375f6b25be74374a92f",
+      "native": {
+        "retrieval_chunk_id": "00000000-0000-0000-0000-000000000001",
+        "source_document_id": "00000000-0000-0000-0000-000000000065",
+        "document_structure_id": "00000000-0000-0000-0000-0000000000c9",
+        "chunk_key": "synthetic-1",
+        "content": "Đoạn nguồn tổng hợp 1; chỉ minh họa mapping, không phải quy định pháp luật.",
+        "content_sha256": "0d193fa7f9846ab7b05d4feecfe60d812fd6f06205af6dd1045e33197a2296ca",
+        "hash_check": "PAYLOAD_ONLY",
+        "content_representation": "retrieval_chunk_content",
+        "node_id": null,
+        "block_id": null,
+        "chunk_type": "synthetic",
+        "start_offset": null,
+        "end_offset": null,
+        "chunk_metadata": {},
+        "source_id": null,
+        "source_record_id": null,
+        "source_snapshot_id": null,
+        "title": "Nguồn fixture 1",
+        "source_url": "https://example.invalid/fixture/1",
+        "language": "vi",
+        "issued_on": null,
+        "effective_from": null,
+        "effective_to": null,
+        "effect_status_reported": null,
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "source_metadata": {}
+      },
+      "payload_content_sha256": "0d193fa7f9846ab7b05d4feecfe60d812fd6f06205af6dd1045e33197a2296ca",
+      "occurrences": [
+        {
+          "round_id": "round-1",
+          "round_index": 0,
+          "group_index": 0,
+          "occurrence_index": 0,
+          "subquery_index": 0,
+          "response_index": 0,
+          "query": "quy tắc chung khi nghỉ việc",
+          "request_id": "00000000-0000-0000-0000-000000000001",
+          "rank": 1,
+          "raw_score": 1.0,
+          "score_kind": "BM25",
+          "retrieval_method": "bm25",
+          "issue_indices": [
+            0,
+            1
+          ],
+          "issue_ids": [
+            "I:94518df8660e0784d7cd4cd0400ad608cb87f4d10f293cfec2ee8a66f782cb7a",
+            "I:829ec33fb82d58a5c92394b62e09820bbeda3f50cd7c8d6a543c12ef0a6b3fd4"
+          ]
+        },
+        {
+          "round_id": "round-2",
+          "round_index": 1,
+          "group_index": 1,
+          "occurrence_index": 0,
+          "subquery_index": 0,
+          "response_index": 0,
+          "query": "ngoại lệ và điều kiện còn thiếu",
+          "request_id": "00000000-0000-0000-0000-00000000000a",
+          "rank": 2,
+          "raw_score": 0.5,
+          "score_kind": "BM25",
+          "retrieval_method": "bm25",
+          "issue_indices": [
+            0,
+            1
+          ],
+          "issue_ids": [
+            "I:94518df8660e0784d7cd4cd0400ad608cb87f4d10f293cfec2ee8a66f782cb7a",
+            "I:829ec33fb82d58a5c92394b62e09820bbeda3f50cd7c8d6a543c12ef0a6b3fd4"
+          ]
+        }
+      ]
+    },
+    "E:d1243f2989f23abe61390a01ec788376f4139cb0c2d0b54a72458d5fdafa2677": {
+      "evidence_id": "E:d1243f2989f23abe61390a01ec788376f4139cb0c2d0b54a72458d5fdafa2677",
+      "native": {
+        "retrieval_chunk_id": "00000000-0000-0000-0000-000000000002",
+        "source_document_id": "00000000-0000-0000-0000-000000000066",
+        "document_structure_id": "00000000-0000-0000-0000-0000000000ca",
+        "chunk_key": "synthetic-2",
+        "content": "Đoạn nguồn tổng hợp 2; chỉ minh họa mapping, không phải quy định pháp luật.",
+        "content_sha256": "109c0adb6feda531406ccf39f69033c9b2c643b562a86fb4fd3ddf7ac5cc3c9d",
+        "hash_check": "PAYLOAD_ONLY",
+        "content_representation": "retrieval_chunk_content",
+        "node_id": null,
+        "block_id": null,
+        "chunk_type": "synthetic",
+        "start_offset": null,
+        "end_offset": null,
+        "chunk_metadata": {},
+        "source_id": null,
+        "source_record_id": null,
+        "source_snapshot_id": null,
+        "title": "Nguồn fixture 2",
+        "source_url": "https://example.invalid/fixture/2",
+        "language": "vi",
+        "issued_on": null,
+        "effective_from": null,
+        "effective_to": null,
+        "effect_status_reported": null,
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "source_metadata": {}
+      },
+      "payload_content_sha256": "109c0adb6feda531406ccf39f69033c9b2c643b562a86fb4fd3ddf7ac5cc3c9d",
+      "occurrences": [
+        {
+          "round_id": "round-2",
+          "round_index": 1,
+          "group_index": 0,
+          "occurrence_index": 0,
+          "subquery_index": 0,
+          "response_index": 0,
+          "query": "ngoại lệ và điều kiện còn thiếu",
+          "request_id": "00000000-0000-0000-0000-00000000000a",
+          "rank": 1,
+          "raw_score": 1.0,
+          "score_kind": "BM25",
+          "retrieval_method": "bm25",
+          "issue_indices": [
+            0,
+            1
+          ],
+          "issue_ids": [
+            "I:94518df8660e0784d7cd4cd0400ad608cb87f4d10f293cfec2ee8a66f782cb7a",
+            "I:829ec33fb82d58a5c92394b62e09820bbeda3f50cd7c8d6a543c12ef0a6b3fd4"
+          ]
+        }
+      ]
+    }
+  },
+  "diagnostics": []
+}
