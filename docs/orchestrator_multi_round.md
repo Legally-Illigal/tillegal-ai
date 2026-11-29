@@ -70,6 +70,7 @@ là prefix hợp lệ trước lỗi; không bỏ evidence cũ hoặc giả aggr
 |---|---:|---|
 | max_search_rounds | 3 | strict int 1-16 |
 | max_judge_retries | 1 | strict int 0-3, tổng toàn request |
+| max_summary_retries | 1 | strict int 0-3, tổng toàn request |
 | no_progress_patience | 2 | strict int 1-16 |
 | retry_backoff_seconds | 0.1 | finite float 0-10 |
 
@@ -100,7 +101,7 @@ snapshot được tái dựng xác định từ archive; retry không sửa prom
 
 Không retry `PROVIDER_TIMEOUT`, `PROVIDER_ERROR` không phân loại, auth/permission,
 schema/reference/context/input-limit hoặc lỗi nội bộ. Không thêm retry ngầm vào
-Query/Search/Summary; GeminiStructuredCompletion hiện có num_retries=0. Backoff là
+Query/Search; Summary có retry tường minh theo max_summary_retries, cùng allowlist/provider-stage và deadline; GeminiStructuredCompletion hiện có num_retries=0. Backoff là
 async sleep có thể hủy, giới hạn bởi remaining deadline, không reset deadline.
 
 Không retry timeout của sync provider: hủy await thread không chứng minh HTTP/SDK
@@ -246,3 +247,25 @@ cho resume hoặc chính sách hậu kiểm/sửa draft.
 - Không gọi model/database live; không đọc nội dung .env hoặc secret khi kiểm tra.
 - Chưa chạy type checker hoặc đánh giá chất lượng pháp lý/live. Không thực hiện
   toàn bộ bước 7; kiểm tra ở đây thuộc acceptance/regression cần cho bước 6.
+
+
+## Sửa lỗi Summary HTTP 503
+
+Summary hiện có max_summary_retries mặc định 1, cấu hình CLI --max-summary-retries
+(0-3). Chỉ retry lỗi provider đã phân loại GEMINI_SERVICE_UNAVAILABLE/GEMINI_RATE_LIMITED,
+không retry schema/auth/timeout. Retry cùng input/draft version, không chạy lại
+Query/Search/Judge. summary_attempts/summary_retries và attempt IDs nằm trong audit.
+Retry hữu hạn là mitigation theo hướng dẫn Google, không chứng minh nguyên nhân
+HTTP 503 hoặc bảo đảm provider sẽ thành công.
+
+Có thể thử lại CHỈ Summary từ run đã có Judge hợp lệ, giữ nguyên file nguồn:
+
+```powershell
+python -B -m scripts.retry_summary --from-run tmp/multiround-runs/<run-id> --check-only
+python -B -m scripts.retry_summary --from-run tmp/multiround-runs/<run-id> --allow-live
+```
+
+Lệnh replay live gọi một lần Summary, không gọi database/Search/Query/Judge;
+--check-only không đọc .env, không gọi API. --model tùy chọn override rõ ràng.
+Output mới nằm trong tmp/summary-replays. Chưa kiểm chứng live trong bản sửa này.
+Nguồn: https://ai.google.dev/gemini-api/docs/troubleshooting (retry strategy).

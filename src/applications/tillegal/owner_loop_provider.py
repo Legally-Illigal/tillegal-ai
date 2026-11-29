@@ -54,4 +54,9 @@ class OwnerLoopProvider:
             future.cancel()
             raise TimeoutError("PROVIDER_TIMEOUT") from None
         except GeminiProviderError as error:
-            raise GenerationError(error.code) from None
+            failure = GenerationError(error.code)
+            # Preserve only the classified HTTP status. Never attach raw response
+            # bodies, SDK exception text, headers, prompts or credentials.
+            status = error.http_status
+            failure.metadata = {"http_status": status} if type(status) is int and 100 <= status <= 599 else {}
+            raise failure from None

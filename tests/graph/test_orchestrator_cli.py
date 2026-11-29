@@ -30,12 +30,30 @@ def test_cli_outputs_json_through_workflow(tmp_path, capsys):
     assert code == 0
     paths = list(tmp_path.glob("online-*/output.json"))
     assert len(paths) == 1 and '"NOT_RUN"' in paths[0].read_text(encoding="utf-8")
-    assert "query -> search -> judge -> summary -> finalize" in capsys.readouterr().out
+    text = capsys.readouterr().out
+    assert "Nguồn tham khảo" in text and "Giới hạn" in text
+    assert "Trace:" not in text and "CITATION_MAPPING_IS_STRUCTURAL" not in text
+    folder = paths[0].parent
+    assert (folder / "display.txt").read_text(encoding="utf-8").strip() in text
+    for name in (
+        "run.log",
+        "telemetry.json",
+        "07_judge_telemetry.json",
+        "10_summary_telemetry.json",
+        "04_search_output.json",
+        "08_summary_input.json",
+    ):
+        assert (folder / name).is_file()
 
 
-def test_provider_error_does_not_expose_secret(capsys):
+def test_provider_error_does_not_expose_secret(capsys, tmp_path):
     with patch("scripts.run_orchestrator.build_workflow", side_effect=ValueError("PRIVATE-SECRET")):
-        code = main(["--allow-live", "--as-of-date", "2026-11-28", "--question", "fixture"])
+        code = main(
+            ["--allow-live", "--as-of-date", "2026-11-28", "--question", "fixture", "--output-root", str(tmp_path)]
+        )
     captured = capsys.readouterr()
     assert code == 1 and "QA_RUN_FAILED" in captured.err
     assert "PRIVATE-SECRET" not in captured.err + captured.out
+
+    logs = list(tmp_path.glob("online-*/run.log"))
+    assert len(logs) == 1 and "PRIVATE-SECRET" not in logs[0].read_text(encoding="utf-8")

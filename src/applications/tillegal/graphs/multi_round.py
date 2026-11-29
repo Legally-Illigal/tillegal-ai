@@ -21,7 +21,9 @@ from src.applications.tillegal.agents.evidence.accumulator import (
 )
 from src.applications.tillegal.agents.judge.adapter import NativeJudgeResult, restore_judge_carrier
 from src.applications.tillegal.agents.judge.multiround import adapt_rounds
+from src.applications.tillegal.agents.query.agent import QueryInputError
 from src.applications.tillegal.agents.query.refine import QueryRefineError, normalize_query
+from src.applications.tillegal.agents.query.semantic import QueryAnalysisError
 from src.applications.tillegal.agents.response.adapter import adapt_judge
 from src.applications.tillegal.agents.response.schemas import SummaryError, validate_public_output
 from src.applications.tillegal.agents.search.agent import search
@@ -51,6 +53,7 @@ class MultiRoundConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
     max_search_rounds: int = Field(default=3, ge=1, le=16, strict=True)
     max_judge_retries: int = Field(default=1, ge=0, le=3, strict=True)
+    max_summary_retries: int = Field(default=1, ge=0, le=3, strict=True)
     no_progress_patience: int = Field(default=2, ge=1, le=16, strict=True)
     retry_backoff_seconds: float = Field(default=0.1, ge=0, le=10, strict=True)
 
@@ -62,6 +65,8 @@ class RunCounters(BaseModel):
     judge_retries: int = Field(ge=0)
     refine_calls: int = Field(ge=0)
     no_progress_streak: int = Field(ge=0)
+    summary_attempts: int = Field(default=0, ge=0)
+    summary_retries: int = Field(default=0, ge=0)
 
 
 class MultiRoundOutput(SinglePassOutput):
@@ -74,6 +79,7 @@ class MultiRoundOutput(SinglePassOutput):
     search_rounds: list[dict]
     evidence_archive: dict | None
     events: list[dict]
+    query_diagnostics: dict | None = None
 
     @model_validator(mode="after")
     def validate_links(self):
@@ -130,11 +136,14 @@ class MultiRoundOutput(SinglePassOutput):
 
 class MultiRoundState(SinglePassState, total=False):
     canonical_plan: dict
+    query_diagnostics: dict
     rounds: list
     aggregate: EvidenceAggregate | None
     search_rounds_completed: int
     judge_attempts: int
     judge_retries: int
+    summary_attempts: int
+    summary_retries: int
     judge_attempt_in_round: int
     refine_calls: int
     no_progress_streak: int
@@ -270,11 +279,26 @@ class MultiRoundNodes:
 
     async def query(self, state):
         async def invoke():
-            return await self.single.query(state)
+            try:
+                if self.pipeline.query_agent is not None:
+                    return await self.single.base.query_semantic(state)
+                return self.single.base.query(state)
+            except QueryAnalysisError as error:
+                return {
+                    "status": "ERROR",
+                    "stop_reason": "query_error",
+                    "errors": [error.code],
+                    "query_diagnostics": {
+                        "code": error.code,
+                        "provider_code": error.provider_code,
+                        "http_status": error.http_status,
+                    },
+                }
+            except QueryInputError:
+                return {"status": "ERROR", "stop_reason": "query_error", "errors": ["QUERY_INPUT_INVALID"]}
 
         result, events = await self.run(state, "query", invoke, {"question": state["question"]})
-        # single.query has already appended its own trace entry.
-        return {**result, "canonical_plan": deepcopy(result.get("plan")), "events": events}
+        return self.update(state, "query", **result, canonical_plan=deepcopy(result.get("plan")), events=events)
 
     async def search(self, state):
         async def invoke():
@@ -480,6 +504,7 @@ class MultiRoundNodes:
                 "summary",
                 status="ERROR",
                 stop_reason="summary_error",
+                decision="finalize",
                 errors=[exc.code],
                 events=[*state["events"], await self.emit(state, "summary", "failed", code=exc.code)],
             )
@@ -492,19 +517,35 @@ class MultiRoundNodes:
         async def invoke():
             return await asyncio.to_thread(generate)
 
-        data, events = await self.run(state, "summary", invoke, value)
+        data, events = await self.run(state, "summary", invoke, value, attempt=state["summary_attempts"] + 1)
         result = data["result"]
         failed = result["status"] == "ERROR"
+        retry = (
+            failed
+            and result["error"]["code"] in RETRYABLE_JUDGE_CODES
+            and data["telemetry"].get("stage") == "provider"
+            and data["telemetry"].get("provider_calls") == 1
+            and state["summary_retries"] < self.config.max_summary_retries
+        )
         return self.update(
             state,
             "summary",
+            summary_attempts=state["summary_attempts"] + 1,
+            decision="summary_retry" if retry else "finalize",
             summary_result=result,
             summary_telemetry=data["telemetry"],
             events=events,
-            status="ERROR" if failed else "SUMMARY_COMPLETED",
-            stop_reason="summary_error" if failed else state["stop_reason"],
-            **({"errors": [result["error"]["code"]]} if failed else {}),
+            status="SUMMARY_RETRY" if retry else "ERROR" if failed else "SUMMARY_COMPLETED",
+            **({"stop_reason": "summary_error", "errors": [result["error"]["code"]]} if failed and not retry else {}),
         )
+
+    async def summary_retry(self, state):
+        async def invoke():
+            await asyncio.sleep(min(self.config.retry_backoff_seconds, remaining_time(state)))
+            return {"error_code": state["summary_result"]["error"]["code"]}
+
+        _, events = await self.run(state, "summary_retry", invoke, {"retry_number": state["summary_retries"] + 1})
+        return self.update(state, "summary_retry", summary_retries=state["summary_retries"] + 1, events=events)
 
     async def finalize(self, state):
         remaining_time(state)
@@ -542,6 +583,7 @@ class MultiRoundNodes:
             trace=trace,
             counters={k: state[k] for k in RunCounters.model_fields},
             budgets=self.config,
+            query_diagnostics=deepcopy(state.get("query_diagnostics")),
             search_rounds=[r.model_dump(mode="json") for r in state["rounds"]],
             evidence_archive=state["aggregate"].model_dump(mode="json") if state.get("aggregate") else None,
             events=events,
@@ -552,7 +594,17 @@ class MultiRoundNodes:
 def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_sink=None):
     nodes = MultiRoundNodes(pipeline, judge, summary, refiner, config, audit_sink)
     builder = create_state_graph(MultiRoundState)
-    for name in ("query", "search", "accumulate", "judge", "judge_retry", "refine", "summary", "finalize"):
+    for name in (
+        "query",
+        "search",
+        "accumulate",
+        "judge",
+        "judge_retry",
+        "refine",
+        "summary",
+        "summary_retry",
+        "finalize",
+    ):
         builder.add_node(name, getattr(nodes, name))
     builder.add_edge(START, "query")
     builder.add_conditional_edges("query", nodes.single.route_query, {"search": "search", "finalize": "finalize"})
@@ -564,7 +616,10 @@ def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_s
     ]:
         builder.add_conditional_edges(source, lambda s: s["decision"], {name: name for name in targets})
     builder.add_edge("judge_retry", "judge")
-    builder.add_edge("summary", "finalize")
+    builder.add_conditional_edges(
+        "summary", lambda s: s["decision"], {"summary_retry": "summary_retry", "finalize": "finalize"}
+    )
+    builder.add_edge("summary_retry", "summary")
     builder.add_edge("finalize", END)
     return compile_graph(builder, name="qa-multi-round")
 
@@ -572,6 +627,7 @@ def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_s
 class MultiRoundWorkflow:
     def __init__(self, pipeline, judge, summary, refiner, *, config=None, audit_sink=None):
         self.config = MultiRoundConfig.model_validate(config if config is not None else {})
+        self.audit_sink = audit_sink
         if refiner is None:
             raise ValueError("QA_REFINER_REQUIRED")
         self.graph = compile_multi_round_graph(pipeline, judge, summary, refiner, self.config, audit_sink)
@@ -607,16 +663,38 @@ class MultiRoundWorkflow:
             "judge_attempts": 0,
             "judge_retries": 0,
             "judge_attempt_in_round": 0,
+            "summary_attempts": 0,
+            "summary_retries": 0,
             "refine_calls": 0,
             "no_progress_streak": 0,
             "events": [],
         }
-        result = await self.executor.execute(
-            self.graph,
-            initial,
-            context,
-            timeout_seconds=timeout_seconds,
-            lifecycle=lifecycle,
-            config={"recursion_limit": 8 + 6 * self.config.max_search_rounds + 2 * self.config.max_judge_retries},
-        )
+        try:
+            result = await self.executor.execute(
+                self.graph,
+                initial,
+                context,
+                timeout_seconds=timeout_seconds,
+                lifecycle=lifecycle,
+                config={
+                    "recursion_limit": 8
+                    + 6 * self.config.max_search_rounds
+                    + 2 * (self.config.max_judge_retries + self.config.max_summary_retries)
+                },
+            )
+        except (TimeoutError, asyncio.CancelledError) as error:
+            # The executor knows the authoritative cause; node cancellation alone
+            # cannot distinguish timeout from cancellation at timer boundaries.
+            if self.audit_sink is not None:
+                await self.audit_sink(
+                    {
+                        "request_id": request_id,
+                        "run_id": context.run_id,
+                        "at": datetime.now(UTC).isoformat(),
+                        "stage": "workflow",
+                        "phase": "interrupted",
+                        "code": "QA_TIMEOUT" if isinstance(error, TimeoutError) else "QA_CANCELLED",
+                    }
+                )
+            raise
         return result["output"]

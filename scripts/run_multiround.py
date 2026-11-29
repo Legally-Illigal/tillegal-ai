@@ -21,6 +21,7 @@ def parser():
     cli.add_argument("--env-file", type=Path, default=ROOT / ".env")
     cli.add_argument("--max-search-rounds", type=int, default=3)
     cli.add_argument("--max-judge-retries", type=int, default=1)
+    cli.add_argument("--max-summary-retries", type=int, default=1)
     cli.add_argument("--no-progress-patience", type=int, default=2)
     cli.add_argument("--timeout-seconds", type=float, default=240)
     cli.add_argument("--output-root", type=Path, default=ROOT / "tmp/multiround-runs")
@@ -89,6 +90,7 @@ async def execute(args):
     config = MultiRoundConfig(
         max_search_rounds=args.max_search_rounds,
         max_judge_retries=args.max_judge_retries,
+        max_summary_retries=args.max_summary_retries,
         no_progress_patience=args.no_progress_patience,
     )
     run_id = "multi-" + uuid4().hex
@@ -150,6 +152,12 @@ async def execute(args):
                 "workflow_status": result.workflow_status,
                 "stop_reason": result.stop_reason,
                 "counters": result.counters.model_dump(),
+                "errors": result.errors,
+                "query_diagnostics": result.query_diagnostics,
+                "summary_http_status": (result.summary_telemetry.get("provider") or {}).get("http_status"),
+                "judge_http_status": ((result.judge_carrier or {}).get("telemetry", {}).get("provider") or {}).get(
+                    "http_status"
+                ),
                 "artifacts": str(folder.resolve()),
             }
         )

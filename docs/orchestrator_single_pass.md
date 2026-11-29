@@ -145,3 +145,30 @@ Exit code 0: hoàn tất hoặc cần clarification; 1: workflow lỗi/config/ti
 Bản nháp luôn chưa Verify. Khi timeout trong provider sync, tiến trình có thể
 chờ worker kết thúc lúc đóng asyncio executor; không chạy lại ngay để tránh
 request trùng. Không có secrets được in bởi CLI; không chia sẻ .env.
+
+## Hiển thị và artifacts từng lượt online
+
+CLI dùng nguyên `summary_output.display_response` (hoặc renderer Summary nếu thiếu)
+để in câu trả lời, nguồn tham khảo và giới hạn bằng tiếng Việt. Không in trace,
+evidence IDs hay limitations codes trên phần đọc; output.json vẫn giữ nguyên audit.
+Không thay nội dung claim hoặc kết luận Judge chỉ để làm đẹp hiển thị.
+
+Mỗi folder online có display.txt và output.json; run.log là JSON Lines ghi bắt đầu,
+kết thúc/lỗi an toàn, trace và lý do dừng. telemetry.json gồm elapsed_seconds toàn
+lượt và telemetry thật của Judge/Summary. Chưa có timing riêng Query/Search.
+Khi đã có carrier, xuất thêm các file 02_query_output, 03_search_input,
+04_search_output, 05_judge_input, 05b_identity_and_native_context, 06_judge_output,
+07_judge_telemetry; khi Summary đã chạy có 08_summary_input, 09_summary_output,
+10_summary_telemetry (đuôi .json). Đây là snapshot từ carrier của graph, không gọi
+lại model để tạo log. File 01_query_input được ghi trước khi chạy. Nhánh chưa chạy
+sẽ không có artifacts tương ứng; nếu exception/timeout có failure.json và run.log.
+Không thu thập raw provider body/headers hoặc secret/config vào run.log.
+
+CLI khởi tạo providers bên trong async runner và truyền cùng owner event loop
+cho Judge/Summary. Sync agents vẫn chạy trong worker thread, nhưng Gemini async
+completion được schedule về owner loop bằng run_coroutine_threadsafe. Query,
+Judge, Summary không còn luân phiên tạo loop cho LiteLLM trong CLI này.
+asyncio.run quản lý shutdown/cancel tasks trên loop duy nhất. Script demo cũ dùng
+provider không truyền loop vẫn giữ fallback độc lập để tương thích.
+Test offline kiểm tra ba completion dùng cùng loop và chặn sync-call trên owner
+loop để tránh deadlock; chưa xác nhận lại bằng API live sau thay đổi.

@@ -596,7 +596,7 @@ def test_late_worker_result_after_timeout_does_not_start_retry_or_summary():
             assert not any(e["stage"] == "judge" and e["phase"] == "finished" for e in events)
             assert len(judge.inputs) == 1
             assert any(
-                e["stage"] == "judge" and e["phase"] == "interrupted" and e["code"] == "QA_TIMEOUT" for e in events
+                e["stage"] == "workflow" and e["phase"] == "interrupted" and e["code"] == "QA_TIMEOUT" for e in events
             )
         finally:
             release.set()
