@@ -127,15 +127,15 @@ budget chung, retry/no-change, source candidate Verify-before-apply, partial Sea
 concurrency, timeout/cancellation và CLI opt-in/compatibility. Fixture pass không
 chứng minh chất lượng pháp lý. Không thử live trong mốc này.
 
-## Prerequisites ngoài commit 7B
+## Prerequisites 7A của các commit 7B
 
-Các sửa 7A có sẵn chưa commit được giữ nguyên, không stage:
+Các sửa 7A được bàn giao trong commit bổ sung sau 7B:
 - verify/report_validation.py; verify/integration.py; verify/agent.py;
 - framework/llm/attempt_scope.py; gemini_budgeted.py;
 - tests/graph/test_verify_report_and_scope.py; docs/verify_orchestrator_7a.md.
 
-7B dùng validation/ownership ở trên. Không tuyên bố các commit 7B chạy độc lập trên
-checkout sạch khi prerequisites chưa được commit riêng. Baseline trước khi sửa có
+7B dùng validation/ownership ở trên. Checkout cần bao gồm commit bổ sung các
+prerequisites 7A, không chỉ dừng ở các commit 7B. Baseline trước khi sửa có
 2 failures timing/concurrency (test_concurrent_scoped_ledger_on_owner_loop và
 Verify interruption start timing); không sửa hoặc stage chúng để làm test xanh.
 
@@ -158,10 +158,19 @@ Regression rộng: 1.074 passed, 1 failed ở test timeout 7A có deadline 0,3 g
 ở baseline trước 7B. Chạy riêng test đó cùng toàn bộ 47 tests 7B: 48 passed.
 Như vậy test baseline nhạy timing; không sửa nó hay bản sửa 7A để ép xanh.
 Ruff check/format pass. Không chạy live, static type checker hoặc test suite ngoài
-phạm vi graph + unit Tillegal. Phụ thuộc uncommitted 7A vẫn còn nguyên như nêu trên.
+phạm vi graph + unit Tillegal. Các kết quả trên là lịch sử kiểm tra tại thời điểm triển khai 7B.
 
 Lượt kiểm tra cuối bổ sung: 6 scenario examples đều chạy qua graph thật; bộ CLI
 3 compatibility/artifact tests + 6 scenario tests: 9 passed. Tổng 47 tests 7B trước
 đó và 6 scenario mới đã pass (53 trường hợp riêng); test timing 7A chạy riêng cùng
 47 cases cho kết quả 48 passed. Ruff check và format --check: pass cho 15 files
-Python thuộc thay đổi. Các sửa prerequisite 7A vẫn chưa commit và không bị stage.
+Python thuộc thay đổi. Tại thời điểm kiểm tra 7B, các sửa prerequisite 7A chưa được commit.
+
+
+## Bàn giao bổ sung prerequisites 7A
+
+Commit bổ sung bao gồm report validation, telemetry scope, provider ledger tagging
+và regression tests liên quan; checkout đến commit này không còn phụ thuộc các
+file 7A chưa được Git theo dõi. Lượt review trước bàn giao chạy toàn bộ tests:
+1.186 passed; Ruff check pass. Sáu kịch bản recovery offline chạy qua graph thật.
+Không gọi dịch vụ live; các giới hạn source repair nêu trên vẫn giữ nguyên.

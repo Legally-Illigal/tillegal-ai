@@ -91,3 +91,23 @@ Online chỉ được chạy sau offline pass và được phép gửi câu hỏ
 - CLI fixture hai rounds chạy COMPLETE với overall UNVERIFIED và lưu artifacts.
 - Chưa xác nhận lại live; kết quả fixture không thay thế live acceptance.
 - Không chạy static type checker; mypy không có trong runtime hiện tại.
+
+
+## Sửa integrity và telemetry sau review 7A
+
+Report được đối chiếu nguyên văn claim và citation set/projection của Summary đã
+bind, nguồn/context/quote, dimensions, attribution, nhãn pair/claim/overall và
+run_status/errors. SKIPPED chỉ hợp lệ với abstention. Policy v1 không có resolver
+proof độc lập cho authority/version/temporal/applicability: report không được tự
+nâng các gates này bằng cách sửa outcome/proof IDs. Validation kiểm tra consistency
+và provenance cấu trúc, không thay thế đánh giá ngữ nghĩa hoặc chữ ký xác thực report.
+
+Mỗi lần Verify có verification_id ngẫu nhiên riêng; attempt được tag bằng
+request_id + verification_id + claim_id trong ledger. Scope dùng ContextVar được
+truyền qua worker/owner loop, luôn reset khi thoát/khi lỗi. Report chỉ lọc entries
+thuộc scope của mình để đếm và lấy model/usage/cost/latency; không dùng chênh lệch
+tổng ledger hay entry cuối toàn cục. Scope không được gửi vào prompt/HTTP headers.
+Các entries lịch sử không có scope không được suy đoán là của request hiện tại.
+Global budget vẫn là giới hạn dùng chung của ledger; scope không tự tăng budget.
+Tests concurrency dùng ledger thật và provider fixture, gồm hai lần chạy cùng
+request ID và lỗi semantic sau khi attempt đã reserve.

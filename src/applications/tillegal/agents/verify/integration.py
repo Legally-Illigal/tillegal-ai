@@ -9,17 +9,15 @@ from time import perf_counter
 
 from .adapter import bind_native, restore_carrier
 from .contracts import VerificationReport
+from .report_validation import validate_report_content
 
 
 def check_report(summary, carrier, report):
-    VerificationReport.model_validate_json(json.dumps(report))
+    parsed_report = VerificationReport.model_validate_json(json.dumps(report))
     bound = bind_native(summary, restore_carrier(carrier))
     if report["binding"] != bound.binding():
         raise ValueError("VERIFY_REPORT_BINDING_MISMATCH")
-    if report["run_status"] not in {"ERROR", "SKIPPED"} and (
-        [c["claim_id"] for c in summary["claims"]] != [c["claim_id"] for c in report["claim_reports"]]
-    ):
-        raise ValueError("VERIFY_REPORT_CLAIMS_MISMATCH")
+    validate_report_content(summary, parsed_report)
     return bound.binding()
 
 

@@ -2,6 +2,9 @@
 
 from copy import deepcopy
 from time import perf_counter
+from uuid import uuid4
+
+from src.framework.llm.attempt_scope import verification_attempt_scope
 
 from .adapter import bind_native, canonical_plan
 from .context import ContextBuilder, check, initial_dimensions
@@ -50,7 +53,8 @@ class VerifyAgent:
         errors = []
         calls = 0
         consecutive_errors = 0
-        execution = {"mode": self.mode, "attempt_count": 0}
+        verification_id = uuid4().hex
+        execution = {"mode": self.mode, "attempt_count": 0, "verification_id": verification_id}
         try:
             bound = bind_native(summary, carrier)
             binding = bound.binding()
@@ -65,7 +69,6 @@ class VerifyAgent:
             return self._report(binding, state, None, (), (), upstream, execution, started)
         citations = {c["citation_id"]: c for c in original["citations"]}
         ledger = getattr(getattr(self.verifier, "completion", None), "budget", None)
-        before_all = len(ledger.entries()) if ledger else 0
         for index, claim in enumerate(original["claims"]):
             selected = [deepcopy(citations[r]) for r in claim["citation_ids"]]
             pairs = {
@@ -82,7 +85,6 @@ class VerifyAgent:
             joint = None
             claim_errors = []
             meta = {"execution_state": "NOT_EVALUATED", "attempt_count": 0}
-            before = len(ledger.entries()) if ledger else 0
             try:
                 if getattr(self, "cancel_check", None) is not None:
                     self.cancel_check()
@@ -119,9 +121,10 @@ class VerifyAgent:
                         semantic_claim["supplied_facts_omitted"] = len(facts) - len(valid)
                         meta["user_supplied_fact_count"] = len(valid)
                         meta["ungrounded_fact_count"] = len(facts) - len(valid)
-                    assessments, joint, provider_meta = self.verifier.assess(
-                        semantic_claim, deepcopy(selected), contexts
-                    )
+                    with verification_attempt_scope(original["request_id"], verification_id, claim["claim_id"]):
+                        assessments, joint, provider_meta = self.verifier.assess(
+                            semantic_claim, deepcopy(selected), contexts
+                        )
                     meta.update(provider_meta, execution_state="COMPLETE")
                     complete_support_seen = False
                     for rid in pairs:
@@ -153,17 +156,25 @@ class VerifyAgent:
                 claim_errors.append({"code": "VERIFY_INTERNAL_ERROR", "stage": "verify", "claim_id": claim["claim_id"]})
                 meta["execution_state"] = "ERROR"
                 consecutive_errors += 1
-            after = len(ledger.entries()) if ledger else before
-            if ledger and after > before:
-                entry = ledger.entries()[-1]
-                meta.update(
-                    attempt_count=after - before,
-                    requested_model=entry["model"],
-                    returned_model=entry.get("returned_model"),
-                    usage=entry.get("usage"),
-                    estimated_cost_usd=entry.get("estimated_cost_usd"),
-                    latency_seconds=entry.get("latency_seconds"),
-                )
+            if ledger is not None:
+                owned = [
+                    entry
+                    for entry in ledger.entries()
+                    if entry.get("verification_id") == verification_id
+                    and entry.get("request_id") == original["request_id"]
+                    and entry.get("claim_id") == claim["claim_id"]
+                ]
+                meta["attempt_count"] = len(owned)
+                meta["attempt_ids"] = [entry["attempt"] for entry in owned]
+                if owned:
+                    entry = owned[-1]
+                    meta.update(
+                        requested_model=entry["model"],
+                        returned_model=entry.get("returned_model"),
+                        usage=entry.get("usage"),
+                        estimated_cost_usd=entry.get("estimated_cost_usd"),
+                        latency_seconds=entry.get("latency_seconds"),
+                    )
             technical = bool(claim_errors)
             if technical:
                 meta["execution_state"] = "ERROR"
@@ -220,7 +231,15 @@ class VerifyAgent:
             return self._report(
                 binding, "ERROR", None, (), (), ({"code": exc.code, "stage": "report"},), execution, started
             )
-        execution["attempt_count"] = len(ledger.entries()) - before_all if ledger else 0
+        execution["attempt_count"] = (
+            sum(
+                1
+                for entry in ledger.entries()
+                if entry.get("verification_id") == verification_id and entry.get("request_id") == original["request_id"]
+            )
+            if ledger
+            else 0
+        )
         execution["semantic_invocations"] = calls
         statuses = [r.verification_status for r in reports]
         return self._report(

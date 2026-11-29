@@ -18,6 +18,7 @@ from pydantic import SecretStr
 
 from src.applications.tillegal.agents.judge.support import GenerationText
 from src.applications.tillegal.agents.verify.binding import strict_loads
+from src.framework.llm.attempt_scope import current_attempt_scope
 from src.framework.llm.providers.gemini_adapter import GeminiProviderError
 
 # Standard uncached USD/1M. 3.6 uses the higher published January2027 rates,
@@ -130,6 +131,7 @@ class GenerationBudget:
                     "attempt": index,
                     "model": model,
                     "stage": stage,
+                    **current_attempt_scope(),
                     "reserved_usd": float(cost),
                     "state": "RESERVED_BEFORE_POST",
                     "usage": None,
