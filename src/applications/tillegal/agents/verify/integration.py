@@ -132,5 +132,12 @@ def display_report(report):
                 )
             )
             lines.append(f"• Ý {index}: citation gốc {left}; khi đọc thêm context: {right}.")
+    if any(e["code"] == "VERIFY_SOURCE_UNAVAILABLE" for e in report["errors"]) or any(
+        c["verification_status"] == "UNAVAILABLE" for c in report["claim_reports"]
+    ):
+        lines.append(
+            "• Không truy cập được nguồn; giữ nguyên trích dẫn, không tìm nguồn thay thế. "
+            "Chưa thể xác nhận phần nội dung phụ thuộc nguồn này."
+        )
     lines.append("• Báo cáo áp dụng cho các claim có cấu trúc; không xác nhận toàn bộ câu trả lời.")
     return "\n".join(lines)

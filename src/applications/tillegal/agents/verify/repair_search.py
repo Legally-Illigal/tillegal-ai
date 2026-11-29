@@ -60,7 +60,7 @@ class VerifySearchPlanner:
         check_report(summary, carrier, report)
         from .recovery_policy import propose_recovery
 
-        if action != propose_recovery(report) or action.action not in {"SEARCH_MORE", "REPAIR_SOURCE"}:
+        if action != propose_recovery(report) or action.action != "SEARCH_MORE":
             raise ValueError("VERIFY_SEARCH_ACTION_MISMATCH")
         from .adapter import canonical_plan
 

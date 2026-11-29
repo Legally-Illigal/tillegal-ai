@@ -115,7 +115,7 @@ def scenario_workflow(name):
         return fixture_recovery_workflow(verify_agent=VerifyAgent(FixtureTransientVerifier(), mode="fixture"))
     if name == "no_action":
         return fixture_recovery_workflow(verify_agent=VerifyAgent(FixtureVerifier(), mode="fixture"))
-    if name not in {"source_candidate", "source_unresolved"}:
+    if name != "source_unavailable":
         raise ValueError("UNKNOWN_FIXTURE_SCENARIO")
     fixture = fixture_recovery_workflow(
         judge=FixtureJudge(1),
@@ -124,26 +124,6 @@ def scenario_workflow(name):
             FixtureVerifier(), context_builder=ContextBuilder(FixtureUnavailableReader()), mode="fixture"
         ),
     )
-    if name == "source_candidate":
-        retrieve = fixture[2].search
-
-        async def located(request):
-            response = await retrieve(request)
-            evidence = tuple(
-                e.model_copy(
-                    update={
-                        "source_document_id": UUID(int=101),
-                        "source_snapshot_id": "fixture-snapshot",
-                        "node_id": "fixture-node",
-                        "block_id": "fixture-block",
-                        "source_metadata": {"source_snapshot_id": "fixture-snapshot"},
-                    }
-                )
-                for e in response.evidence
-            )
-            return response.model_copy(update={"evidence": evidence})
-
-        fixture[2].search = located
     return fixture
 
 
@@ -156,7 +136,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
         "--scenario",
-        choices=["revision", "evidence", "retry", "no_action", "source_candidate", "source_unresolved"],
+        choices=["revision", "evidence", "retry", "no_action", "source_unavailable"],
         default="revision",
     )
     args = cli.parse_args()

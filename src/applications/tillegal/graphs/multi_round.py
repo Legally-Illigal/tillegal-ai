@@ -72,7 +72,7 @@ class RunCounters(BaseModel):
 class MultiRoundOutput(SinglePassOutput):
     """New envelope; Summary/citations keep their existing public schema."""
 
-    schema_version: Literal["multi-round-workflow-v1", "verified-workflow-v1", "recovery-workflow-v1"] = (
+    schema_version: Literal["multi-round-workflow-v1", "verified-workflow-v1", "recovery-workflow-v2"] = (
         "multi-round-workflow-v1"
     )
     verification_status: Literal["NOT_RUN", "COMPLETE", "PARTIAL", "ERROR", "SKIPPED"] = "NOT_RUN"
@@ -87,6 +87,15 @@ class MultiRoundOutput(SinglePassOutput):
     events: list[dict]
     query_diagnostics: dict | None = None
     recovery_info: dict | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_legacy_source_recovery(cls, value):
+        if isinstance(value, dict) and value.get("schema_version") == "recovery-workflow-v1":
+            raise ValueError(
+                "RECOVERY_V1_UNSUPPORTED: use the original reader for historical artifacts; new runs emit v2"
+            )
+        return value
 
     @model_validator(mode="after")
     def validate_links(self):
@@ -154,7 +163,7 @@ class MultiRoundOutput(SinglePassOutput):
                 raise ValueError("Technical Verify failure cannot complete")
         elif self.verification_status != "NOT_RUN" or self.verify_binding is not None:
             raise ValueError("No Verify status/binding without report")
-        if (self.schema_version == "recovery-workflow-v1") != (self.recovery_info is not None):
+        if (self.schema_version == "recovery-workflow-v2") != (self.recovery_info is not None):
             raise ValueError("RECOVERY_ENVELOPE_SCHEMA_MISMATCH")
         if self.recovery_info is not None:
             from .recovery import validate_recovery_envelope
@@ -169,7 +178,6 @@ class MultiRoundState(SinglePassState, total=False):
     recovery_stop: str
     recovery_action: dict
     recovery_decision: str
-    source_original: dict | None
     verification_report: dict
     verify_binding: dict
     verify_telemetry: dict
@@ -607,8 +615,13 @@ class MultiRoundNodes:
         events = [*state.get("events", [])]
         events.append(await self.emit(state, "finalize", "finished", stop_reason=reason))
         report = state.get("verification_report")
+        if report is not None and (
+            any(e["code"] == "VERIFY_SOURCE_UNAVAILABLE" for e in report["errors"])
+            or any(c["verification_status"] == "UNAVAILABLE" for c in report["claim_reports"])
+        ):
+            limits.append("SOURCE_UNAVAILABLE_NO_REPLACEMENT")
         output = MultiRoundOutput(
-            schema_version="recovery-workflow-v1"
+            schema_version="recovery-workflow-v2"
             if hasattr(self, "recovery_config")
             else "verified-workflow-v1"
             if self.verify_agent is not None

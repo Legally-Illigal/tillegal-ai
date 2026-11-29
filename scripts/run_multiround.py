@@ -22,7 +22,6 @@ def parser():
     )
     cli.add_argument("--repair-mode", action="store_true", help="Opt in to bounded post-Verify recovery")
     cli.add_argument("--max-draft-revisions", type=int, default=1)
-    cli.add_argument("--max-source-repairs", type=int, default=1)
     cli.add_argument("--max-post-verify-searches", type=int, default=1)
     cli.add_argument("--max-verify-retries", type=int, default=1)
     cli.add_argument("--verify-resolve-source", action="store_true")
@@ -145,7 +144,6 @@ async def execute(args):
 
         args.recovery_config = RecoveryConfig(
             max_draft_revisions=args.max_draft_revisions,
-            max_source_repairs=args.max_source_repairs,
             max_post_verify_searches=args.max_post_verify_searches,
             max_verify_retries=args.max_verify_retries,
         )
@@ -279,6 +277,10 @@ async def execute(args):
         readable += "\n\nKhắc phục có giới hạn\n• Đã kết thúc các thao tác khắc phục khả dụng trong ngân sách."
         readable += "\n• Kết quả cuối vẫn giữ các giới hạn và nhãn kiểm chứng nêu trên."
         context_stops = {
+            "SOURCE_UNAVAILABLE_NO_REPLACEMENT": (
+                "Không truy cập được nguồn; hệ thống giữ nguyên trích dẫn và không tìm nguồn thay thế. "
+                "Chưa thể xác nhận phần nội dung phụ thuộc nguồn này."
+            ),
             "NO_NEW_ELIGIBLE_VERIFY_CONTEXT": (
                 "Không có ngữ cảnh mới đủ điều kiện về nguồn, snapshot và cấu trúc để kiểm chứng lại."
             ),

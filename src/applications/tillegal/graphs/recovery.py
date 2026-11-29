@@ -12,7 +12,6 @@ from src.applications.tillegal.agents.response.adapter import adapt_judge
 from src.applications.tillegal.agents.response.renderer import render_draft
 from src.applications.tillegal.agents.response.revision import revise, units
 from src.applications.tillegal.agents.response.schemas import validate_llm_output
-from src.applications.tillegal.agents.verify.faith_search import accept_replacement, find_replacement
 from src.applications.tillegal.agents.verify.integration import check_report
 from src.applications.tillegal.agents.verify.recovery_policy import RecoveryAction, propose_recovery
 from src.applications.tillegal.graphs.multi_round import MultiRoundNodes, remaining_time
@@ -21,7 +20,6 @@ from src.applications.tillegal.graphs.multi_round import MultiRoundNodes, remain
 class RecoveryConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     max_draft_revisions: int = Field(default=1, ge=0, le=3, strict=True)
-    max_source_repairs: int = Field(default=1, ge=0, le=3, strict=True)
     max_post_verify_searches: int = Field(default=1, ge=0, le=3, strict=True)
     max_verify_retries: int = Field(default=1, ge=0, le=3, strict=True)
     max_recovery_steps: int = Field(default=8, ge=1, le=32, strict=True)
@@ -32,9 +30,6 @@ class RecoveryCounts(BaseModel):
     proposals: int = 0
     revision_attempts: int = 0
     revisions_created: int = 0
-    source_attempts: int = 0
-    source_candidates: int = 0
-    source_accepted: int = 0
     post_search_attempts: int = 0
     post_search_completed: int = 0
     verify_passes: int = 0
@@ -44,12 +39,7 @@ class RecoveryCounts(BaseModel):
     def coherent(self):
         if any(value < 0 for value in self.model_dump().values()):
             raise ValueError("RECOVERY_NEGATIVE_COUNTER")
-        if (
-            self.revisions_created > self.revision_attempts
-            or self.post_search_completed > self.post_search_attempts
-            or self.source_accepted > self.source_candidates
-            or self.source_candidates > self.source_attempts
-        ):
+        if self.revisions_created > self.revision_attempts or self.post_search_completed > self.post_search_attempts:
             raise ValueError("RECOVERY_COUNTER_ORDER")
         return self
 
@@ -64,18 +54,6 @@ def snapshot(state):
         "report": report,
         "binding": binding,
         "verify_telemetry": deepcopy(state.get("verify_telemetry", {})),
-    }
-
-
-def restore_snapshot(value):
-    check_report(value["summary"], value["carrier"], value["report"])
-    return {
-        "summary_result": deepcopy(value["summary"]),
-        "judge_carrier": restore_judge_carrier(value["carrier"]),
-        "verification_report": deepcopy(value["report"]),
-        "verify_binding": deepcopy(value["binding"]),
-        "verify_telemetry": deepcopy(value["verify_telemetry"]),
-        "status": "ERROR" if value["report"]["run_status"] in {"ERROR", "PARTIAL"} else "SUMMARY_COMPLETED",
     }
 
 
@@ -117,26 +95,13 @@ class RecoveryNodes(MultiRoundNodes):
         counts = self.counts(merged)
         counts["verify_passes"] += 1
         item = snapshot(merged)
-        item["kind"] = (
-            "source_candidate"
-            if state.get("source_original") is not None
-            else ("revision" if item["summary"]["draft_version"] > 1 else "draft")
-        )
+        item["kind"] = "revision" if item["summary"]["draft_version"] > 1 else "draft"
         history = [*state.get("recovery_history", []), item]
         return {**result, "recovery_history": history, "recovery_counts": counts}
 
     async def recover(self, state):
         remaining_time(state)
         counts = self.counts(state)
-        if state.get("source_original") is not None:
-            accepted = accept_replacement(
-                state["summary_result"], asdict(state["judge_carrier"]), state["verification_report"]
-            )
-            if not accepted:
-                restored = restore_snapshot(state["source_original"])
-                return self.stop(state, "SOURCE_CANDIDATE_NOT_VERIFIED", **restored, source_original=None)
-            counts["source_accepted"] += 1
-            return self.stop(state, "SOURCE_CANDIDATE_ACCEPTED", recovery_counts=counts, source_original=None)
         check_report(state["summary_result"], asdict(state["judge_carrier"]), state["verification_report"])
         if counts["proposals"] >= self.recovery_config.max_recovery_steps:
             return self.stop(state, "RECOVERY_STEP_BUDGET")
@@ -164,19 +129,6 @@ class RecoveryNodes(MultiRoundNodes):
             return self.stop(state, "TOTAL_SEARCH_BUDGET", **updates)
         if counts["post_search_attempts"] >= self.recovery_config.max_post_verify_searches:
             return self.stop(state, "POST_VERIFY_SEARCH_BUDGET", **updates)
-        if action.action == "REPAIR_SOURCE":
-            if len(action.citation_ids) != 1:
-                return self.stop(state, "MULTI_SOURCE_REPAIR_UNSUPPORTED", **updates)
-            if counts["source_attempts"] >= self.recovery_config.max_source_repairs:
-                return self.stop(state, "SOURCE_REPAIR_BUDGET", **updates)
-            native = state["judge_carrier"].adapted.evidence_map
-            refs = {c["citation_id"]: c for c in state["summary_result"]["citations"]}
-            for rid in action.citation_ids:
-                source = native[refs[rid]["evidence_id"]]["native"]
-                if any(
-                    source.get(k) is None for k in ("source_document_id", "source_snapshot_id", "node_id", "block_id")
-                ):
-                    return self.stop(state, "SOURCE_IDENTITY_LOCATION_UNKNOWN", **updates)
         return self.update(state, "recover", recovery_decision="post_verify_search", **updates)
 
     async def revise_draft(self, state):
@@ -241,10 +193,8 @@ class RecoveryNodes(MultiRoundNodes):
         counts = self.counts(state)
         counts["post_search_attempts"] += 1
         action = RecoveryAction.model_validate(state["recovery_action"])
-        source_repair = action.action == "REPAIR_SOURCE"
-        if source_repair:
-            counts["source_attempts"] += 1
-        before = snapshot(state)
+        if action.action != "SEARCH_MORE":
+            raise ValueError("VERIFY_SEARCH_ACTION_MISMATCH")
 
         async def plan():
             return await self.search_planner.plan(
@@ -303,38 +253,6 @@ class RecoveryNodes(MultiRoundNodes):
                 return self.stop(updated, "RECOVERY_JUDGE_ERROR", technical=True, recovery_counts=counts, events=events)
             version = state["summary_result"]["draft_version"]
             selected_units = units(state["summary_result"])
-            original = None
-            if source_repair:
-                refs = {c["citation_id"]: c for c in state["summary_result"]["citations"]}
-                targets = [c for c in state["summary_result"]["claims"] if c["claim_id"] in action.claim_ids]
-                if len(action.citation_ids) != 1:
-                    return self.stop(updated, "MULTI_SOURCE_REPAIR_UNSUPPORTED", recovery_counts=counts, events=events)
-                citation = refs[action.citation_ids[0]]
-                replacement = find_replacement(
-                    targets[0],
-                    citation,
-                    action.reason,
-                    {
-                        "original_native": state["judge_carrier"].adapted.evidence_map[citation["evidence_id"]][
-                            "native"
-                        ],
-                        "evidence_store": carrier.adapted.evidence_map,
-                        "carrier": asdict(carrier),
-                        "original_snapshot": before,
-                    },
-                    [],
-                )
-                events.append(await self.emit(updated, "source_candidate", "proposed", output=replacement.model_dump()))
-                if replacement.status != "CANDIDATE":
-                    return self.stop(updated, replacement.reason, recovery_counts=counts, events=events)
-                counts["source_candidates"] += 1
-                for unit in selected_units:
-                    unit["evidence_ids"] = [
-                        replacement.candidate_evidence_id if e == citation["evidence_id"] else e
-                        for e in unit["evidence_ids"]
-                    ]
-                version += 1
-                original = before
             value = adapt_judge(carrier, stop_reason=state["summary_result"]["stop_reason"], draft_version=version)
             llm = {
                 "units": selected_units,
@@ -343,7 +261,7 @@ class RecoveryNodes(MultiRoundNodes):
             }
             validate_llm_output(llm, value, carrier.judge_result["usable_evidence_ids"])
             candidate = render_draft(value, llm, [])
-            if not source_repair and hasattr(self.verify_agent, "prepare_context"):
+            if hasattr(self.verify_agent, "prepare_context"):
                 pack = await asyncio.to_thread(self.verify_agent.prepare_context, candidate, carrier)
                 remaining_time(updated)
                 old = state["verification_report"].get("context_pack", {})
@@ -360,7 +278,7 @@ class RecoveryNodes(MultiRoundNodes):
                 )
                 if not (selected(pack.model_dump(mode="json")) - selected(old)):
                     return self.stop(updated, "NO_NEW_ELIGIBLE_VERIFY_CONTEXT", recovery_counts=counts, events=events)
-            # A new source never rewrites claim text; only a separate versioned candidate changes citation.
+            # Refresh carrier/context without changing draft text or citations.
             return self.update(
                 updated,
                 "post_verify_search",
@@ -369,7 +287,6 @@ class RecoveryNodes(MultiRoundNodes):
                 verification_report=None,
                 verify_binding=None,
                 verify_telemetry={},
-                source_original=original,
                 events=events,
                 recovery_counts=counts,
                 status="SUMMARY_COMPLETED",
@@ -401,7 +318,6 @@ def validate_recovery_envelope(output):
     counts = RecoveryCounts.model_validate(info["counters"])
     if (
         counts.revision_attempts > config.max_draft_revisions
-        or counts.source_attempts > config.max_source_repairs
         or counts.post_search_attempts > config.max_post_verify_searches
         or counts.verify_retries > config.max_verify_retries
         or counts.proposals > config.max_recovery_steps
@@ -409,14 +325,11 @@ def validate_recovery_envelope(output):
         raise ValueError("RECOVERY_BUDGET_EXCEEDED")
     if counts.verify_passes > config.max_recovery_steps + 1:
         raise ValueError("RECOVERY_VERIFY_PASS_BUDGET")
-    if counts.source_accepted and not any(
-        item.get("kind") == "source_candidate" and accept_replacement(item["summary"], item["carrier"], item["report"])
-        for item in info["history"]
-    ):
-        raise ValueError("RECOVERY_UNVERIFIED_SOURCE_ACCEPTANCE")
     if counts.verify_passes != len(info["history"]):
         raise ValueError("RECOVERY_VERIFY_HISTORY_COUNT")
     for item in info["history"]:
+        if item.get("kind") not in {"draft", "revision"}:
+            raise ValueError("RECOVERY_HISTORY_KIND_UNSUPPORTED")
         if check_report(item["summary"], item["carrier"], item["report"]) != item["binding"]:
             raise ValueError("RECOVERY_HISTORY_BINDING_CHANGED")
     if output.verification_report is not None and not any(

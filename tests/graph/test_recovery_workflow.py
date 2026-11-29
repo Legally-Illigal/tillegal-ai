@@ -159,55 +159,33 @@ def test_history_or_verdict_tamper_is_rejected():
         MultiRoundOutput.model_validate(output)
 
 
-def test_source_candidate_verified_before_rejection_and_original_preserved():
-    from uuid import UUID
+def test_source_unavailable_preserves_snapshot_without_planner_or_extra_search():
+    from unittest.mock import AsyncMock
 
+    from examples.orchestrator_recovery_offline import FixtureUnavailableReader
     from src.applications.tillegal.agents.verify.context import ContextBuilder
 
-    class UnavailableReader:
-        def resolve(self, citations):
-            if any(c["chunk_id"] == str(UUID(int=1)) for c in citations):
-                raise VerifyError("VERIFY_SOURCE_UNAVAILABLE")
-            return {}
-
+    planner = Planner()
+    planner.plan = AsyncMock(side_effect=AssertionError("unexpected source Search"))
     fixture = fixture_recovery_workflow(
         judge=FixtureJudge(1),
-        search_planner=Planner(),
+        search_planner=planner,
         verify_agent=VerifyAgent(
-            FixtureVerifier(), context_builder=ContextBuilder(UnavailableReader()), mode="fixture"
+            FixtureVerifier(), context_builder=ContextBuilder(FixtureUnavailableReader()), mode="fixture"
         ),
     )
-    original_search = fixture[2].search
-
-    async def located(request):
-        response = await original_search(request)
-        evidence = [
-            e.model_copy(
-                update={
-                    "source_document_id": UUID(int=101),
-                    "source_snapshot_id": "fixture-snapshot",
-                    "node_id": "fixture-node",
-                    "block_id": "fixture-block",
-                    "source_metadata": {"source_snapshot_id": "fixture-snapshot"},
-                }
-            )
-            for e in response.evidence
-        ]
-        return response.model_copy(update={"evidence": tuple(evidence)})
-
-    fixture[2].search = located
     output = run(fixture)
     counts = output.recovery_info["counters"]
-    assert counts["source_attempts"] == counts["source_candidates"] == 1, output.recovery_info
-    assert counts["source_accepted"] == 0
-    assert output.trace.count("verify") == 2
-    assert output.recovery_info["stop_reason"] == "SOURCE_CANDIDATE_NOT_VERIFIED"
-    original, candidate = output.recovery_info["history"]
-    assert candidate["kind"] == "source_candidate" and candidate["summary"]["draft_version"] == 2
-    assert candidate["report"]["overall_status"] == "UNVERIFIED"
+    assert counts["post_search_attempts"] == counts["post_search_completed"] == 0
+    assert output.trace.count("verify") == 1
+    assert output.recovery_info["stop_reason"] == "SOURCE_UNAVAILABLE_NO_REPLACEMENT"
+    (original,) = output.recovery_info["history"]
     assert output.summary_output == original["summary"] and output.draft_version == 1
     assert output.verify_binding == original["binding"]
-    assert output.counters.search_rounds_completed == 2
+    assert output.verification_report == original["report"]
+    assert output.workflow_status == "ERROR"
+    assert output.counters.search_rounds_completed == 1
+    planner.plan.assert_not_awaited()
 
 
 def test_partial_search_is_recorded_but_not_verified_as_complete():
@@ -353,8 +331,28 @@ def test_recovery_schema_cannot_drop_history():
         MultiRoundOutput.model_validate(output)
 
 
-def test_unknown_proofs_cannot_claim_source_accepted():
+def test_removed_source_counters_are_rejected():
     output = run(fixture_recovery_workflow()).model_dump(mode="json")
     output["recovery_info"]["counters"].update(source_accepted=1, source_candidates=1, source_attempts=1)
-    with pytest.raises(ValueError, match="UNVERIFIED_SOURCE_ACCEPTANCE"):
+    with pytest.raises(ValueError, match="extra_forbidden"):
         MultiRoundOutput.model_validate(output)
+
+
+@pytest.mark.parametrize("legacy_kind", [False, True])
+def test_legacy_recovery_artifacts_cannot_reactivate_source_repair(legacy_kind):
+    output = run(fixture_recovery_workflow()).model_dump(mode="json")
+    if legacy_kind:
+        output["recovery_info"]["history"][0]["kind"] = "source_candidate"
+        match = "HISTORY_KIND_UNSUPPORTED"
+    else:
+        output["schema_version"] = "recovery-workflow-v1"
+        match = "RECOVERY_V1_UNSUPPORTED"
+    with pytest.raises(ValueError, match=match):
+        MultiRoundOutput.model_validate(output)
+
+
+def test_removed_source_repair_config_rejected():
+    from src.applications.tillegal.graphs.recovery import RecoveryConfig
+
+    with pytest.raises(ValueError, match="extra_forbidden"):
+        RecoveryConfig(max_source_repairs=1)

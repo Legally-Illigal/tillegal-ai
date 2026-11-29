@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class RecoveryAction(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    action: Literal["REVISE_DRAFT", "SEARCH_MORE", "REPAIR_SOURCE", "RETRY_VERIFY", "STOP"]
+    action: Literal["REVISE_DRAFT", "SEARCH_MORE", "RETRY_VERIFY", "STOP"]
     reason: str
     claim_ids: list[str] = Field(default_factory=list)
     citation_ids: list[str] = Field(default_factory=list)
@@ -18,21 +18,26 @@ TRANSIENT = frozenset({"GEMINI_RATE_LIMITED", "GEMINI_SERVICE_UNAVAILABLE", "GEM
 
 
 def propose_recovery(report):
-    """Priority: nonretryable execution faults, transient retry, repair source,
+    """Priority: source-unavailable stop, nonretryable faults, transient retry,
     concrete missing context, substantive revision, otherwise unsupported/complete.
     Unknown temporal/authority/version gates alone never cause generic Search.
     Caller validates binding before this policy and enforces all budgets.
     """
     errors = {e["code"] for e in report["errors"]}
-    if errors and errors <= {"VERIFY_SOURCE_UNAVAILABLE"}:
-        targets = [
-            c for c in report["claim_reports"] if any(e["code"] == "VERIFY_SOURCE_UNAVAILABLE" for e in c["errors"])
-        ]
+    unavailable = [
+        c
+        for c in report["claim_reports"]
+        if c["verification_status"] == "UNAVAILABLE"
+        or any(e["code"] == "VERIFY_SOURCE_UNAVAILABLE" for e in c["errors"])
+    ]
+    # Never spend a retry/search/revision on an explicitly unavailable source,
+    # even when another claim also reports a transient provider error.
+    if "VERIFY_SOURCE_UNAVAILABLE" in errors or unavailable:
         return RecoveryAction(
-            action="REPAIR_SOURCE",
-            reason="CITATION_UNAVAILABLE",
-            claim_ids=[c["claim_id"] for c in targets],
-            citation_ids=list(dict.fromkeys(r for c in targets for r in c["original_citation_ids"])),
+            action="STOP",
+            reason="SOURCE_UNAVAILABLE_NO_REPLACEMENT",
+            claim_ids=[c["claim_id"] for c in unavailable],
+            citation_ids=list(dict.fromkeys(r for c in unavailable for r in c["original_citation_ids"])),
         )
     if errors:
         if errors <= TRANSIENT:
@@ -59,13 +64,9 @@ def propose_recovery(report):
                 claim["pairs"] = {rid: {"semantic": item} for rid, item in entry["pairs"].items()}
                 claim["joint"] = entry["joint"]
 
-    revisions, searches, repairs, missing, refs = [], [], [], [], []
+    revisions, searches, missing = [], [], []
     missing_user_facts = False
     for claim in report["claim_reports"]:
-        if claim["verification_status"] == "UNAVAILABLE":
-            repairs.append(claim["claim_id"])
-            refs.extend(claim["original_citation_ids"])
-            continue
         semantics = [p.get("semantic") for p in claim["pairs"].values()]
         if claim.get("joint") is not None:
             semantics.append(claim["joint"])
@@ -83,13 +84,6 @@ def propose_recovery(report):
             missing.extend(gaps)
         elif any(s["label"] in {"CONTRADICTED", "NOT_SUPPORTED", "PARTIALLY_SUPPORTED"} for s in semantics):
             revisions.append(claim["claim_id"])
-    if repairs:
-        return RecoveryAction(
-            action="REPAIR_SOURCE",
-            reason="CITATION_UNAVAILABLE",
-            claim_ids=repairs,
-            citation_ids=list(dict.fromkeys(refs)),
-        )
     if searches:
         return RecoveryAction(
             action="SEARCH_MORE",

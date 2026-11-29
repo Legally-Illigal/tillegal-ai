@@ -6,7 +6,6 @@ import pytest
 
 from examples.orchestrator_verify_offline import fixture_verified_workflow
 from src.applications.tillegal.agents.verify.adapter import canonical_plan
-from src.applications.tillegal.agents.verify.faith_search import accept_replacement, find_replacement
 from src.applications.tillegal.agents.verify.recovery_policy import RecoveryAction, propose_recovery
 from src.applications.tillegal.agents.verify.repair_search import SearchProposal, validate_plan_context
 from tests.graph.test_multi_round_workflow import run
@@ -64,26 +63,15 @@ def unavailable_context(summary, carrier):
     return {"carrier": carrier, "original_snapshot": {"summary": summary, "carrier": carrier, "report": report}}
 
 
-def test_source_proposal_unknown_stays_unresolved(output):
-    s, c = output.summary_output, output.judge_carrier
-    proposal = find_replacement(
-        s["claims"][0], s["citations"][0], "CITATION_UNAVAILABLE", unavailable_context(s, c), []
-    )
-    assert proposal.status == "UNRESOLVED" and proposal.requires_verification
-    assert not accept_replacement(s, c, output.verification_report)
-    bad = deepcopy(output.verification_report)
-    bad["overall_status"] = "VERIFIED"
-    with pytest.raises(ValueError):
-        accept_replacement(s, c, bad)
-
-
-def test_source_foreign_or_tampered_carrier_rejected(output):
-    s, original = output.summary_output, output.judge_carrier
-    context = unavailable_context(s, original)
-    context["carrier"] = deepcopy(original)
-    context["carrier"]["adapted"]["evidence_map"].clear()
-    proposal = find_replacement(s["claims"][0], s["citations"][0], "CITATION_UNAVAILABLE", context, [])
-    assert proposal.status == "ERROR"
+@pytest.mark.parametrize("explicit_error", [False, True])
+def test_source_unavailable_stops_without_replacement(output, explicit_error):
+    report = unavailable_context(output.summary_output, output.judge_carrier)["original_snapshot"]["report"]
+    if not explicit_error:
+        report = deepcopy(output.verification_report)
+        report["claim_reports"][0]["verification_status"] = "UNAVAILABLE"
+    action = propose_recovery(report)
+    assert action.action == "STOP"
+    assert action.reason == "SOURCE_UNAVAILABLE_NO_REPLACEMENT"
 
 
 def test_search_plan_cannot_change_context_or_repeat_query(output):
@@ -157,3 +145,24 @@ def test_verify_planner_rejects_nonsearchable_action_before_provider(output):
             )
         )
     provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("explicit_error", [False, True])
+def test_unavailable_source_never_retries_mixed_transient_errors(output, explicit_error):
+    report = deepcopy(output.verification_report)
+    report["errors"] = [{"code": "GEMINI_RATE_LIMITED"}]
+    if explicit_error:
+        report["errors"].append({"code": "VERIFY_SOURCE_UNAVAILABLE"})
+    else:
+        report["claim_reports"][0]["verification_status"] = "UNAVAILABLE"
+    action = propose_recovery(report)
+    assert action.action == "STOP"
+    assert action.reason == "SOURCE_UNAVAILABLE_NO_REPLACEMENT"
+
+
+def test_removed_action_and_module_are_unavailable():
+    import importlib.util
+
+    assert importlib.util.find_spec("src.applications.tillegal.agents.verify.faith_search") is None
+    with pytest.raises(ValueError):
+        RecoveryAction(action="REPAIR_SOURCE", reason="legacy action")

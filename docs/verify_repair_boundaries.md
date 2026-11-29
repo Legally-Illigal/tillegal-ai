@@ -1,37 +1,27 @@
-# Verify recovery proposal boundaries (7B)
+# Verify recovery boundaries sau khi gỡ Faith-Search
 
-Policy is pure: propose_recovery(report) returns REVISE_DRAFT, SEARCH_MORE,
-REPAIR_SOURCE, RETRY_VERIFY or STOP with exact targets/reason codes. Caller must
-validate the report/binding first. Nonretryable integrity/auth/schema errors stop;
-only completed rate-limit/service-unavailable attempts are retryable. Timeout is
-not retried because an existing sync operation may still be running.
+propose_recovery(report) là policy thuần: REVISE_DRAFT, SEARCH_MORE,
+RETRY_VERIFY hoặc STOP. Caller kiểm tra report binding trước khi route.
+Không còn REPAIR_SOURCE, thay nguồn/citation hoặc candidate-source draft.
 
-Source unavailability must be explicit in a bound report, e.g. a configured reader
-reports VERIFY_SOURCE_UNAVAILABLE. A URL string alone, missing authority/version
-metadata or unverified user facts cannot trigger generic source repair/Search.
-Concrete semantic missing conditions may propose Search; unknown legal gates alone
-stop. Missing applicability/user facts stop rather than manufacturing facts.
+VERIFY_SOURCE_UNAVAILABLE hoặc claim UNAVAILABLE dừng với
+SOURCE_UNAVAILABLE_NO_REPLACEMENT, giữ nguyên draft/citation/report và hiển thị
+giới hạn. Không tự chuyển thành Search/revision/retry. Lỗi auth/schema/integrity
+khác dừng; transient rate-limit/service-unavailable đã kết thúc mới retry.
+Timeout không retry vì sync request cũ có thể vẫn đang chạy.
 
-VerifySearchPlanner accepts Verify feedback directly (not a forged Judge result),
-uses existing Query/Search plan contracts and normalizes/de-duplicates actual query
-history. The graph revalidates injected planner outputs, canonical context and
-issue associations before executing any Search. No planner executes Search itself.
+Unknown authority/version/temporal không tự kích hoạt Search. Thiếu dữ kiện cá nhân
+không được Search để suy diễn. Concrete searchable semantic gaps mới SEARCH_MORE.
 
-Faith-Search stays inside agents/verify/faith_search.py. find_replacement consumes
-already-budgeted Search results and an original bound snapshot. It validates the
-old failure/citation, candidate carrier and source context. Candidate must match
-stored source document, snapshot and structural locators; unknown identity/location
-is unresolved. The original citation remains intact. No URL fetch/hidden service
-is performed. Candidate acceptance requires a separate bound COMPLETE report with
-VERIFIED claims and all current proof gates intact. Current source authority,
-legal-version and temporal resolvers remain unavailable, so this implementation
-cannot manufacture a successful VERIFIED replacement from native chunks alone.
+VerifySearchPlanner nhận Verify feedback thật, reuse QueryPlan/Search contract,
+normalize/dedup executed history, kiểm tra canonical context/issue scope.
+Planner không tự thực thi Search. Graph Search → Accumulate → Judge thật trước khi
+rebind carrier và Verify. repair_search.py vẫn giữ cho chức năng này.
 
-Graph supports a single citation candidate per source-repair operation; multiple
-unavailable citations stop as an unsupported capability before Search. The live
-reader currently does not independently establish URL reachability. A bounded
-reader explicitly reporting unavailability must be injected to use that route.
+CitationReader đọc thêm đúng nguồn và accumulated context expansion được giữ.
+Context bổ sung không tự đổi citation hoặc nâng legal gates. Xem
+verify_accumulated_context.md và orchestrator_recovery_7b.md.
 
-Tests use synthetic fixtures and actual report validators, not legal proofs.
-Dependency: uncommitted 7A report_validation/attempt ownership safety changes are
-kept outside these commits; clean-checkout independence is not claimed.
+Recovery envelope v2 từ chối artifact v1 tường minh; config/counters nguồn thay thế
+đã bỏ bị validation từ chối. Entry một lượt và verified-workflow-v1 không đổi.
+Fixtures kiểm tra hành vi routing/binding, không phải chứng cứ pháp lý.

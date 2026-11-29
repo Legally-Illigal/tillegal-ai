@@ -6,7 +6,7 @@ This opt-in extension follows 7B. Baseline: `c1d57a6` (bound report validation a
 
 `Summary → Verify(citation-only, optional expanded scope) → recovery policy`
 
-For a searchable context gap, the existing bounded graph runs `plan → Search → Accumulate → Judge → context selection → Verify`. If no newly eligible context can be selected, it stops with `NO_NEW_ELIGIBLE_VERIFY_CONTEXT`. The current bound draft/report remain available and selection diagnostics are retained in the numbered `verify_context` event. Search counters and the original workflow deadline are never reset. Faith-Search and revision behavior are otherwise unchanged.
+For a searchable context gap, the existing bounded graph runs `plan → Search → Accumulate → Judge → context selection → Verify`. If no newly eligible context can be selected, it stops with `NO_NEW_ELIGIBLE_VERIFY_CONTEXT`. The current bound draft/report remain available and selection diagnostics are retained in the numbered `verify_context` event. Search counters and the original workflow deadline are never reset. Summary revision remains available; Faith-Search/source replacement has been removed. Unavailable sources stop without changing citations.
 
 `AccumulatedVerifyAgent` is explicitly injected through the existing production bootstrap. Ordinary `VerifyAgent` and old CLI commands retain their reader and report behavior. The accumulated agent uses the configured reader for identity checks in the cited scope, suppressing that reader's additional blocks to obtain a genuine citation-only assessment. Its second semantic assessment receives only deterministic accumulated context; it performs no retrieval or resolver calls.
 
@@ -28,7 +28,7 @@ Defaults: 12,000 context characters per claim, 128 scanned candidates per citati
 
 Citation-only calls have priority. Expanded calls consume the remaining call/time budget and use distinct verification IDs with request/claim-owned ledger entries. Fixture invocations can have zero paid attempts; usage/cost are recorded only when provided. No global ledger delta is used. Cancellation prevents further provider calls and publishing a late report, but cancelling an await does not prove an in-flight sync provider operation stopped.
 
-Expanded gaps drive existing recovery planning. If extra context supports previously unsupported content, this task stops with `EXPANDED_SUPPORT_CITATION_ATTRIBUTION_UNRESOLVED`: the original citation remains unresolved, with no automatic citation/draft rewrite. Newly retrieved but ineligible context stops without another semantic call. Concrete revision/source-repair capability is not expanded here.
+Expanded gaps drive existing recovery planning. If extra context supports previously unsupported content, this task stops with `EXPANDED_SUPPORT_CITATION_ATTRIBUTION_UNRESOLVED`: the original citation remains unresolved, with no automatic citation/draft rewrite. Newly retrieved but ineligible context stops without another semantic call. Summary revision remains a separate capability. Source replacement recovery has been removed; unavailable sources stop explicitly without changing citations.
 
 ## Offline fixture and artifacts
 
