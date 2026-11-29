@@ -102,3 +102,58 @@ def test_search_plan_cannot_change_context_or_repeat_query(output):
     plan["original"] = "Câu hỏi khác"
     with pytest.raises(ValueError):
         validate_plan_context(SearchProposal(status="READY", plan=plan, reason="GAP"), s, c, action, [])
+
+
+def test_verify_planner_uses_real_feedback_and_deduplicates(output):
+    import asyncio
+    import json
+
+    from src.applications.tillegal.agents.verify.adapter import restore_carrier
+    from src.applications.tillegal.agents.verify.agent import VerifyAgent
+    from src.applications.tillegal.agents.verify.repair_search import VerifySearchPlanner
+    from tests.graph.test_recovery_workflow import ContextVerifier
+
+    s, c = output.summary_output, output.judge_carrier
+    report = VerifyAgent(ContextVerifier(), mode="fixture").verify(s, restore_carrier(c))
+    action = propose_recovery(report)
+    history = c["adapted"]["judge_input"]["query_text_history"]
+
+    async def complete(**kwargs):
+        value = json.loads(kwargs["user"])
+        ids = list(value["issues"])
+        return json.dumps(
+            {
+                "reason_code": "GAP_SEARCH",
+                "candidates": [
+                    {"text": history[0].upper(), "purpose": "question_part", "issue_ids": ids},
+                    {"text": "Truy vấn hậu kiểm mới", "purpose": "question_part", "issue_ids": ids},
+                ],
+            }
+        )
+
+    planner = VerifySearchPlanner(complete, "fixture")
+    proposal = asyncio.run(planner.plan(s, c, report, action, history))
+    assert proposal.status == "READY" and len(proposal.plan["subqueries"]) == 1
+    assert proposal.plan["original"] == canonical_plan(c)["original"]
+    assert proposal.plan["issues"] == canonical_plan(c)["issues"]
+
+
+def test_verify_planner_rejects_nonsearchable_action_before_provider(output):
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from src.applications.tillegal.agents.verify.repair_search import VerifySearchPlanner
+
+    provider = AsyncMock()
+    planner = VerifySearchPlanner(provider, "fixture")
+    with pytest.raises(ValueError, match="ACTION_MISMATCH"):
+        asyncio.run(
+            planner.plan(
+                output.summary_output,
+                output.judge_carrier,
+                output.verification_report,
+                RecoveryAction(action="SEARCH_MORE", reason="FORGED"),
+                [],
+            )
+        )
+    provider.assert_not_awaited()

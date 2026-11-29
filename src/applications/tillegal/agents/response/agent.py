@@ -54,6 +54,8 @@ class SummaryAgent:
         }
         try:
             value, projected = validate_input(value, self.limits)
+            if value["draft_version"] != 1:
+                raise SummaryError("SUMMARY_REVISION_ENTRYPOINT_REQUIRED")
             selected, context, context_gaps = select_context(value, projected)
             limitations = collect_limitations(value, selected)
             if value["judge_result"]["status"] == "ERROR":

@@ -15,6 +15,8 @@ def create_multi_round_workflow(
     audit_sink=None,
     allow_live=False,
     verify_agent=None,
+    recovery_config=None,
+    search_planner=None,
 ) -> MultiRoundWorkflow:
     """Services/refiner are explicitly injected. No implicit env reads or live clients."""
     if not allow_live and any(getattr(p, "mode", None) != "mock" for p in (judge_provider, summary_provider)):
@@ -34,4 +36,6 @@ def create_multi_round_workflow(
         config=config,
         audit_sink=audit_sink,
         verify_agent=verify_agent,
+        recovery_config=recovery_config,
+        search_planner=search_planner,
     )

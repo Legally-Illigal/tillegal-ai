@@ -72,7 +72,9 @@ class RunCounters(BaseModel):
 class MultiRoundOutput(SinglePassOutput):
     """New envelope; Summary/citations keep their existing public schema."""
 
-    schema_version: Literal["multi-round-workflow-v1", "verified-workflow-v1"] = "multi-round-workflow-v1"
+    schema_version: Literal["multi-round-workflow-v1", "verified-workflow-v1", "recovery-workflow-v1"] = (
+        "multi-round-workflow-v1"
+    )
     verification_status: Literal["NOT_RUN", "COMPLETE", "PARTIAL", "ERROR", "SKIPPED"] = "NOT_RUN"
     verification_report: dict | None = None
     verify_telemetry: dict = Field(default_factory=dict)
@@ -84,6 +86,7 @@ class MultiRoundOutput(SinglePassOutput):
     evidence_archive: dict | None
     events: list[dict]
     query_diagnostics: dict | None = None
+    recovery_info: dict | None = None
 
     @model_validator(mode="after")
     def validate_links(self):
@@ -130,9 +133,13 @@ class MultiRoundOutput(SinglePassOutput):
                 : len(archive.search_rounds)
             ]:
                 raise ValueError("Archived rounds differ")
-        if self.workflow_status == "COMPLETED" and (
-            self.judge_carrier is None
-            or self.judge_carrier["adapted"]["judge_input"]["search_rounds_completed"] != len(self.search_rounds)
+        if (
+            self.workflow_status == "COMPLETED"
+            and self.recovery_info is None
+            and (
+                self.judge_carrier is None
+                or self.judge_carrier["adapted"]["judge_input"]["search_rounds_completed"] != len(self.search_rounds)
+            )
         ):
             raise ValueError("Summary must use the latest completed round")
         if self.verification_report is not None:
@@ -147,10 +154,22 @@ class MultiRoundOutput(SinglePassOutput):
                 raise ValueError("Technical Verify failure cannot complete")
         elif self.verification_status != "NOT_RUN" or self.verify_binding is not None:
             raise ValueError("No Verify status/binding without report")
+        if (self.schema_version == "recovery-workflow-v1") != (self.recovery_info is not None):
+            raise ValueError("RECOVERY_ENVELOPE_SCHEMA_MISMATCH")
+        if self.recovery_info is not None:
+            from .recovery import validate_recovery_envelope
+
+            validate_recovery_envelope(self)
         return self
 
 
 class MultiRoundState(SinglePassState, total=False):
+    recovery_history: list[dict]
+    recovery_counts: dict
+    recovery_stop: str
+    recovery_action: dict
+    recovery_decision: str
+    source_original: dict | None
     verification_report: dict
     verify_binding: dict
     verify_telemetry: dict
@@ -589,7 +608,19 @@ class MultiRoundNodes:
         events.append(await self.emit(state, "finalize", "finished", stop_reason=reason))
         report = state.get("verification_report")
         output = MultiRoundOutput(
-            schema_version="verified-workflow-v1" if self.verify_agent is not None else "multi-round-workflow-v1",
+            schema_version="recovery-workflow-v1"
+            if hasattr(self, "recovery_config")
+            else "verified-workflow-v1"
+            if self.verify_agent is not None
+            else "multi-round-workflow-v1",
+            recovery_info={
+                "config": self.recovery_config.model_dump(),
+                "counters": self.counts(state),
+                "stop_reason": state.get("recovery_stop", "UPSTREAM_STOP"),
+                "history": deepcopy(state.get("recovery_history", [])),
+            }
+            if hasattr(self, "recovery_config")
+            else None,
             verification_report=deepcopy(report),
             verification_status=report["run_status"] if report is not None else "NOT_RUN",
             verify_binding=deepcopy(state.get("verify_binding")),
@@ -622,8 +653,35 @@ class MultiRoundNodes:
         return {"output": output, "node_trace": trace, "status": output.workflow_status}
 
 
-def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_sink=None, verify_agent=None):
-    nodes = MultiRoundNodes(pipeline, judge, summary, refiner, config, audit_sink, verify_agent)
+def compile_multi_round_graph(
+    pipeline,
+    judge,
+    summary,
+    refiner,
+    config,
+    audit_sink=None,
+    verify_agent=None,
+    recovery_config=None,
+    search_planner=None,
+):
+    if recovery_config is not None:
+        if verify_agent is None:
+            raise ValueError("RECOVERY_REQUIRES_VERIFY")
+        from .recovery import RecoveryNodes
+
+        nodes = RecoveryNodes(
+            pipeline,
+            judge,
+            summary,
+            refiner,
+            config,
+            audit_sink,
+            verify_agent,
+            recovery_config=recovery_config,
+            search_planner=search_planner,
+        )
+    else:
+        nodes = MultiRoundNodes(pipeline, judge, summary, refiner, config, audit_sink, verify_agent)
     builder = create_state_graph(MultiRoundState)
     for name in (
         "query",
@@ -666,24 +724,69 @@ def compile_multi_round_graph(pipeline, judge, summary, refiner, config, audit_s
     )
     if verify_agent is not None:
         builder.add_node("verify", nodes.verify)
-        builder.add_edge("verify", "finalize")
+        if recovery_config is not None:
+            for name in ("recover", "revise_draft", "post_verify_search", "verify_retry"):
+                builder.add_node(name, getattr(nodes, name))
+            builder.add_edge("verify", "recover")
+            builder.add_conditional_edges(
+                "recover",
+                lambda s: s["recovery_decision"],
+                {n: n for n in ("finalize", "revise_draft", "post_verify_search", "verify_retry")},
+            )
+            for name in ("revise_draft", "post_verify_search"):
+                builder.add_conditional_edges(
+                    name, lambda s: s["recovery_decision"], {"verify": "verify", "finalize": "finalize"}
+                )
+            builder.add_edge("verify_retry", "verify")
+        else:
+            builder.add_edge("verify", "finalize")
     builder.add_edge("summary_retry", "summary")
     builder.add_edge("finalize", END)
     return compile_graph(builder, name="qa-multi-round")
 
 
 class MultiRoundWorkflow:
-    def __init__(self, pipeline, judge, summary, refiner, *, config=None, audit_sink=None, verify_agent=None):
+    def __init__(
+        self,
+        pipeline,
+        judge,
+        summary,
+        refiner,
+        *,
+        config=None,
+        audit_sink=None,
+        verify_agent=None,
+        recovery_config=None,
+        search_planner=None,
+    ):
         if verify_agent is not None:
             from src.applications.tillegal.agents.verify.agent import VerifyAgent
 
             if not isinstance(verify_agent, VerifyAgent):
                 raise ValueError("QA_VERIFY_AGENT_REQUIRED")
+        if recovery_config is not None and verify_agent is None:
+            raise ValueError("RECOVERY_REQUIRES_VERIFY")
+        if recovery_config is not None:
+            from .recovery import RecoveryConfig
+
+            self.recovery_config = RecoveryConfig.model_validate(recovery_config)
+        else:
+            self.recovery_config = None
         self.config = MultiRoundConfig.model_validate(config if config is not None else {})
         self.audit_sink = audit_sink
         if refiner is None:
             raise ValueError("QA_REFINER_REQUIRED")
-        self.graph = compile_multi_round_graph(pipeline, judge, summary, refiner, self.config, audit_sink, verify_agent)
+        self.graph = compile_multi_round_graph(
+            pipeline,
+            judge,
+            summary,
+            refiner,
+            self.config,
+            audit_sink,
+            verify_agent,
+            self.recovery_config,
+            search_planner,
+        )
         self.executor = GraphExecutor()
 
     async def execute(
@@ -733,6 +836,7 @@ class MultiRoundWorkflow:
                     "recursion_limit": 8
                     + 6 * self.config.max_search_rounds
                     + 2 * (self.config.max_judge_retries + self.config.max_summary_retries)
+                    + (8 * self.recovery_config.max_recovery_steps if self.recovery_config is not None else 0)
                 },
             )
         except (TimeoutError, asyncio.CancelledError) as error:

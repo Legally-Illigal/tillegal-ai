@@ -10,11 +10,11 @@ from src.applications.tillegal.agents.judge.adapter import restore_judge_carrier
 from src.applications.tillegal.agents.judge.support import strict_json
 from src.applications.tillegal.agents.verify.integration import check_report
 
-from .adapter import adapt_judge, collect_limitations, select_context, validate_native
+from .adapter import adapt_judge, collect_limitations, select_context
 from .agent import SummaryAgent, check_provider_schema
 from .prompts import summary_messages
 from .renderer import render_draft
-from .schemas import SummaryError, SummaryLimits, validate_llm_output
+from .schemas import SummaryError, SummaryLimits, validate_input, validate_llm_output
 
 
 def units(summary):
@@ -59,9 +59,9 @@ def revise(agent: SummaryAgent, previous, carrier, report, targets):
             restore_judge_carrier(raw), stop_reason=previous["stop_reason"], draft_version=previous["draft_version"] + 1
         )
         value.update(previous_draft=previous, verification_report=report)
-        value, projected = validate_native(value)
-        selected, context, gaps = select_context(value, projected)
         limits = getattr(agent, "limits", SummaryLimits())
+        value, projected = validate_input(value, limits)
+        selected, context, gaps = select_context(value, projected)
         messages = summary_messages(value, selected, context, limits)
         messages[0]["content"] += (
             "\nREVISION_TARGET_CLAIM_IDS="
@@ -97,7 +97,13 @@ def revise(agent: SummaryAgent, previous, carrier, report, targets):
         target_issues = {i for c in previous["claims"] if c["claim_id"] in targets for i in c["issue_ids"]}
         if any(not set(json.loads(key)["issue_ids"]) <= target_issues for key in remaining):
             raise SummaryError("REVISION_OUTSIDE_TARGET_SCOPE")
-        if output["units"] == old:
+
+        def meaning(unit):
+            return signature(
+                {**unit, "issue_ids": sorted(unit["issue_ids"]), "evidence_ids": sorted(unit["evidence_ids"])}
+            )
+
+        if sorted(map(meaning, output["units"])) == sorted(map(meaning, old)):
             return {"status": "NO_CHANGE", "draft": None, "reason_code": "REVISION_NO_CHANGE", "telemetry": telemetry}
         draft = render_draft(value, output, collect_limitations(value, selected), gaps)
         return {

@@ -68,3 +68,21 @@ def test_revision_rejects_stale_report_before_provider(previous):
     agent = SummaryAgent(FixtureSummaryProvider({}))
     result = revise(agent, s, c, r, [s["claims"][0]["claim_id"]])
     assert result["status"] == "ERROR" and result["telemetry"]["provider_calls"] == 0
+
+
+def test_reordering_units_is_not_a_revision(previous):
+    s, c, r = previous
+    agent = SummaryAgent(
+        FixtureSummaryProvider({"units": list(reversed(units(s))), "limitations": [], "abstain": False})
+    )
+    result = revise(agent, s, c, r, [claim["claim_id"] for claim in s["claims"]])
+    assert result["status"] == "NO_CHANGE" and result["draft"] is None
+
+
+def test_versioned_generation_requires_revision_entrypoint(previous):
+    from src.applications.tillegal.agents.response.adapter import adapt_judge
+
+    _, c, _ = previous
+    value = adapt_judge(restore_carrier(c), draft_version=2)
+    output = SummaryAgent(FixtureSummaryProvider({})).summarize(value)
+    assert output["error"]["code"] == "SUMMARY_REVISION_ENTRYPOINT_REQUIRED"

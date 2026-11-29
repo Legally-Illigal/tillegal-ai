@@ -17,6 +17,11 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--allow-live", action="store_true")
     cli.add_argument("--with-verify", action="store_true")
+    cli.add_argument("--repair-mode", action="store_true", help="Opt in to bounded post-Verify recovery")
+    cli.add_argument("--max-draft-revisions", type=int, default=1)
+    cli.add_argument("--max-source-repairs", type=int, default=1)
+    cli.add_argument("--max-post-verify-searches", type=int, default=1)
+    cli.add_argument("--max-verify-retries", type=int, default=1)
     cli.add_argument("--verify-resolve-source", action="store_true")
     cli.add_argument("--question")
     cli.add_argument("--as-of-date", type=date.fromisoformat)
@@ -85,6 +90,11 @@ def build_live(args, config, audit_sink):
             context_builder=ContextBuilder(reader),
             mode="live",
         )
+    search_planner = None
+    if args.repair_mode:
+        from src.applications.tillegal.agents.verify.repair_search import VerifySearchPlanner
+
+        search_planner = VerifySearchPlanner(query.complete, query.model, timeout_seconds=query.timeout_seconds)
     return create_multi_round_workflow(
         pipeline,
         judge_provider=OwnerLoopProvider(
@@ -106,6 +116,8 @@ def build_live(args, config, audit_sink):
         audit_sink=audit_sink,
         allow_live=True,
         verify_agent=verify_agent,
+        recovery_config=args.recovery_config,
+        search_planner=search_planner,
     )
 
 
@@ -119,12 +131,31 @@ async def execute(args):
         max_summary_retries=args.max_summary_retries,
         no_progress_patience=args.no_progress_patience,
     )
+    args.recovery_config = None
+    if args.repair_mode:
+        from src.applications.tillegal.graphs.recovery import RecoveryConfig
+
+        args.recovery_config = RecoveryConfig(
+            max_draft_revisions=args.max_draft_revisions,
+            max_source_repairs=args.max_source_repairs,
+            max_post_verify_searches=args.max_post_verify_searches,
+            max_verify_retries=args.max_verify_retries,
+        )
     run_id = "multi-" + uuid4().hex
     folder = args.output_root / run_id
     folder.mkdir(parents=True, exist_ok=False)
     args.run_folder = folder
     (folder / "run.log").write_text(
-        json.dumps({"event": "started", "run_id": run_id, "verify_enabled": args.with_verify}) + "\n", encoding="utf-8"
+        json.dumps(
+            {
+                "event": "started",
+                "run_id": run_id,
+                "verify_enabled": args.with_verify,
+                "repair_enabled": args.repair_mode,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
     )
     sequence = 0
 
@@ -157,7 +188,12 @@ async def execute(args):
         workflow = build_live(args, config, audit_sink)
         question = args.question
     else:
-        if args.with_verify:
+        if args.repair_mode:
+            from examples.orchestrator_recovery_offline import fixture_recovery_workflow
+
+            def fixture_workflow(**kwargs):
+                return fixture_recovery_workflow(recovery_config=args.recovery_config, **kwargs)
+        elif args.with_verify:
             from examples.orchestrator_verify_offline import fixture_verified_workflow as fixture_workflow
         else:
             from examples.orchestrator_multiround_offline import fixture_workflow
@@ -204,12 +240,33 @@ async def execute(args):
             (verify_folder / (name + ".json")).write_text(
                 json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8"
             )
+    if result.recovery_info is not None:
+        recovery_folder = folder / "recovery"
+        recovery_folder.mkdir(exist_ok=False)
+        (recovery_folder / "summary.json").write_text(
+            json.dumps({k: v for k, v in result.recovery_info.items() if k != "history"}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        for index, snapshot in enumerate(result.recovery_info["history"], 1):
+            target = recovery_folder / f"{index:02d}"
+            target.mkdir()
+            for name, value in snapshot.items():
+                (target / (name + ".json")).write_text(
+                    json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+        readable += "\n\nKhắc phục có giới hạn\n• Đã kết thúc các thao tác khắc phục khả dụng trong ngân sách."
+        readable += "\n• Kết quả cuối vẫn giữ các giới hạn và nhãn kiểm chứng nêu trên."
     (folder / "telemetry.json").write_text(
         json.dumps(
             {
                 "run_id": result.run_id,
                 "counters": result.counters.model_dump(),
                 "verify": result.verify_telemetry,
+                **(
+                    {"recovery": {k: v for k, v in result.recovery_info.items() if k != "history"}}
+                    if result.recovery_info is not None
+                    else {}
+                ),
                 "verification_status": result.verification_status,
             },
             ensure_ascii=False,
@@ -255,6 +312,8 @@ def main(argv=None):
         sys.path.insert(0, str(ROOT))
     cli = parser()
     args = cli.parse_args(argv)
+    if args.repair_mode and not args.with_verify:
+        cli.error("--repair-mode requires --with-verify")
     if args.verify_resolve_source and not (args.with_verify and args.allow_live):
         cli.error("--verify-resolve-source requires --with-verify --allow-live")
     if args.allow_live and (not args.question or not args.question.strip() or args.as_of_date is None):

@@ -42,8 +42,18 @@ class FixtureVerifier:
         return assessments, joint, {"provider_mode": "fixture", "attempt_count": 0}
 
 
-def fixture_verified_workflow(*, config=None, judge=None, audit_sink=None, verify_agent=None):
+def fixture_verified_workflow(
+    *,
+    config=None,
+    judge=None,
+    audit_sink=None,
+    verify_agent=None,
+    recovery_config=None,
+    search_planner=None,
+    summary_provider=None,
+):
     workflow, question, retrieval, judge, summary = fixture_workflow(config=config, judge=judge, audit_sink=audit_sink)
+    summary = summary_provider if summary_provider is not None else summary
     # Reuse the same production compiler/dependencies; no hand-written sequencing.
     from examples.evidence_multiround_offline import fixture_rounds
     from examples.orchestrator_multiround_offline import FixturePlanner
@@ -75,6 +85,8 @@ def fixture_verified_workflow(*, config=None, judge=None, audit_sink=None, verif
         config=workflow.config,
         audit_sink=audit_sink,
         verify_agent=verify_agent or VerifyAgent(FixtureVerifier(), mode="fixture"),
+        recovery_config=recovery_config,
+        search_planner=search_planner,
     )
     return workflow, question, retrieval, judge, summary
 

@@ -58,6 +58,10 @@ class VerifySearchPlanner:
 
     async def plan(self, summary, carrier, report, action, history):
         check_report(summary, carrier, report)
+        from .recovery_policy import propose_recovery
+
+        if action != propose_recovery(report) or action.action not in {"SEARCH_MORE", "REPAIR_SOURCE"}:
+            raise ValueError("VERIFY_SEARCH_ACTION_MISMATCH")
         from .adapter import canonical_plan
 
         base = canonical_plan(carrier)
