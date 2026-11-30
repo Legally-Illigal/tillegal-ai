@@ -53,12 +53,19 @@ def create_retrieval_service(
         from src.integrations.embeddings.cross_encoder_reranker import LocalCrossEncoder
 
         scorer = LocalCrossEncoder(rerank_config)
+    from src.application.services.exact_lookup import ExactLookup
+    from src.integrations.database.repositories.exact_lookup_repository import ExactLookupRepository
+    from src.integrations.database.supabase.project_identity import check_exact_database_identity
+
+    dsn = settings.database_url
+    check_exact_database_identity(settings.url, dsn)
     return RetrievalService(
         SparseRetrievalRepository(client),
         ChunkRepository(client),
         SourceDocumentRepository(client),
         SparseIndexRepository(client),
         tokenize_sparse_text,
+        exact_lookup=ExactLookup(ExactLookupRepository(dsn)) if dsn else None,
         sparse_index_name=DEFAULT_SPARSE_INDEX,
         dense_retriever=dense_retriever,
         dense_indexes=dense_indexes,

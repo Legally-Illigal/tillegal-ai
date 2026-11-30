@@ -3,7 +3,7 @@
 import re
 from copy import deepcopy
 
-from src.applications.tillegal.agents.response.renderer import readable_limitations, source_location
+from src.applications.tillegal.agents.response.renderer import readable_limitations, source_location, source_url_line
 from src.applications.tillegal.agents.verify.failure_display import failure_message
 
 
@@ -100,6 +100,7 @@ def render_workflow_display(output):
             lines.append(
                 f"[{citation['citation_id']}] {citation.get('title') or 'Chưa xác định tên văn bản'} — {location}."
             )
+            lines.append(source_url_line(citation))
     lines += [
         "",
         verification_summary(report)

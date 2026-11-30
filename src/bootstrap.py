@@ -49,12 +49,19 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
             from src.integrations.database.repositories.sparse_retrieval_repository import SparseRetrievalRepository
 
             client = application.state.supabase_client
+            from src.application.services.exact_lookup import ExactLookup
+            from src.integrations.database.repositories.exact_lookup_repository import ExactLookupRepository
+            from src.integrations.database.supabase.project_identity import check_exact_database_identity
+
+            dsn = app_settings.supabase.database_url
+            check_exact_database_identity(app_settings.supabase.url, dsn)
             retrieval_service = RetrievalService(
                 SparseRetrievalRepository(client),
                 ChunkRepository(client),
                 SourceDocumentRepository(client),
                 SparseIndexRepository(client),
                 tokenize_sparse_text,
+                exact_lookup=ExactLookup(ExactLookupRepository(dsn)) if dsn else None,
                 timeout_seconds=30,
             )
         application.state.chat_service = ChatService(

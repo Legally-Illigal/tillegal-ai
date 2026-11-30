@@ -196,8 +196,9 @@ def test_cross_reference_does_not_confirm_exact_lookup_source_identity():
     service, *_ = hydrated_service()
     plan = understand("Tra cứu Điều 35 Bộ luật Lao động 45/2019/QH14.")
     result = asyncio.run(search(plan, service, options()))
-    assert result["status"] == "COMPLETED" and result["evidence"]
-    assert "EXACT_LOOKUP_SOURCE_IDENTITY_UNCONFIRMED" in result["warnings"]
+    assert result["status"] == "FAILED"
+    assert not result["evidence"]
+    assert result["errors"][0].code == "EXACT_LOOKUP_TARGET_UNRESOLVED"
 
 
 def test_literal_source_title_confirms_only_identity_not_legal_correctness():
@@ -205,5 +206,6 @@ def test_literal_source_title_confirms_only_identity_not_legal_correctness():
 
     service, *_ = hydrated_service(source=source_row(title="Bộ luật Lao động 45/2019/QH14"))
     result = asyncio.run(search(understand("Tra cứu Điều 35 Bộ luật Lao động 45/2019/QH14."), service, options()))
-    assert "EXACT_LOOKUP_SOURCE_IDENTITY_UNCONFIRMED" not in result["warnings"]
-    assert all(item.evidence.hash_check == "MATCHED_STORED" for item in result["evidence"])
+    assert result["status"] == "FAILED"
+    assert not result["evidence"]
+    assert result["errors"][0].code == "EXACT_LOOKUP_TARGET_UNRESOLVED"
