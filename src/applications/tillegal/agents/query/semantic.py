@@ -18,6 +18,7 @@ from src.applications.tillegal.agents.query.context import (
 )
 from src.applications.tillegal.agents.query.prompts import SYSTEM_PROMPT
 from src.applications.tillegal.agents.query.schemas import SemanticAnalysis
+from src.framework.llm.providers.gemini_adapter import GeminiProviderError
 
 
 # An application adapter implements this boundary using its configured provider.
@@ -33,6 +34,14 @@ _CITATION = re.compile(r"(?:điều|khoản)\s+\d+[\w.-]*|điểm\s+[a-zđ]\b|\b
 
 class QueryAnalysisError(RuntimeError):
     """Content-free code suitable for the caller; never provider response text."""
+
+    def __init__(self, code: str, *, provider_code=None, http_status=None):
+        super().__init__(code)
+        self.code = code
+        self.provider_code = (
+            provider_code if isinstance(provider_code, str) and re.fullmatch(r"GEMINI_[A-Z_]+", provider_code) else None
+        )
+        self.http_status = http_status if type(http_status) is int and 100 <= http_status <= 599 else None
 
 
 @dataclass(frozen=True)
@@ -73,6 +82,10 @@ class SemanticQueryAgent:
                 )
         except TimeoutError:
             raise QueryAnalysisError("QUERY_ANALYSIS_TIMEOUT") from None
+        except GeminiProviderError as error:
+            raise QueryAnalysisError(
+                "QUERY_ANALYSIS_PROVIDER_ERROR", provider_code=error.code, http_status=error.http_status
+            ) from None
         except Exception:
             raise QueryAnalysisError("QUERY_ANALYSIS_PROVIDER_ERROR") from None
         try:

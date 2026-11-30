@@ -1,0 +1,1 @@
+"""Pure evidence accumulation boundaries."""

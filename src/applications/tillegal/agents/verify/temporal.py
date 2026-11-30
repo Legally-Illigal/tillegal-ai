@@ -1,0 +1,203 @@
+"""Pure metadata comparison and explicit, request-bound temporal evidence boundary.
+
+Resolvers must be injected trusted application dependencies, never reconstructed
+from report fields. No network, database, model or implicit proof registry.
+"""
+
+from copy import deepcopy
+from datetime import UTC, date, datetime
+from typing import Literal, Protocol
+
+from pydantic import Field, model_validator
+
+from .binding import digest
+from .contracts import Check, StrictModel, VerifyError
+
+
+class TemporalTarget(StrictModel):
+    request_id: str
+    draft_sha256: str
+    carrier_sha256: str
+    as_of_date: date
+    claim_id: str
+    citation_id: str
+    evidence_id: str
+    document_id: str
+    chunk_id: str
+    content_sha256: str
+    snapshot_id: str | None
+
+
+class TemporalProof(StrictModel):
+    proof_id: str = Field(min_length=1, max_length=200)
+    target: TemporalTarget
+    issuer: str = Field(min_length=1, max_length=200)
+    source_reference: str = Field(min_length=1, max_length=2000)
+    evidence_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    observed_at: datetime
+    expires_at: datetime
+    effective_from: date
+    effective_to: date | None
+    confirmed_through: date
+    scope: Literal["EXACT_CITED_PASSAGE"]
+    timeline_complete: Literal[True]
+
+    @model_validator(mode="after")
+    def coherent(self):
+        if self.observed_at.tzinfo is None or self.expires_at.tzinfo is None:
+            raise ValueError("TEMPORAL_PROOF_NAIVE_TIME")
+        if self.expires_at <= self.observed_at:
+            raise ValueError("TEMPORAL_PROOF_TIME_RANGE")
+        if self.effective_to is not None and self.effective_to < self.effective_from:
+            raise ValueError("TEMPORAL_PROOF_DATE_RANGE")
+        if self.confirmed_through > self.observed_at.astimezone(UTC).date():
+            raise ValueError("TEMPORAL_PROOF_FUTURE_OBSERVATION")
+        return self
+
+
+class TemporalResolver(Protocol):
+    def resolve(self, target: TemporalTarget) -> TemporalProof | None:
+        """Return authenticated evidence for this exact passage/date/binding.
+
+        Bounded local lookup only. Production implementations must authenticate
+        issuer/provenance upstream. A caller/model-provided proof dict is not a resolver.
+        """
+        ...
+
+
+class TemporalAssessment(StrictModel):
+    target: TemporalTarget
+    metadata_comparison: Literal["BEFORE", "WITHIN_REPORTED_INTERVAL", "AFTER", "UNKNOWN", "CONFLICT"]
+    metadata: dict
+    diagnostics: tuple[str, ...]
+    temporal_validity: Check
+    proof: TemporalProof | None = None
+
+
+def compare_metadata(native: dict, as_of_date: date) -> tuple[str, tuple[str, ...]]:
+    """Inclusive end date, matching Search. A null bound proves nothing."""
+
+    def parse(value):
+        if value is None:
+            return None
+        return value if type(value) is date else date.fromisoformat(value)
+
+    try:
+        start, end = parse(native.get("effective_from")), parse(native.get("effective_to"))
+    except (ValueError, TypeError):
+        return "CONFLICT", ("INVALID_DATE_METADATA",)
+    if start is not None and end is not None and end < start:
+        return "CONFLICT", ("INCONSISTENT_DATE_INTERVAL",)
+    diagnostics = []
+    status = native.get("effect_status_reported")
+    if status:
+        diagnostics.append("REPORTED_STATUS_NOT_HISTORICAL_TIMELINE")
+        # Only explicit machine statuses; do not interpret arbitrary natural language.
+        status_date = native.get("source_metadata", {}).get("effect_status_as_of_date")
+        if status_date == as_of_date.isoformat() and status in {"IN_FORCE", "NOT_YET_EFFECTIVE", "EXPIRED"}:
+            if (
+                (status == "IN_FORCE" and end is not None and as_of_date > end)
+                or (status == "NOT_YET_EFFECTIVE" and start is not None and as_of_date >= start)
+                or (status == "EXPIRED" and end is not None and as_of_date <= end)
+            ):
+                return "CONFLICT", tuple(diagnostics + ["STATUS_DATE_CONFLICT"])
+    if start is None:
+        diagnostics.append("EFFECTIVE_FROM_UNKNOWN")
+    if end is None:
+        diagnostics.append("EFFECTIVE_TO_NOT_CONFIRMED")
+    if start is not None and as_of_date < start:
+        return "BEFORE", tuple(diagnostics)
+    if end is not None and as_of_date > end:
+        return "AFTER", tuple(diagnostics)
+    if start is not None and end is not None:
+        return "WITHIN_REPORTED_INTERVAL", tuple(diagnostics)
+    return "UNKNOWN", tuple(diagnostics)
+
+
+def assess_temporal(
+    target: TemporalTarget, native: dict, *, resolver: TemporalResolver | None = None, now: datetime | None = None
+) -> TemporalAssessment:
+    now = now or datetime.now(UTC)
+    if now.tzinfo is None:
+        raise VerifyError("TEMPORAL_CLOCK_NAIVE")
+    comparison, diagnostics = compare_metadata(native, target.as_of_date)
+    if not target.snapshot_id:
+        diagnostics += ("SOURCE_SNAPSHOT_ID_UNKNOWN",)
+    metadata_snapshot = native.get("source_metadata", {}).get("source_snapshot_id")
+    snapshot_conflict = metadata_snapshot is not None and metadata_snapshot != target.snapshot_id
+    if snapshot_conflict:
+        diagnostics += ("SOURCE_SNAPSHOT_CONFLICT",)
+    proof = resolver.resolve(target) if resolver is not None else None
+    outcome, reason = "UNKNOWN", "TEMPORAL_TRUSTED_EVIDENCE_MISSING"
+    if proof is not None:
+        if not isinstance(proof, TemporalProof):
+            raise VerifyError("TEMPORAL_RESOLVER_CONTRACT")
+        proof = TemporalProof.model_validate_json(proof.model_dump_json())
+        if proof.target != target:
+            raise VerifyError("TEMPORAL_PROOF_TARGET_MISMATCH")
+        if proof.observed_at > now or proof.expires_at <= now:
+            raise VerifyError("TEMPORAL_PROOF_STALE_OR_FUTURE")
+        if snapshot_conflict:
+            reason = "TEMPORAL_SNAPSHOT_CONFLICT"
+        elif comparison == "CONFLICT":
+            reason = "TEMPORAL_METADATA_CONFLICT"
+        elif not target.snapshot_id:
+            reason = "TEMPORAL_SNAPSHOT_UNKNOWN"
+        elif proof.confirmed_through < target.as_of_date:
+            reason = "TEMPORAL_TIMELINE_NOT_COVERING_DATE"
+        else:
+            outside = target.as_of_date < proof.effective_from or (
+                proof.effective_to is not None and target.as_of_date > proof.effective_to
+            )
+            outcome = "FAIL" if outside else "PASS"
+            reason = (
+                "TEMPORAL_AUTHENTICATED_PASSAGE_OUTSIDE_INTERVAL"
+                if outside
+                else "TEMPORAL_AUTHENTICATED_PASSAGE_IN_INTERVAL"
+            )
+    metadata = {
+        k: deepcopy(native.get(k)) for k in ("issued_on", "effective_from", "effective_to", "effect_status_reported")
+    }
+    metadata["effect_status_as_of_date"] = native.get("source_metadata", {}).get("effect_status_as_of_date")
+    return TemporalAssessment(
+        target=target,
+        metadata_comparison=comparison,
+        metadata=metadata,
+        diagnostics=diagnostics,
+        temporal_validity=Check(
+            outcome=outcome, reason_codes=(reason,), proof_ids=(proof.proof_id,) if proof is not None else ()
+        ),
+        proof=proof,
+    )
+
+
+def assess_bound(summary: dict, carrier: dict, *, resolver=None, now=None) -> tuple[TemporalAssessment, ...]:
+    from .adapter import bind_native, restore_carrier
+
+    bound = bind_native(summary, restore_carrier(carrier))
+    binding = bound.binding()
+    refs = {c["citation_id"]: c for c in summary["citations"]}
+    results = []
+    for claim in summary["claims"]:
+        for rid in claim["citation_ids"]:
+            c = refs[rid]
+            native = carrier["adapted"]["evidence_map"][c["evidence_id"]]["native"]
+            target = TemporalTarget(
+                request_id=summary["request_id"],
+                draft_sha256=binding["draft_sha256"],
+                carrier_sha256=binding["carrier_sha256"],
+                as_of_date=date.fromisoformat(summary["as_of_date"]),
+                claim_id=claim["claim_id"],
+                citation_id=rid,
+                evidence_id=c["evidence_id"],
+                document_id=c["document_id"],
+                chunk_id=c["chunk_id"],
+                content_sha256=c["content_sha256"],
+                snapshot_id=native.get("source_snapshot_id"),
+            )
+            results.append(assess_temporal(target, native, resolver=resolver, now=now))
+    return tuple(results)
+
+
+def temporal_binding(base: dict, assessments: list[dict]) -> dict:
+    return {**base, "temporal_policy_version": "1", "temporal_assessments_sha256": digest(assessments, "context")}

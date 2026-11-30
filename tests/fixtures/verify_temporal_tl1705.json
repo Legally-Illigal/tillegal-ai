@@ -1,0 +1,14 @@
+{
+  "fixture_id": "TL-17-05-minimal-temporal-replay",
+  "question": "Nhà cũ tại Cần Thơ chưa có chống sét nhưng được yêu cầu lắp bổ sung thì phải làm gì, và hệ thống phải có những bộ phận nào?",
+  "passages": [
+    "Công trình, nhà ở hiện hữu chưa có hệ thống chống sét nhưng thuộc trường hợp phải lắp đặt theo quy định hoặc theo yêu cầu của cơ quan có thẩm quyền thì phải được lắp đặt bổ sung hệ thống chống sét.",
+    "Hệ thống chống sét quy định tại khoản 1 và khoản 2 Điều này phải có đầy đủ các bộ phận cơ bản theo Điều 10 TCVN 9385:2012, bao gồm: bộ phận thu sét, bộ phận dây xuống, các mối nối, điểm kiểm tra đo đạc, bộ phận dây dẫn nối đất và bộ phận cực nối đất."
+  ],
+  "issued_on": null,
+  "effective_from": null,
+  "effective_to": null,
+  "effect_status_reported": null,
+  "source_snapshot_id": null,
+  "notice": "Synthetic transport/semantic fixture. Not an independent legal evaluation; no real IDs, raw run or credentials."
+}
