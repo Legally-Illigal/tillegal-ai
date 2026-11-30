@@ -39,6 +39,14 @@ class APISettings(StrictConfig):
 class SecuritySettings(StrictConfig):
     redact_secrets: bool = True
     cors_allowed_origins: list[str] = Field(default_factory=list)
+    consultation_service_token: SecretStr | None = Field(default=None, repr=False)
+
+    @field_validator("consultation_service_token")
+    @classmethod
+    def nonblank_service_token(cls, value):
+        if value is not None and not value.get_secret_value().strip():
+            raise ValueError("AI_SERVICE_TOKEN must not be blank")
+        return value
 
 
 class SupabaseSettings(StrictConfig):
@@ -110,7 +118,36 @@ class VbplCrawlSettings(StrictConfig):
         return self
 
 
+class OrchestratorSettings(StrictConfig):
+    """Server-owned profile. Enabling features never authorizes live I/O."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+    retrieval_mode: Literal["bm25"] = "bm25"
+    top_k: int = Field(default=10, ge=1, le=50, strict=True)
+    max_search_rounds: int = Field(default=3, ge=1, le=16, strict=True)
+    max_judge_retries: int = Field(default=1, ge=0, le=3, strict=True)
+    max_summary_retries: int = Field(default=1, ge=0, le=3, strict=True)
+    no_progress_patience: int = Field(default=2, ge=1, le=16, strict=True)
+    max_draft_revisions: int = Field(default=1, ge=0, le=3, strict=True)
+    max_post_verify_searches: int = Field(default=1, ge=0, le=3, strict=True)
+    max_verify_retries: int = Field(default=1, ge=0, le=3, strict=True)
+    timeout_seconds: float = Field(default=240, gt=0, strict=True)
+    verify_enabled: bool = Field(default=True, strict=True)
+    expand_verify_context: bool = Field(default=True, strict=True)
+    check_temporal: bool = Field(default=True, strict=True)
+    repair_enabled: bool = Field(default=True, strict=True)
+    live_enabled: bool = Field(default=False, strict=True)
+    max_inflight: int = Field(default=2, ge=1, le=32, strict=True)
+
+    @model_validator(mode="after")
+    def feature_dependencies(self):
+        if not self.verify_enabled and (self.expand_verify_context or self.check_temporal or self.repair_enabled):
+            raise ValueError("ORCHESTRATOR_VERIFY_REQUIRED")
+        return self
+
+
 class AppSettings(StrictConfig):
+    orchestrator: OrchestratorSettings = Field(default_factory=OrchestratorSettings)
     app: ApplicationSettings = Field(default_factory=ApplicationSettings)
     api: APISettings = Field(default_factory=APISettings)
     security: SecuritySettings = Field(default_factory=SecuritySettings)
@@ -144,7 +181,7 @@ def load_settings(
         raise ConfigurationError(f"Configuration root in {configured_path} must be a YAML mapping")
 
     config = dict(raw_config)
-    for section in ("app", "api", "security", "supabase", "langgraph", "vbpl"):
+    for section in ("app", "api", "security", "supabase", "langgraph", "vbpl", "orchestrator"):
         value = config.get(section, {})
         if not isinstance(value, dict):
             raise ConfigurationError(f"Configuration section '{section}' must be a YAML mapping")
@@ -221,5 +258,28 @@ def load_settings(
         if debug_value not in {"true", "false"}:
             raise ConfigurationError("DEBUG must be either 'true' or 'false'")
         config["app"]["debug"] = debug_value == "true"
+
+    if "AI_SERVICE_TOKEN" in env:
+        config["security"]["consultation_service_token"] = env["AI_SERVICE_TOKEN"]
+
+    for key, field in OrchestratorSettings.model_fields.items():
+        env_key = "ORCHESTRATOR_" + key.upper()
+        if env_key not in env:
+            continue
+        raw = env[env_key]
+        try:
+            if field.annotation is bool:
+                if raw.strip().lower() not in {"true", "false"}:
+                    raise ValueError()
+                value = raw.strip().lower() == "true"
+            elif field.annotation is int:
+                value = int(raw)
+            elif field.annotation is float:
+                value = float(raw)
+            else:
+                value = raw
+        except (ValueError, TypeError):
+            raise ConfigurationError(env_key + " has an invalid value") from None
+        config["orchestrator"][key] = value
 
     return AppSettings.model_validate(config)

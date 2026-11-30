@@ -8,9 +8,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from supabase import Client
 
+from src.api.middleware.error_handling import install_consultation_handlers
 from src.api.middleware.request_context import RequestContextMiddleware
+from src.api.routes.chat import router as chat_router
 from src.api.routes.health import router as health_router
 from src.api.routes.ingestion import router as ingestion_router
+from src.application.services.chat_service import ChatService
 from src.application.services.vbpl_document_ingestion_service import VbplDocumentIngestionService
 from src.application.services.vbpl_markdown_indexing_service import VbplMarkdownIndexingService
 from src.core.config import AppSettings, load_settings
@@ -30,13 +33,33 @@ from src.integrations.langgraph.postgres_checkpointer import PostgresCheckpointe
 from src.workers.tasks import VbplCrawlWorker
 
 
-def create_app(settings: AppSettings | None = None) -> FastAPI:
+def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> FastAPI:
     """Build the application using validated configuration."""
     app_settings = settings or load_settings()
     configure_logging(app_settings.app.log_level)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        retrieval_service = None
+        if app_settings.orchestrator.live_enabled and chat_factory is None:
+            if application.state.supabase_client is None:
+                raise ValueError("QA_RETRIEVAL_CONFIGURATION_REQUIRED")
+            from src.application.services.retrieval_service import RetrievalService
+            from src.application.services.vbpl_markdown_indexing_service import tokenize_sparse_text
+            from src.integrations.database.repositories.sparse_retrieval_repository import SparseRetrievalRepository
+
+            client = application.state.supabase_client
+            retrieval_service = RetrievalService(
+                SparseRetrievalRepository(client),
+                ChunkRepository(client),
+                SourceDocumentRepository(client),
+                SparseIndexRepository(client),
+                tokenize_sparse_text,
+                timeout_seconds=30,
+            )
+        application.state.chat_service = ChatService(
+            app_settings, factory=chat_factory, retrieval_service=retrieval_service
+        )
         if app_settings.supabase.auto_migrate:
             database_url = app_settings.supabase.database_url
             if database_url is None:
@@ -70,6 +93,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await application.state.chat_service.close()
             if worker_task is not None:
                 worker_task.cancel()
                 try:
@@ -78,6 +102,8 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                     pass
             if checkpointer is not None:
                 await checkpointer.close()
+            if retrieval_service is not None:
+                await asyncio.to_thread(application.state.supabase_client.postgrest.aclose)
 
     application = FastAPI(
         title=app_settings.app.name,
@@ -86,6 +112,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+    install_consultation_handlers(application)
     application.state.settings = app_settings
     application.state.langgraph_checkpointer = None
     application.state.crawl_job_store = (
@@ -98,6 +125,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     )
     application.add_middleware(RequestContextMiddleware)
     application.include_router(health_router)
+    application.include_router(chat_router)
     application.include_router(ingestion_router)
 
     allowed_origins: Sequence[str] = app_settings.security.cors_allowed_origins

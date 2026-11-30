@@ -16,128 +16,48 @@ ROOT = Path(__file__).resolve().parents[1]
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--allow-live", action="store_true")
+    cli.add_argument("--full-profile", action="store_true", help="Explicitly use server feature profile")
     cli.add_argument("--with-verify", action="store_true")
     cli.add_argument("--check-temporal", action="store_true", help="Compare stored dates; no implicit legal proof")
     cli.add_argument(
         "--expand-verify-context", action="store_true", help="Opt in to separate accumulated-context assessment"
     )
     cli.add_argument("--repair-mode", action="store_true", help="Opt in to bounded post-Verify recovery")
-    cli.add_argument("--max-draft-revisions", type=int, default=1)
-    cli.add_argument("--max-post-verify-searches", type=int, default=1)
-    cli.add_argument("--max-verify-retries", type=int, default=1)
+    cli.add_argument("--max-draft-revisions", type=int, default=None)
+    cli.add_argument("--max-post-verify-searches", type=int, default=None)
+    cli.add_argument("--max-verify-retries", type=int, default=None)
     cli.add_argument("--verify-resolve-source", action="store_true")
     cli.add_argument("--question")
     cli.add_argument("--as-of-date", type=date.fromisoformat)
     cli.add_argument("--env-file", type=Path, default=ROOT / ".env")
     cli.add_argument(
-        "--top-k", type=int, choices=range(1, 51), default=3, metavar="1..50", help="Results per Search subquery (live)"
+        "--top-k",
+        type=int,
+        choices=range(1, 51),
+        default=None,
+        metavar="1..50",
+        help="Results per Search subquery (live)",
     )
-    cli.add_argument("--max-search-rounds", type=int, default=3)
-    cli.add_argument("--max-judge-retries", type=int, default=1)
-    cli.add_argument("--max-summary-retries", type=int, default=1)
-    cli.add_argument("--no-progress-patience", type=int, default=2)
-    cli.add_argument("--timeout-seconds", type=float, default=240)
+    cli.add_argument("--max-search-rounds", type=int, default=None)
+    cli.add_argument("--max-judge-retries", type=int, default=None)
+    cli.add_argument("--max-summary-retries", type=int, default=None)
+    cli.add_argument("--no-progress-patience", type=int, default=None)
+    cli.add_argument("--timeout-seconds", type=float, default=None)
     cli.add_argument("--output-root", type=Path, default=ROOT / "tmp/multiround-runs")
     return cli
 
 
 def build_live(args, config, audit_sink):
-    # Only reached after explicit live opt-in. Importing/help/fixture never reads .env.
-    from dotenv import load_dotenv
-    from pydantic import SecretStr
+    from src.applications.tillegal.runtime_profile import build_live_workflow
 
-    from src.applications.tillegal.agents.query.refine import QueryRefiner
-    from src.applications.tillegal.agents.search.agent import SearchOptions
-    from src.core.config import load_settings
-    from src.multi_round_bootstrap import create_multi_round_workflow
-    from src.query_search_bootstrap import create_query_search
-
-    if str(ROOT / "scripts") not in sys.path:
-        sys.path.insert(0, str(ROOT / "scripts"))
-    from live_gemini_judge import wire_schema
-
-    from src.applications.tillegal.agents.judge.schemas import OUTPUT_SCHEMA
-    from src.applications.tillegal.agents.response.schemas import LLM_OUTPUT_SCHEMA
-    from src.applications.tillegal.owner_loop_provider import OwnerLoopProvider
-    from src.framework.llm.providers.gemini_adapter import GeminiStructuredCompletion
-
-    load_dotenv(args.env_file, override=False)
-    if any(not os.getenv(name, "").strip() for name in ["GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]):
-        raise ValueError("MULTI_ROUND_CONFIGURATION_REQUIRED")
-    pipeline = create_query_search(
-        load_settings(environ=os.environ).supabase,
-        SearchOptions(
-            mode="bm25", top_k=args.top_k, as_of_date=args.as_of_date, allowed_usage_policies=("EXPERIMENTAL_ONLY",)
-        ),
-        semantic_mode="gemini",
-        timeout_seconds=30,
-    )
-    query = pipeline.query_agent
-    loop = asyncio.get_running_loop()
-    key = SecretStr(os.environ["GOOGLE_API_KEY"])
-    verify_agent = None
-    if args.with_verify:
-        from src.applications.tillegal.agents.verify.agent import VerifyAgent
-        from src.applications.tillegal.agents.verify.context import ContextBuilder
-        from src.applications.tillegal.agents.verify.semantic import GeminiSemanticVerifier
-        from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion, GenerationBudget
-
-        reader = None
-        if args.verify_resolve_source:
-            from src.integrations.database.repositories.verify_read_repository import VerifyReadRepository
-
-            if not os.getenv("DATABASE_URL"):
-                raise ValueError("VERIFY_DATABASE_URL_REQUIRED")
-            reader = VerifyReadRepository(SecretStr(os.environ["DATABASE_URL"]))
-        agent_type = VerifyAgent
-        if args.expand_verify_context:
-            from src.applications.tillegal.agents.verify.expanded import AccumulatedVerifyAgent
-
-            agent_type = AccumulatedVerifyAgent
-        if args.check_temporal:
-            from src.applications.tillegal.agents.verify.temporal_report import (
-                TemporalAccumulatedVerifyAgent,
-                TemporalVerifyAgent,
-            )
-
-            agent_type = TemporalAccumulatedVerifyAgent if args.expand_verify_context else TemporalVerifyAgent
-        verify_agent = agent_type(
-            GeminiSemanticVerifier(
-                BudgetedGeminiCompletion(key, GenerationBudget(args.run_folder / "verify/budget.json")),
-                os.getenv("VERIFY_GEMINI_MODEL") or query.model,
-                loop=loop,
-            ),
-            context_builder=ContextBuilder(reader),
-            mode="live",
-        )
-    search_planner = None
-    if args.repair_mode:
-        from src.applications.tillegal.agents.verify.repair_search import VerifySearchPlanner
-
-        search_planner = VerifySearchPlanner(query.complete, query.model, timeout_seconds=query.timeout_seconds)
-    return create_multi_round_workflow(
-        pipeline,
-        judge_provider=OwnerLoopProvider(
-            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
-            os.getenv("JUDGE_GEMINI_MODEL") or query.model,
-            loop,
-            OUTPUT_SCHEMA,
-            wire_schema(OUTPUT_SCHEMA),
-        ),
-        summary_provider=OwnerLoopProvider(
-            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
-            os.getenv("SUMMARY_GEMINI_MODEL") or query.model,
-            loop,
-            LLM_OUTPUT_SCHEMA,
-            wire_schema(LLM_OUTPUT_SCHEMA),
-        ),
-        refiner=QueryRefiner(query.complete, query.model, timeout_seconds=query.timeout_seconds),
-        config=config,
+    return build_live_workflow(
+        args.profile,
+        settings=args.settings,
+        as_of_date=args.as_of_date,
+        run_folder=args.run_folder,
         audit_sink=audit_sink,
-        allow_live=True,
-        verify_agent=verify_agent,
-        recovery_config=args.recovery_config,
-        search_planner=search_planner,
+        allow_live=args.allow_live,
+        resolve_source=args.verify_resolve_source,
     )
 
 
@@ -339,6 +259,41 @@ def main(argv=None):
         sys.path.insert(0, str(ROOT))
     cli = parser()
     args = cli.parse_args(argv)
+    if args.timeout_seconds is not None and (not math.isfinite(args.timeout_seconds) or args.timeout_seconds <= 0):
+        cli.error("--timeout-seconds must be finite and positive")
+    if not args.full_profile and (
+        (args.check_temporal or args.expand_verify_context or args.repair_mode) and not args.with_verify
+    ):
+        cli.error("Verify features require --with-verify")
+    from src.applications.tillegal.runtime_profile import cli_profile
+    from src.core.config import load_settings
+
+    try:
+        if args.allow_live:
+            from dotenv import load_dotenv
+
+            load_dotenv(args.env_file, override=False)
+        args.settings = load_settings(environ=os.environ)
+        args.profile = cli_profile(args.settings, args)
+        for name in (
+            "top_k",
+            "max_search_rounds",
+            "max_judge_retries",
+            "max_summary_retries",
+            "no_progress_patience",
+            "max_draft_revisions",
+            "max_post_verify_searches",
+            "max_verify_retries",
+            "timeout_seconds",
+        ):
+            setattr(args, name, getattr(args.profile, name))
+        args.with_verify = args.profile.verify_enabled
+        args.expand_verify_context = args.profile.expand_verify_context
+        args.check_temporal = args.profile.check_temporal
+        args.repair_mode = args.profile.repair_enabled
+    except Exception:
+        print("QA_RUN_FAILED: invalid server/CLI profile configuration", file=sys.stderr)
+        return 1
     if args.check_temporal and not args.with_verify:
         cli.error("--check-temporal requires --with-verify")
     if args.expand_verify_context and not args.with_verify:
