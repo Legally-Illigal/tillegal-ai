@@ -33,3 +33,21 @@ vbpl:
   worker_heartbeat_interval_seconds: 45
   chunk_max_tokens: 480
   embedding_batch_size: 32
+
+orchestrator:
+  retrieval_mode: bm25
+  top_k: 10
+  max_search_rounds: 3
+  max_judge_retries: 1
+  max_summary_retries: 1
+  no_progress_patience: 2
+  max_draft_revisions: 1
+  max_post_verify_searches: 1
+  max_verify_retries: 1
+  timeout_seconds: 240
+  verify_enabled: true
+  expand_verify_context: true
+  check_temporal: true
+  repair_enabled: true
+  live_enabled: false
+  max_inflight: 2

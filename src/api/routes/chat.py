@@ -1,1 +1,133 @@
-"""Chat routes."""
+"""Internal consultation API. Workflow and history decisions remain unchanged."""
+
+import asyncio
+
+from fastapi import APIRouter, Depends, Request
+
+from src.api.dependencies import get_chat_service, require_service_token
+from src.api.schemas.chat import ConsultationRequest, ConsultationResponse
+from src.application.dto.chat import ConsultationErrorResponse
+from src.application.services.consultation_errors import INTERNAL, ConsultationExecutionError
+
+router = APIRouter(tags=["chat"])
+ERROR_RESPONSES = {
+    status: {"model": ConsultationErrorResponse, "description": description}
+    for status, description in (
+        (401, "Service credential missing or invalid"),
+        (422, "Invalid request/history"),
+        (500, "Unexpected internal failure"),
+        (502, "Upstream data or execution failure"),
+        (503, "Disabled/unavailable/busy service"),
+        (504, "Workflow/provider deadline"),
+    )
+}
+
+
+SUCCESS_EXAMPLES = {
+    "completed": {
+        "summary": "Draft and verification are separate",
+        "value": {
+            "schema_version": "consultation-v1",
+            "content": "Nội dung trả lời có căn cứ.",
+            "citations": [],
+            "request_id": "request-example",
+            "run_id": "consult-example",
+            "as_of_date": "2026-11-30",
+            "workflow_status": "COMPLETED",
+            "history_used": False,
+            "used_history_turns": [],
+            "verification_status": "COMPLETE",
+            "verification_overall_status": "UNVERIFIED",
+            "stop_reason": "judge_sufficient",
+        },
+    },
+    "clarification": {
+        "summary": "No legal workflow executed",
+        "value": {
+            "schema_version": "consultation-v1",
+            "content": "Bạn muốn hỏi về trường hợp nào?",
+            "citations": [],
+            "request_id": "request-example",
+            "run_id": "consult-example",
+            "as_of_date": "2026-11-30",
+            "workflow_status": "CLARIFICATION_REQUIRED",
+            "history_used": False,
+            "used_history_turns": [],
+            "verification_status": "NOT_RUN",
+            "verification_overall_status": None,
+            "stop_reason": "AMBIGUOUS_REFERENCE",
+        },
+    },
+}
+SUCCESS_EXAMPLES["abstained"] = {
+    "summary": "Valid abstention, not an infrastructure failure",
+    "value": {
+        **SUCCESS_EXAMPLES["completed"]["value"],
+        "content": "Chưa đủ căn cứ để đưa ra kết luận.",
+        "citations": [],
+        "verification_status": "SKIPPED",
+        "verification_overall_status": None,
+        "stop_reason": "search_budget_exhausted",
+    },
+}
+for status, response in ERROR_RESPONSES.items():
+    response["content"] = {
+        "application/json": {
+            "example": {
+                "schema_version": "consultation-error-v1",
+                "request_id": "request-example",
+                "run_id": None,
+                "error": {
+                    "code": {
+                        401: "QA_SERVICE_UNAUTHORIZED",
+                        422: "QA_INVALID_REQUEST",
+                        500: "QA_INTERNAL_ERROR",
+                        502: "QA_UPSTREAM_INVALID_OUTPUT",
+                        503: "QA_PROVIDER_UNAVAILABLE",
+                        504: "QA_TIMEOUT",
+                    }[status],
+                    "message": "Không thể hoàn tất yêu cầu.",
+                    "retryable": status in {503, 504},
+                },
+                "partial_result": None,
+            }
+        }
+    }
+ERROR_RESPONSES[200] = {
+    "description": "Business outcome; legal verdict does not equal execution status",
+    "content": {"application/json": {"examples": SUCCESS_EXAMPLES}},
+}
+
+
+@router.post(
+    "/consultation",
+    response_model=ConsultationResponse,
+    responses=ERROR_RESPONSES,
+    dependencies=[Depends(require_service_token)],
+    summary="Consult legal workflow (internal BE-to-AI)",
+)
+async def consult(body: ConsultationRequest, request: Request, service=Depends(get_chat_service)):
+    task = asyncio.create_task(service.consult(body, request.state.request_id))
+
+    async def watch_disconnect():
+        while not task.done():
+            if await request.is_disconnected():
+                task.cancel()
+                return
+            await asyncio.sleep(0.1)
+
+    watcher = asyncio.create_task(watch_disconnect())
+    try:
+        result = await task
+        request.state.consultation_run_id = result.run_id
+        return result
+    except ConsultationExecutionError:
+        raise
+    except asyncio.CancelledError:
+        task.cancel()
+        raise
+    except Exception:
+        raise ConsultationExecutionError(INTERNAL) from None
+    finally:
+        watcher.cancel()
+        await asyncio.gather(watcher, return_exceptions=True)

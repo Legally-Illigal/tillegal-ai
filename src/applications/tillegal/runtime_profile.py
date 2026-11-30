@@ -1,0 +1,209 @@
+"""Shared server-owned configuration and owner-loop runtime composition. No import-time I/O."""
+
+import asyncio
+import os
+
+from src.core.config import OrchestratorSettings
+
+
+def wire_schema(value):
+    """Existing Judge/Summary wire projection, moved out of the demo script."""
+    omitted = {
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "pattern",
+        "format",
+        "minimum",
+        "maximum",
+    }
+    if isinstance(value, dict):
+        return {k: wire_schema(v) for k, v in value.items() if k not in omitted}
+    if isinstance(value, list):
+        return [wire_schema(v) for v in value]
+    return value
+
+
+def profile_for_mode(profile, mode):
+    if mode not in {"single_agent", "multi_agent"}:
+        raise ValueError("QA_WORKFLOW_MODE_INVALID")
+    return profile
+
+
+def graph_config(profile):
+    from src.applications.tillegal.graphs.multi_round import MultiRoundConfig
+
+    return MultiRoundConfig(
+        **{
+            k: getattr(profile, k)
+            for k in ("max_search_rounds", "max_judge_retries", "max_summary_retries", "no_progress_patience")
+        }
+    )
+
+
+def recovery_config(profile):
+    from src.applications.tillegal.graphs.recovery import RecoveryConfig
+
+    return (
+        RecoveryConfig(
+            **{
+                k: getattr(profile, k)
+                for k in ("max_draft_revisions", "max_post_verify_searches", "max_verify_retries")
+            }
+        )
+        if profile.repair_enabled
+        else None
+    )
+
+
+def cli_profile(settings, args):
+    fields = (
+        "top_k",
+        "max_search_rounds",
+        "max_judge_retries",
+        "max_summary_retries",
+        "no_progress_patience",
+        "max_draft_revisions",
+        "max_post_verify_searches",
+        "max_verify_retries",
+        "timeout_seconds",
+    )
+    values = settings.orchestrator.model_dump()
+    values.update({k: getattr(args, k) for k in fields if getattr(args, k, None) is not None})
+    if not getattr(args, "full_profile", False):
+        values.update(
+            verify_enabled=args.with_verify,
+            expand_verify_context=args.expand_verify_context,
+            check_temporal=args.check_temporal,
+            repair_enabled=args.repair_mode,
+        )
+    else:
+        for flag, field in (
+            ("with_verify", "verify_enabled"),
+            ("expand_verify_context", "expand_verify_context"),
+            ("check_temporal", "check_temporal"),
+            ("repair_mode", "repair_enabled"),
+        ):
+            if getattr(args, flag):
+                values[field] = True
+    return OrchestratorSettings.model_validate(values)
+
+
+def build_live_workflow(
+    profile,
+    *,
+    settings,
+    as_of_date,
+    run_folder,
+    audit_sink=None,
+    allow_live=False,
+    environ=None,
+    resolve_source=False,
+    conversation=False,
+    retrieval_service=None,
+):
+    if not allow_live:
+        raise ValueError("QA_LIVE_PROVIDER_OPT_IN_REQUIRED")
+    env = os.environ if environ is None else environ
+    from pydantic import SecretStr
+
+    from src.applications.tillegal.agents.judge.schemas import OUTPUT_SCHEMA
+    from src.applications.tillegal.agents.query.gemini import create_gemini_query_agent
+    from src.applications.tillegal.agents.query.refine import QueryRefiner
+    from src.applications.tillegal.agents.response.schemas import LLM_OUTPUT_SCHEMA
+    from src.applications.tillegal.agents.search.agent import SearchOptions
+    from src.applications.tillegal.owner_loop_provider import OwnerLoopProvider
+    from src.framework.llm.providers.gemini_adapter import GeminiStructuredCompletion
+    from src.multi_round_bootstrap import create_multi_round_workflow
+    from src.query_search_bootstrap import create_query_search
+
+    if any(not env.get(name, "").strip() for name in ["GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]):
+        raise ValueError("MULTI_ROUND_CONFIGURATION_REQUIRED")
+    query_agent = create_gemini_query_agent(environ=env)
+    options = SearchOptions(
+        mode=profile.retrieval_mode,
+        top_k=profile.top_k,
+        as_of_date=as_of_date,
+        allowed_usage_policies=("EXPERIMENTAL_ONLY",),
+    )
+    if retrieval_service is None:
+        pipeline = create_query_search(settings.supabase, options, query_agent=query_agent, timeout_seconds=30)
+    else:
+        from src.query_search_bootstrap import QuerySearch
+
+        pipeline = QuerySearch(retrieval_service, options, query_agent)
+    query = pipeline.query_agent
+    loop = asyncio.get_running_loop()
+    key = SecretStr(env["GOOGLE_API_KEY"])
+    verify_agent = None
+    if profile.verify_enabled:
+        from src.applications.tillegal.agents.verify.agent import VerifyAgent
+        from src.applications.tillegal.agents.verify.context import ContextBuilder
+        from src.applications.tillegal.agents.verify.semantic import GeminiSemanticVerifier
+        from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion, GenerationBudget
+
+        reader = None
+        if resolve_source:
+            from src.integrations.database.repositories.verify_read_repository import VerifyReadRepository
+
+            if not env.get("DATABASE_URL"):
+                raise ValueError("VERIFY_DATABASE_URL_REQUIRED")
+            reader = VerifyReadRepository(SecretStr(env["DATABASE_URL"]))
+        agent_type = VerifyAgent
+        if profile.expand_verify_context:
+            from src.applications.tillegal.agents.verify.expanded import AccumulatedVerifyAgent
+
+            agent_type = AccumulatedVerifyAgent
+        if profile.check_temporal:
+            from src.applications.tillegal.agents.verify.temporal_report import (
+                TemporalAccumulatedVerifyAgent,
+                TemporalVerifyAgent,
+            )
+
+            agent_type = TemporalAccumulatedVerifyAgent if profile.expand_verify_context else TemporalVerifyAgent
+        verify_agent = agent_type(
+            GeminiSemanticVerifier(
+                BudgetedGeminiCompletion(key, GenerationBudget(run_folder / "verify/budget.json")),
+                env.get("VERIFY_GEMINI_MODEL") or query.model,
+                loop=loop,
+            ),
+            context_builder=ContextBuilder(reader),
+            mode="live",
+        )
+    search_planner = None
+    if profile.repair_enabled:
+        from src.applications.tillegal.agents.verify.repair_search import VerifySearchPlanner
+
+        search_planner = VerifySearchPlanner(query.complete, query.model, timeout_seconds=query.timeout_seconds)
+    workflow = create_multi_round_workflow(
+        pipeline,
+        judge_provider=OwnerLoopProvider(
+            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            env.get("JUDGE_GEMINI_MODEL") or query.model,
+            loop,
+            OUTPUT_SCHEMA,
+            wire_schema(OUTPUT_SCHEMA),
+        ),
+        summary_provider=OwnerLoopProvider(
+            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            env.get("SUMMARY_GEMINI_MODEL") or query.model,
+            loop,
+            LLM_OUTPUT_SCHEMA,
+            wire_schema(LLM_OUTPUT_SCHEMA),
+        ),
+        refiner=QueryRefiner(query.complete, query.model, timeout_seconds=query.timeout_seconds),
+        config=graph_config(profile),
+        audit_sink=audit_sink,
+        allow_live=True,
+        verify_agent=verify_agent,
+        recovery_config=recovery_config(profile),
+        search_planner=search_planner,
+    )
+
+    if conversation:
+        from src.applications.tillegal.conversation import ContextResolver, ConversationService
+
+        return ConversationService(workflow, resolver=ContextResolver(query.complete, query.model))
+    return workflow

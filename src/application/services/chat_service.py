@@ -1,1 +1,144 @@
-"""Chat service."""
+"""Bounded API service around the existing history and legal workflow; no shared request state."""
+
+import asyncio
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+from src.application.dto.chat import ConsultationResponse
+from src.application.services.consultation_errors import (
+    BUSY,
+    INTERNAL,
+    TIMEOUT,
+    UNAVAILABLE,
+    ConsultationExecutionError,
+    failure_for_codes,
+    workflow_failure,
+)
+from src.applications.tillegal.agents.response.renderer import source_location
+from src.applications.tillegal.conversation import ContextResolutionError
+from src.applications.tillegal.graphs.display import render_workflow_display
+from src.applications.tillegal.runtime_profile import build_live_workflow, profile_for_mode
+from src.framework.runtime.execution_context import ExecutionContext
+
+
+class ConsultationUnavailableError(ConsultationExecutionError):
+    def __init__(self, code=None):
+        super().__init__(UNAVAILABLE)
+
+
+class ConsultationBusyError(ConsultationExecutionError):
+    def __init__(self, code=None):
+        super().__init__(BUSY)
+
+
+class ChatService:
+    def __init__(self, settings, *, factory=None, retrieval_service=None):
+        self.settings = settings
+        self.factory = factory
+        self.retrieval_service = retrieval_service
+        self.inflight = 0
+        self.closed = False
+        self.tasks = set()
+
+    async def close(self):
+        self.closed = True
+        tasks = tuple(self.tasks)
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    async def consult(self, request, request_id):
+        if self.closed:
+            raise ConsultationUnavailableError("QA_SERVICE_CLOSED")
+        profile = profile_for_mode(self.settings.orchestrator, request.workflow_mode)
+        if self.factory is None and not profile.live_enabled:
+            raise ConsultationUnavailableError("QA_LIVE_DISABLED")
+        # No await between test and increment: admission is atomic on the owner loop.
+        # Reject excess work immediately rather than queueing indefinitely.
+        if self.inflight >= profile.max_inflight:
+            raise ConsultationBusyError("QA_SERVICE_BUSY")
+        self.inflight += 1
+        task = asyncio.current_task()
+        self.tasks.add(task)
+        run_id = None
+        building = True
+        try:
+            day = request.as_of_date or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+            run_id = "consult-" + uuid4().hex
+            context = ExecutionContext(run_id=run_id, request_id=request_id)
+            if self.factory is not None:
+                service = self.factory(profile, day, run_id)
+            else:
+                # Per-run ledger and providers, built on the serving ASGI event loop.
+                folder = Path(__file__).resolve().parents[3] / "tmp" / "consultation-runs" / run_id
+                service = build_live_workflow(
+                    profile,
+                    settings=self.settings,
+                    as_of_date=day,
+                    run_folder=folder,
+                    allow_live=profile.live_enabled,
+                    conversation=True,
+                    retrieval_service=self.retrieval_service,
+                )
+            building = False
+            try:
+                result = await service.execute(
+                    request.prompt,
+                    context,
+                    history=[t.model_dump() for t in request.history],
+                    timeout_seconds=profile.timeout_seconds,
+                )
+            except asyncio.CancelledError:
+                context.cancellation_token.cancel("API_CANCELLED")
+                raise
+            output = result.workflow_output
+            if output is not None:
+                failure = workflow_failure(output)
+                if failure is not None:
+                    raise ConsultationExecutionError(failure, run_id=run_id)
+            citations = []
+            if output and output.summary_output:
+                for index, item in enumerate(output.summary_output.get("citations", []), 1):
+                    citations.append(
+                        {
+                            "id": item["citation_id"],
+                            "index": index,
+                            "documentTitle": item.get("title"),
+                            "articleReference": "; ".join(source_location(item)) or None,
+                            "sourceUrl": item.get("source_url"),
+                            "citedText": item.get("content"),
+                            "validityStatus": "unknown",
+                        }
+                    )
+            return ConsultationResponse(
+                content=render_workflow_display(output) if output else result.resolution.clarification,
+                citations=citations,
+                request_id=result.request_id,
+                run_id=result.run_id,
+                as_of_date=day.isoformat(),
+                workflow_status=result.workflow_status,
+                history_used=result.resolution.history_used,
+                used_history_turns=result.resolution.used_history_turns,
+                verification_status=output.verification_status if output else "NOT_RUN",
+                verification_overall_status=(
+                    output.verification_report["overall_status"] if output and output.verification_report else None
+                ),
+                stop_reason=output.stop_reason if output else result.resolution.reason_code,
+            )
+        except ConsultationExecutionError:
+            raise
+        except TimeoutError:
+            raise ConsultationExecutionError(TIMEOUT, run_id=run_id) from None
+        except ContextResolutionError as exc:
+            raise ConsultationExecutionError(failure_for_codes([exc.code]), run_id=run_id) from None
+        except Exception as exc:
+            # Known configuration failures are isolated to the construction boundary.
+            raise ConsultationExecutionError(
+                UNAVAILABLE if building and isinstance(exc, ValueError) else INTERNAL, run_id=run_id
+            ) from None
+        finally:
+            self.tasks.discard(task)
+            self.inflight -= 1
