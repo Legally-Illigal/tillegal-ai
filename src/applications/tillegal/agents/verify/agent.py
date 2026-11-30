@@ -88,8 +88,10 @@ class VerifyAgent:
             try:
                 if getattr(self, "cancel_check", None) is not None:
                     self.cancel_check()
-                if index >= self.limits.max_claims or calls >= self.limits.max_calls or consecutive_errors >= 2:
+                if index >= self.limits.max_claims or calls >= self.limits.max_calls:
                     raise VerifyError("VERIFY_BUDGET_EXHAUSTED")
+                if consecutive_errors >= 2:
+                    raise VerifyError("VERIFY_SKIPPED_AFTER_CONSECUTIVE_ERRORS")
                 if perf_counter() - started >= self.limits.draft_timeout_seconds:
                     raise VerifyError("VERIFY_DRAFT_DEADLINE")
                 contexts, pairs, context_errors = self.context_builder.build(deepcopy(claim), deepcopy(selected))
@@ -149,7 +151,9 @@ class VerifyAgent:
                         "claim_id": claim["claim_id"],
                     }
                 )
-                meta["execution_state"] = "ERROR"
+                meta["execution_state"] = (
+                    "SKIPPED" if getattr(exc, "code", None) == "VERIFY_SKIPPED_AFTER_CONSECUTIVE_ERRORS" else "ERROR"
+                )
                 consecutive_errors += 1
             except Exception:
                 # Boundary prevents disappearing claims; safe internal diagnostic, no raw exception/credentials.
@@ -176,7 +180,7 @@ class VerifyAgent:
                         latency_seconds=entry.get("latency_seconds"),
                     )
             technical = bool(claim_errors)
-            if technical:
+            if technical and meta["execution_state"] != "SKIPPED":
                 meta["execution_state"] = "ERROR"
             for rid, pair in pairs.items():
                 pair["dimensions"]["execution"] = check(

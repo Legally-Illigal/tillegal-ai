@@ -182,7 +182,7 @@ class RecoveryNodes(MultiRoundNodes):
         counts["verify_retries"] += 1
 
         async def backoff():
-            await asyncio.sleep(min(self.config.retry_backoff_seconds, remaining_time(state)))
+            await asyncio.sleep(min(max(1.0, self.config.retry_backoff_seconds), remaining_time(state)))
             return {"retry_number": counts["verify_retries"]}
 
         _, events = await self.run(state, "verify_retry", backoff, {"retry_number": counts["verify_retries"]})

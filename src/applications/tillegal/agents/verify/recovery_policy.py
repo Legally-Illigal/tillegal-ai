@@ -44,7 +44,8 @@ def propose_recovery(report):
             citation_ids=list(dict.fromkeys(r for c in unavailable for r in c["original_citation_ids"])),
         )
     if errors:
-        if errors <= TRANSIENT:
+        root_errors = errors - {"VERIFY_SKIPPED_AFTER_CONSECUTIVE_ERRORS"}
+        if root_errors and root_errors <= TRANSIENT:
             return RecoveryAction(action="RETRY_VERIFY", reason="TRANSIENT_PROVIDER_ERROR")
         return RecoveryAction(action="STOP", reason="NON_RETRYABLE_VERIFY_ERROR")
     if report.get("schema_version") == "verify-expanded-v1":

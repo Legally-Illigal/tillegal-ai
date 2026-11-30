@@ -9,6 +9,7 @@ from time import perf_counter
 
 from .adapter import bind_native, restore_carrier
 from .contracts import VerificationReport
+from .failure_display import failure_message
 from .report_validation import validate_report_content
 
 
@@ -137,7 +138,7 @@ def display_report(report):
             if support is True
             else "đoạn nguồn chưa hỗ trợ đầy đủ nội dung."
             if support is False
-            else "chưa đủ dữ liệu để đánh giá mức hỗ trợ của đoạn nguồn."
+            else failure_message(claim) or "chưa đủ dữ liệu để đánh giá mức hỗ trợ của đoạn nguồn."
         )
         lines.append(f"• Ý {index}: " + detail)
         if claim["verification_status"] != "VERIFIED":

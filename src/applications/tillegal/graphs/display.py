@@ -4,6 +4,7 @@ import re
 from copy import deepcopy
 
 from src.applications.tillegal.agents.response.renderer import readable_limitations, source_location
+from src.applications.tillegal.agents.verify.failure_display import failure_message
 
 
 def verification_summary(report):
@@ -33,7 +34,7 @@ def verification_summary(report):
                 if support is True
                 else "đoạn nguồn chưa hỗ trợ đầy đủ nội dung."
                 if support is False
-                else "chưa đủ dữ liệu để xác nhận mức hỗ trợ của nguồn."
+                else failure_message(claim) or "chưa đủ dữ liệu để xác nhận mức hỗ trợ của nguồn."
             )
             lines.append(f"• Ý {index}: " + detail)
     # Never hide legal failures even when semantic content support is true.
