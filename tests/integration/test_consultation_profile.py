@@ -75,7 +75,11 @@ def test_modes_and_existing_history_policy(mode):
     assert result["history_used"] is True and result["used_history_turns"] == [0]
     assert result["request_id"] == "api-test" and result["verification_status"] == "COMPLETE"
     profile, day, run_id, _ = captured[0]
-    assert profile.top_k == 10 and profile.max_search_rounds == 3 and profile.repair_enabled
+    if mode == "single_agent":
+        # Regular users take the fast lean pipeline.
+        assert profile.profile == "lean" and profile.max_search_rounds == 1 and not profile.verify_enabled
+    else:
+        assert profile.top_k == 10 and profile.max_search_rounds == 3 and profile.repair_enabled
     assert day == date(2026, 11, 30)
     assert "carrier" not in result and "budget" not in result
 

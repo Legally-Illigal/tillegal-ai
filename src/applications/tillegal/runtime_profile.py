@@ -28,8 +28,13 @@ def wire_schema(value):
 
 
 def profile_for_mode(profile, mode):
+    """Regular users take the fast lean pipeline; lawyers keep the full workflow."""
     if mode not in {"single_agent", "multi_agent"}:
         raise ValueError("QA_WORKFLOW_MODE_INVALID")
+    if mode == "single_agent":
+        from src.core.config import lean_orchestrator
+
+        return lean_orchestrator(profile)
     return profile
 
 
