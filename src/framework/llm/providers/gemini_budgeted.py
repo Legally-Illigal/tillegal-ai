@@ -223,7 +223,10 @@ class BudgetedGeminiCompletion:
                         "usage": None,
                     }
                     if response.status_code != 200:
-                        raise GeminiProviderError("GEMINI_HTTP_" + str(response.status_code), response.status_code)
+                        code = {503: "GEMINI_SERVICE_UNAVAILABLE", 429: "GEMINI_RATE_LIMITED"}.get(
+                            response.status_code, "GEMINI_HTTP_" + str(response.status_code)
+                        )
+                        raise GeminiProviderError(code, response.status_code)
                     body = response.json()
                     usage = body.get("usageMetadata", {})
                     info.update(returned_model=body.get("modelVersion"), usage=usage)
