@@ -1,7 +1,7 @@
 """Bounded API service around the existing history and legal workflow; no shared request state."""
 
 import asyncio
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -16,7 +16,8 @@ from src.application.services.consultation_errors import (
     failure_for_codes,
     workflow_failure,
 )
-from src.applications.tillegal.agents.response.renderer import source_location
+from src.applications.tillegal.agents.response.renderer import safe_source_url, source_location
+from src.applications.tillegal.agents.verify.temporal import citation_reported_validity, citation_validity
 from src.applications.tillegal.conversation import ContextResolutionError
 from src.applications.tillegal.graphs.display import render_workflow_display
 from src.applications.tillegal.runtime_profile import build_live_workflow, profile_for_mode
@@ -108,9 +109,12 @@ class ChatService:
                             "index": index,
                             "documentTitle": item.get("title"),
                             "articleReference": "; ".join(source_location(item)) or None,
-                            "sourceUrl": item.get("source_url"),
+                            "sourceUrl": safe_source_url(item.get("source_url")),
                             "citedText": item.get("content"),
-                            "validityStatus": "unknown",
+                            "validityStatus": citation_validity(output.verification_report, item["citation_id"]),
+                            "reportedValidity": citation_reported_validity(
+                                output.verification_report, item, date.fromisoformat(str(output.as_of_date))
+                            ),
                         }
                     )
             return ConsultationResponse(

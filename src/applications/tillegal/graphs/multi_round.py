@@ -354,7 +354,7 @@ class MultiRoundNodes:
                 deepcopy(state["plan"]),
                 self.pipeline.retrieval,
                 self.pipeline.options,
-                timeout_seconds=min(45, remaining_time(state)),
+                timeout_seconds=min(getattr(self.pipeline, "search_timeout_seconds", 45), remaining_time(state)),
             )
 
         result, events = await self.run(

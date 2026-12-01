@@ -2,6 +2,7 @@
 
 import re
 from copy import deepcopy
+from urllib.parse import urlsplit
 
 from .schemas import empty_result, validate_public_output
 
@@ -88,6 +89,25 @@ def source_location(citation):
     return list(dict.fromkeys(labels))
 
 
+def safe_source_url(value):
+    """Return a plain HTTP(S) URL suitable for a user-facing projection."""
+    if not isinstance(value, str) or any(c.isspace() or ord(c) < 32 or c in "<>\\" for c in value):
+        return None
+    try:
+        parsed = urlsplit(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None:
+            return None
+        _ = parsed.port
+    except ValueError:
+        return None
+    return value
+
+
+def source_url_line(citation):
+    url = safe_source_url(citation.get("source_url"))
+    return "   URL: " + url if url else "   URL nguồn chưa có."
+
+
 def render_display_response(result):
     """Human-readable answer and source list; raw audit fields remain untouched."""
     if result.get("status") == "ERROR":
@@ -101,6 +121,7 @@ def render_display_response(result):
             location = source_location(item)
             suffix = "; ".join(location) if location else "chưa xác định điều/khoản/điểm từ dữ liệu nguồn"
             lines.append("[" + item["citation_id"] + "] " + title + " — " + suffix + ".")
+            lines.append(source_url_line(item))
     messages = readable_limitations(result)
     raw_limits = result.get("limitations", [])
     if any("TEMPORAL" in x or "APPLICABILITY" in x for x in raw_limits):

@@ -23,7 +23,9 @@ mọi nội dung trọng yếu; PARTIALLY_SUPPORTED khi chỉ một phần; CONT
 NOT_SUPPORTED khi không cung cấp hỗ trợ liên quan; INSUFFICIENT_CONTEXT khi thiếu/ngắt context cần thiết.
 Một citation: không trả joint. Nhiều citation: thêm joint trên toàn tập gốc, pair partial có thể joint supported.
 Không trả offsets, final legal status, trusted PASS hoặc proof. Không tự normalize quote. Nguồn alternative
-không hợp thức hóa citation gốc. Với NOT_SUPPORTED vẫn trích câu đã so sánh để audit, không bịa quote.
+không hợp thức hóa citation gốc. Chọn đoạn liên tục và duy nhất trong đúng trường text của context đó.
+Sao chép cả dấu, khoảng trắng và xuống dòng. Không ghép nhiều câu rời hoặc chép nội dung từ context khác.
+Với NOT_SUPPORTED vẫn trích câu đã so sánh để audit, không bịa quote.
 """
 
 

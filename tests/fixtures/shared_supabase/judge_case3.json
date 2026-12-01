@@ -1,0 +1,333 @@
+{
+  "judge_input": {
+    "request_id": "multi-e84654901e884104bcdffbf3914b252f",
+    "question": "Văn bản 88/2006/QĐ-BVHTT (Quyết định 88/2006/QĐ-BVHTT của Bộ Văn hoá và Thông tin) còn hiệu lực tại ngày 01/12/2026 không?",
+    "query_plan": {
+      "issues": [
+        {
+          "issue_id": "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96",
+          "text": "Xác định hiệu lực pháp lý của văn bản 88/2006/QĐ-BVHTT tại thời điểm ngày 01/12/2026"
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "evidence_id": "E:0015fc9d3d44ad6f85ae9d443cc9ea1b6f904f1c2ea42d3dace6900e6a20e2df",
+        "content": "Quyết định 88/2006/QĐ-BVHTT của Bộ Văn hoá và Thông tin > QUYẾT ĐỊNH\n\n<strong>Về việc ban hành các mẫu tờ khai, giấy chứng nhận đăng ký</strong>\n\n<strong>quyền tác giả, quyền liên quan</strong>\n\nBỘ TRƯỞNG BỘ VĂN HÓA - THÔNG TIN\n\nCăn cứ Bộ luật Dân sự ngày 14/7/2005, Luật Sở hữu trí tuệ ngày 29/11/2005 và Nghị định số 100/2006/NĐ-CP ngày 21/9/2006 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Dân sự, Luật Sở hữu trí tuệ về quyền tác giả và quyền liên quan;\n\nCăn cứ Nghị định số 63/2003/NĐ-CP ngày 11/6/2003 của Chính phủ quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Bộ Văn hóa - Thông tin;\n\nXét đề nghị của Cục trưởng Cục Bản quyền tác giả Văn học - Nghệ thuật,\n\nQUYẾT ĐỊNH:",
+        "document_id": "a5028a0c-5ee6-428d-99ed-626081653cb5",
+        "chunk_id": "d3ae17b1-b9f0-491a-b50e-6af5e74539a3",
+        "document_version_id": null,
+        "title": "Quyết định 88/2006/QĐ-BVHTT của Bộ Văn hoá và Thông tin",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/14807",
+        "issued_on": "2006-10-17",
+        "effective_from": "2006-11-18",
+        "effective_to": null,
+        "effect_status_reported": "Hết hiệu lực toàn bộ",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:4149b8e4abe183879a682055b9ef41a95650aa30ea2f4afb1696986fe6616081",
+        "content": "Nghị định 88/2010/NĐ-CP của Chính phủ > Chương IV. CHUYỂN GIAO, CHUYỂN NHƯỢNG QUYỀN ĐỐI VỚI GIỐNG CÂY TRỒNG ĐƯỢC BẢO HỘ > Điều 32: Sửa đổi, đình chỉ hiệu lực, hủy bỏ hiệu lực của quyết định chuyển giao bắt buộc quyền sử dụng giống cây trồng được bảo hộ > Khoản 3 > Điểm d > 3. Hồ sơ yêu cầu sửa đổi, đình chỉ hiệu lực, hủy bỏ hiệu lực của quyết định bắt buộc chuyển giao quyền sử dụng giống cây trồng gồm các tài liệu sau đây:\n\nd) Chứng từ nộp lệ phí.",
+        "document_id": "95ce42ce-886b-49cd-930b-8bdc99afc3ca",
+        "chunk_id": "fcc644b0-7622-4020-8f73-af1152656dbe",
+        "document_version_id": null,
+        "title": "Nghị định 88/2010/NĐ-CP của Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/25653",
+        "issued_on": "2010-08-16",
+        "effective_from": "2010-10-01",
+        "effective_to": null,
+        "effect_status_reported": "Còn hiệu lực",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:66041ba7aed0d851fd5e193eca279a2ea42e0fcaf5b3be27a454220dfdfadf54",
+        "content": "Nghị định 129/2021/NĐ-CP của Chính phủ > Điều 5: Bổ sung, thay thế, bãi bỏ một số cụm từ, điểm, khoản của Nghị định số 45/2019/NĐ-CP, Nghị định số 131/2013/NĐ-CP và Nghị định số 38/2021/NĐ-CP > Khoản 3 > 3. Thay thế, bổ sung cụm từ tại Nghị định số 45/2019/NĐ-CP và Nghị định số 38/2021/NĐ-CP như sau:",
+        "document_id": "16e2f814-e8b5-4424-9115-5ee7937ee32a",
+        "chunk_id": "0a68358c-bf07-4b4f-9c16-34581f8a110d",
+        "document_version_id": null,
+        "title": "Nghị định 129/2021/NĐ-CP của Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/155691",
+        "issued_on": "2021-12-30",
+        "effective_from": "2022-01-01",
+        "effective_to": null,
+        "effect_status_reported": "Hết hiệu lực một phần",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:7cd4f81ce5b11ff15b293d51b6ca1aeefe89eb7021fcf0dc0d41396b1f123bdc",
+        "content": "Quyết định 1387/2005/QĐ-TTg của Thủ tướng Chính phủ > Điều 4: Hiệu lực thi hành > Quyết định này có hiệu lực kể từ ngày 01 tháng 01 năm 2006. Các Bộ trưởng, Thủ trưởng cơ quan ngang Bộ, Thủ trưởng cơ quan thuộc Chính phủ, Chủ tịch Ủy ban nhân dân các tỉnh, thành phố trực thuộc Trung ương chịu trách nhiệm thi hành Quyết định này.",
+        "document_id": "2749f328-349f-41d0-8cf3-858158237276",
+        "chunk_id": "1c27900a-835e-4d50-ad18-d9cd5685e100",
+        "document_version_id": null,
+        "title": "Quyết định 1387/2005/QĐ-TTg của Thủ tướng Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/16632",
+        "issued_on": "2005-12-29",
+        "effective_from": "2006-01-01",
+        "effective_to": null,
+        "effect_status_reported": "Còn hiệu lực",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:837978105ea9df2cf0eba804a7afa40815693f74effbcca07e6e6c1fc72d726e",
+        "content": "Nghị định 129/2021/NĐ-CP của Chính phủ > Điều 5: Bổ sung, thay thế, bãi bỏ một số cụm từ, điểm, khoản của Nghị định số 45/2019/NĐ-CP, Nghị định số 131/2013/NĐ-CP và Nghị định số 38/2021/NĐ-CP > Khoản 3 > Điểm a > 3. Thay thế, bổ sung cụm từ tại Nghị định số 45/2019/NĐ-CP và Nghị định số 38/2021/NĐ-CP như sau:\n\na) Bổ sung cụm từ \"các điểm a, b, c, d, đ, e và g\" trước cụm từ \"khoản 4\" tại khoản 8 Điều 13 Nghị định số 45/2019/NĐ-CP;",
+        "document_id": "16e2f814-e8b5-4424-9115-5ee7937ee32a",
+        "chunk_id": "2482ba6d-aeb9-4269-a754-4f389cc2e20e",
+        "document_version_id": null,
+        "title": "Nghị định 129/2021/NĐ-CP của Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/155691",
+        "issued_on": "2021-12-30",
+        "effective_from": "2022-01-01",
+        "effective_to": null,
+        "effect_status_reported": "Hết hiệu lực một phần",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:a8b85d9400c494b049661f8cb81235d72aa3c9f2114b32f8d9a7c399d6b90bb8",
+        "content": "Nghị định 88/2010/NĐ-CP của Chính phủ > Chương VI. ĐIỀU KHOẢN THI HÀNH > Điều 40: Hiệu lực thi hành > Nghị định này có hiệu lực thi hành kể từ ngày 01 tháng 10 năm 2010 và được thay thế Nghị định số 104/2006/NĐ-CP ngày 22 tháng 6 năm 2006 của Chính phủ về việc quy định chi tiết, hướng dẫn thi hành một số điều của Luật Sở hữu trí tuệ về quyền đối với giống cây trồng.",
+        "document_id": "95ce42ce-886b-49cd-930b-8bdc99afc3ca",
+        "chunk_id": "4bd80d06-bc67-49b3-96c5-6294533e6b66",
+        "document_version_id": null,
+        "title": "Nghị định 88/2010/NĐ-CP của Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/25653",
+        "issued_on": "2010-08-16",
+        "effective_from": "2010-10-01",
+        "effective_to": null,
+        "effect_status_reported": "Còn hiệu lực",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:dba93ab9c9a23e81c259577478cb1cef667ab3729c5403c19afde91747128a02",
+        "content": "Nghị định 129/2021/NĐ-CP của Chính phủ > Điều 5: Bổ sung, thay thế, bãi bỏ một số cụm từ, điểm, khoản của Nghị định số 45/2019/NĐ-CP, Nghị định số 131/2013/NĐ-CP và Nghị định số 38/2021/NĐ-CP > Khoản 1 > 1. Bãi bỏ điểm b khoản 3 Điều 13 của Nghị định số 45/2019/NĐ-CP; điểm b khoản 7 Điều 6, điểm d khoản 9 Điều 11, điểm b khoản 9 Điều 15, khoản 7 Điều 18, khoản 7 Điều 19, điểm a khoản 6 Điều 21 và khoản 6 Điều 30 của Nghị định số 38/2021/NĐ-CP.",
+        "document_id": "16e2f814-e8b5-4424-9115-5ee7937ee32a",
+        "chunk_id": "0d676318-cd3e-4c34-ab71-1e592170fcd0",
+        "document_version_id": null,
+        "title": "Nghị định 129/2021/NĐ-CP của Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/155691",
+        "issued_on": "2021-12-30",
+        "effective_from": "2022-01-01",
+        "effective_to": null,
+        "effect_status_reported": "Hết hiệu lực một phần",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:e7925471ab5eb7ee6d093e893143a968ecb49165148b03a0da9f7c5d2940b5f2",
+        "content": "Quyết định 1387/2005/QĐ-TTg của Thủ tướng Chính phủ > Điều 1: Về hiệu lực của các quy định trái pháp luật > Khoản 2 > 2. Các quy định về ưu đãi, khuyến khích đầu tư trái pháp luật trong các văn bản được nêu và chưa được nêu trong Danh mục tại Phụ lục I kèm theo Quyết định này đã được Ủy ban nhân dân các tỉnh, thành phố trực thuộc Trung ương ban hành văn bản khác để bãi bỏ, hủy bỏ hoặc thay thế trước ngày Quyết định này có hiệu lực thì hiệu lực thi hành của các quy định về ưu đãi, khuyến khích đầu tư trái pháp luật được chấm dứt theo quy định tại các văn bản bãi bỏ, hủy bỏ hoặc thay thế.",
+        "document_id": "2749f328-349f-41d0-8cf3-858158237276",
+        "chunk_id": "6653f04d-1093-476e-b6cd-ee6158060020",
+        "document_version_id": null,
+        "title": "Quyết định 1387/2005/QĐ-TTg của Thủ tướng Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/16632",
+        "issued_on": "2005-12-29",
+        "effective_from": "2006-01-01",
+        "effective_to": null,
+        "effect_status_reported": "Còn hiệu lực",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:f2392a2b6c749fff1cd0053996c599b94a221ce91adfd84b948bf84fb9438c6e",
+        "content": "Nghị định 129/2021/NĐ-CP của Chính phủ > Điều 5: Bổ sung, thay thế, bãi bỏ một số cụm từ, điểm, khoản của Nghị định số 45/2019/NĐ-CP, Nghị định số 131/2013/NĐ-CP và Nghị định số 38/2021/NĐ-CP > Khoản 3 > Điểm b > 3. Thay thế, bổ sung cụm từ tại Nghị định số 45/2019/NĐ-CP và Nghị định số 38/2021/NĐ-CP như sau:\n\nb) Thay cụm từ \"tháo dỡ\" bằng cụm từ \"phá dỡ\" tại điểm c và điểm d khoản 7 Điều 17; điểm c khoản 9 Điều 20 Nghị định số 38/2021/NĐ-CP.",
+        "document_id": "16e2f814-e8b5-4424-9115-5ee7937ee32a",
+        "chunk_id": "d5e92c4d-669b-4fdf-8152-bd9f10d555d9",
+        "document_version_id": null,
+        "title": "Nghị định 129/2021/NĐ-CP của Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/155691",
+        "issued_on": "2021-12-30",
+        "effective_from": "2022-01-01",
+        "effective_to": null,
+        "effect_status_reported": "Hết hiệu lực một phần",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      },
+      {
+        "evidence_id": "E:fb7b211544adc09841a3575ef5962dc3635cb78df701930a7bb4638e8f5d1f03",
+        "content": "Nghị định 88/2010/NĐ-CP của Chính phủ > Chương IV. CHUYỂN GIAO, CHUYỂN NHƯỢNG QUYỀN ĐỐI VỚI GIỐNG CÂY TRỒNG ĐƯỢC BẢO HỘ > Điều 32: Sửa đổi, đình chỉ hiệu lực, hủy bỏ hiệu lực của quyết định chuyển giao bắt buộc quyền sử dụng giống cây trồng được bảo hộ > Khoản 3 > 3. Hồ sơ yêu cầu sửa đổi, đình chỉ hiệu lực, hủy bỏ hiệu lực của quyết định bắt buộc chuyển giao quyền sử dụng giống cây trồng gồm các tài liệu sau đây:",
+        "document_id": "95ce42ce-886b-49cd-930b-8bdc99afc3ca",
+        "chunk_id": "a9bc46f0-3e31-4bce-b274-489fc8f5695c",
+        "document_version_id": null,
+        "title": "Nghị định 88/2010/NĐ-CP của Chính phủ",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/25653",
+        "issued_on": "2010-08-16",
+        "effective_from": "2010-10-01",
+        "effective_to": null,
+        "effect_status_reported": "Còn hiệu lực",
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "quote_representation": "retrieval_chunk_content",
+        "exact_citation_verified": null,
+        "temporal_status": "UNKNOWN",
+        "warnings": [
+          "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+        ]
+      }
+    ],
+    "as_of_date": "2026-12-01",
+    "search_rounds_completed": 2,
+    "query_history": [
+      "77a52c76-b43d-4f30-9d2f-f49a08752d1a",
+      "5038ce7b-1601-46b5-a624-2b4f62d0f539"
+    ],
+    "query_text_history": [
+      "88/2006/QĐ-BVHTT hiệu lực",
+      "Quyết định 88/2006/QĐ-BVHTT thay thế bãi bỏ"
+    ],
+    "context": {
+      "bundle_status": "NOT_PROVIDED",
+      "groups": [],
+      "limitations": [
+        "NATIVE_CHUNKS_NOT_VERIFIED_QUOTES",
+        "LEGAL_VERSION_AND_CONTEXT_NOT_VERIFIED",
+        "MULTI_ROUND_QUERY_ASSOCIATIONS_ARE_NOT_SEMANTIC_SUPPORT"
+      ],
+      "native_search": {
+        "links": [
+          {
+            "evidence_id": "E:0015fc9d3d44ad6f85ae9d443cc9ea1b6f904f1c2ea42d3dace6900e6a20e2df",
+            "query": "88/2006/QĐ-BVHTT hiệu lực",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:4149b8e4abe183879a682055b9ef41a95650aa30ea2f4afb1696986fe6616081",
+            "query": "88/2006/QĐ-BVHTT hiệu lực",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:66041ba7aed0d851fd5e193eca279a2ea42e0fcaf5b3be27a454220dfdfadf54",
+            "query": "Quyết định 88/2006/QĐ-BVHTT thay thế bãi bỏ",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:7cd4f81ce5b11ff15b293d51b6ca1aeefe89eb7021fcf0dc0d41396b1f123bdc",
+            "query": "88/2006/QĐ-BVHTT hiệu lực",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:837978105ea9df2cf0eba804a7afa40815693f74effbcca07e6e6c1fc72d726e",
+            "query": "Quyết định 88/2006/QĐ-BVHTT thay thế bãi bỏ",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:a8b85d9400c494b049661f8cb81235d72aa3c9f2114b32f8d9a7c399d6b90bb8",
+            "query": "88/2006/QĐ-BVHTT hiệu lực",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:dba93ab9c9a23e81c259577478cb1cef667ab3729c5403c19afde91747128a02",
+            "query": "Quyết định 88/2006/QĐ-BVHTT thay thế bãi bỏ",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:e7925471ab5eb7ee6d093e893143a968ecb49165148b03a0da9f7c5d2940b5f2",
+            "query": "Quyết định 88/2006/QĐ-BVHTT thay thế bãi bỏ",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:f2392a2b6c749fff1cd0053996c599b94a221ce91adfd84b948bf84fb9438c6e",
+            "query": "Quyết định 88/2006/QĐ-BVHTT thay thế bãi bỏ",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          },
+          {
+            "evidence_id": "E:fb7b211544adc09841a3575ef5962dc3635cb78df701930a7bb4638e8f5d1f03",
+            "query": "88/2006/QĐ-BVHTT hiệu lực",
+            "subquery_index": 0,
+            "issue_ids": [
+              "I:5ed3e0e596934dc0f486d6d03bc0d966ccefb1b901f2a959723b260b03535e96"
+            ]
+          }
+        ],
+        "representation": "retrieval_chunk_content",
+        "completeness": "COMPLETE",
+        "warnings": [
+          "ROUND:round-1:TEMPORAL_METADATA_INCOMPLETE",
+          "ROUND:round-1:BM25_PREFILTER_CANDIDATE_CAP",
+          "ROUND:round-1:TEMPORAL_SCOPE_REQUIRES_CALLER_DATE_REVIEW",
+          "ROUND:round-2:TEMPORAL_METADATA_INCOMPLETE",
+          "ROUND:round-2:BM25_PREFILTER_CANDIDATE_CAP",
+          "ROUND:round-2:TEMPORAL_SCOPE_REQUIRES_CALLER_DATE_REVIEW"
+        ],
+        "executed_searches": 2,
+        "skipped_subqueries": []
+      }
+    }
+  },
+  "whole_request_tokens": 8203,
+  "serialized_input_sha256": "09702421831af126e702afc1cd2dfa5b3fd01b70ded50616873d0a59f90cb4c2"
+}

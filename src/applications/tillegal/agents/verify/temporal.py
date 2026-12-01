@@ -158,6 +158,7 @@ def assess_temporal(
     metadata = {
         k: deepcopy(native.get(k)) for k in ("issued_on", "effective_from", "effective_to", "effect_status_reported")
     }
+    metadata["reported_assessment"] = assess_reported_status(native, target.as_of_date)
     metadata["effect_status_as_of_date"] = native.get("source_metadata", {}).get("effect_status_as_of_date")
     return TemporalAssessment(
         target=target,
@@ -201,3 +202,92 @@ def assess_bound(summary: dict, carrier: dict, *, resolver=None, now=None) -> tu
 
 def temporal_binding(base: dict, assessments: list[dict]) -> dict:
     return {**base, "temporal_policy_version": "1", "temporal_assessments_sha256": digest(assessments, "context")}
+
+
+def assess_reported_status(native: dict, as_of_date: date, *, observed_on: date | None = None) -> dict:
+    """Source metadata only; never an exact-passage legal proof or historical inference."""
+    raw = native.get("effect_status_reported")
+    labels = {
+        "Còn hiệu lực": "ACTIVE",
+        "IN_FORCE": "ACTIVE",
+        "Hết hiệu lực toàn bộ": "EXPIRED",
+        "EXPIRED": "EXPIRED",
+        "Hết hiệu lực một phần": "PARTIALLY_EXPIRED",
+        "NOT_YET_EFFECTIVE": "NOT_YET_EFFECTIVE",
+    }
+    source_status = labels.get(raw, "UNKNOWN")
+    comparison, reasons = compare_metadata(native, as_of_date)
+    if observed_on is None:
+        value = native.get("source_metadata", {}).get("metadata_observed_on")
+        try:
+            observed_on = date.fromisoformat(value) if value else None
+        except (ValueError, TypeError):
+            observed_on = None
+    status = "UNKNOWN"
+    if comparison == "CONFLICT":
+        status = "CONFLICT"
+    elif observed_on == as_of_date and (
+        (source_status == "ACTIVE" and comparison in {"BEFORE", "AFTER"})
+        or (source_status == "EXPIRED" and comparison in {"BEFORE", "WITHIN_REPORTED_INTERVAL"})
+    ):
+        status = "CONFLICT"
+    elif comparison == "BEFORE":
+        status = "NOT_YET_EFFECTIVE"
+    elif comparison == "AFTER":
+        status = "EXPIRED"
+    elif observed_on == as_of_date:
+        status = source_status
+        if source_status == "EXPIRED" and comparison == "WITHIN_REPORTED_INTERVAL":
+            status = "CONFLICT"
+    elif comparison == "WITHIN_REPORTED_INTERVAL":
+        status = "WITHIN_REPORTED_INTERVAL"
+    return {
+        "source_reported_status": source_status,
+        "status_at_requested_date": status,
+        "observed_on": observed_on.isoformat() if observed_on else None,
+        "as_of_date": as_of_date.isoformat(),
+        "basis": "REPORTED_METADATA_ONLY",
+        "independently_verified": False,
+        "reason_codes": list(reasons) + (["NO_HISTORICAL_STATUS_TIMELINE"] if observed_on != as_of_date else []),
+    }
+
+
+def citation_validity(report: dict | None, citation_id: str) -> str:
+    """Public validity derives only from authenticated, passage-bound temporal proofs."""
+    assessments = [
+        a for a in (report or {}).get("temporal_assessments", []) if a["target"]["citation_id"] == citation_id
+    ]
+    if not assessments or any(not a.get("proof") for a in assessments):
+        return "unknown"
+    outcomes = {a["temporal_validity"]["outcome"] for a in assessments}
+    if outcomes == {"PASS"}:
+        return "active"
+    if outcomes == {"FAIL"} and all(a["metadata_comparison"] == "AFTER" for a in assessments):
+        return "expired"
+    return "unknown"
+
+
+def citation_reported_validity(report: dict | None, citation: dict, as_of_date: date) -> dict:
+    """Read code-owned bound temporal metadata, not LLM-generated claim text."""
+    matches = [
+        a
+        for a in (report or {}).get("temporal_assessments", [])
+        if a["target"]["citation_id"] == citation["citation_id"]
+    ]
+    if matches:
+        values = [
+            a["metadata"].get("reported_assessment") or assess_reported_status(a["metadata"], as_of_date)
+            for a in matches
+        ]
+        if all(v == values[0] for v in values):
+            return deepcopy(values[0])
+        return {
+            **values[0],
+            "status_at_requested_date": "CONFLICT",
+            "reason_codes": ["CITATION_REPORTED_METADATA_CONFLICT"],
+        }
+    native = deepcopy(citation)
+    attrs = native.get("source_metadata", {}).get("document_attributes", {})
+    if not native.get("effect_status_reported") and isinstance(attrs, dict):
+        native["effect_status_reported"] = attrs.get("effStatus")
+    return assess_reported_status(native, as_of_date)

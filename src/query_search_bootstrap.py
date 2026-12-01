@@ -19,10 +19,11 @@ class QuerySearch:
     retrieval: RetrievalService
     options: SearchOptions
     query_agent: SemanticQueryAgent | None = None
+    search_timeout_seconds: float = 55
 
     async def search(self, question: str) -> SearchState:
         plan = await self.query_agent.understand(question) if self.query_agent else understand(question)
-        return await search(plan, self.retrieval, self.options)
+        return await search(plan, self.retrieval, self.options, timeout_seconds=self.search_timeout_seconds)
 
 
 def create_query_search(
@@ -34,7 +35,10 @@ def create_query_search(
     dense_model_path: Path | None = None,
     hybrid_config: HybridConfig | None = None,
     rerank_config: RerankConfig | None = None,
-    timeout_seconds: float = 30,
+    timeout_seconds: float = 50,
+    connect_timeout_seconds: float = 5,
+    read_timeout_seconds: float | None = None,
+    search_timeout_seconds: float = 55,
 ) -> QuerySearch:
     """Require explicit filters and delegate all retrieval composition."""
     if semantic_mode not in {"deterministic", "gemini"}:
@@ -52,5 +56,9 @@ def create_query_search(
         hybrid_config=hybrid_config,
         rerank_config=rerank_config,
         timeout_seconds=timeout_seconds,
+        connect_timeout_seconds=connect_timeout_seconds,
+        read_timeout_seconds=read_timeout_seconds
+        if read_timeout_seconds is not None
+        else min(35, timeout_seconds - connect_timeout_seconds),
     )
-    return QuerySearch(retrieval, options, query_agent)
+    return QuerySearch(retrieval, options, query_agent, search_timeout_seconds)

@@ -1,6 +1,7 @@
 """Execute a QueryPlan against the application RetrievalService."""
 
 import asyncio
+import re
 import unicodedata
 from collections.abc import Sequence
 from datetime import date
@@ -12,8 +13,10 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_v
 from src.application.services.retrieval_service import RetrievalService
 from src.applications.tillegal.agents.query.agent import QueryPlan
 from src.applications.tillegal.agents.query.context import parse_context
+from src.applications.tillegal.agents.query.exact import exact_target, normalized
 from src.applications.tillegal.agents.search.schemas import AggregatedEvidence, EvidenceOccurrence
 from src.applications.tillegal.retrieval.contracts import (
+    ExactLookupResponse,
     RetrievalMode,
     RetrievalRequest,
     RetrievalResponse,
@@ -44,7 +47,7 @@ class SearchOptions(BaseModel):
 class SearchState(TypedDict):
     plan: dict
     requests: tuple[RetrievalRequest, ...]
-    responses: tuple[RetrievalResponse, ...]
+    responses: tuple[ExactLookupResponse | RetrievalResponse, ...]
     status: Literal["CLARIFICATION_REQUIRED", "COMPLETED", "FAILED"]
     completeness: Literal["NOT_STARTED", "COMPLETE", "PARTIAL", "FAILED"]
     evidence: tuple[AggregatedEvidence, ...]
@@ -69,7 +72,26 @@ def _finish(
     grouped: dict[str, tuple[UnifiedEvidence, list[EvidenceOccurrence]]] = {}
     warnings = [warning.code for response in responses for warning in response.warnings]
     identities: dict[str, set[str]] = {}
+    explicit_lookup = parsed.intent == "quote_lookup" and any(
+        ref.kind == "document" for ref in parse_context(unicodedata.normalize("NFC", parsed.original))[0]
+    )
     for response_index, response in enumerate(responses):
+        if explicit_lookup and response.status == "OK" and not isinstance(response, ExactLookupResponse):
+            raise ValueError("explicit lookup requires a structured response")
+        if isinstance(response, ExactLookupResponse) and response.status == "OK":
+            target = exact_target(parsed.original)
+            binding = response.exact_binding
+            if (
+                parsed.intent != "quote_lookup"
+                or target is None
+                or binding is None
+                or not objective_links.get(response_index)
+                or normalized(binding.document_number) != normalized(target.number)
+                or normalized(binding.document_type) != target.document_type
+                or (target.authority is not None and normalized(binding.authority) != target.authority)
+                or (binding.article, binding.clause, binding.point) != (target.article, target.clause, target.point)
+            ):
+                raise ValueError("structured evidence does not bind the original query objective")
         if response.status == "NO_MATCH":
             warnings.append(f"NO_MATCH:{response_index}")
         for item in response.evidence:
@@ -160,7 +182,13 @@ async def search(
             calls += 1
             try:
                 async with asyncio.timeout(timeout_seconds):
-                    response = await retrieval.search(request)
+                    if parsed.intent == "quote_lookup" and any(
+                        ref.kind == "document"
+                        for ref in parse_context(unicodedata.normalize("NFC", parsed.original))[0]
+                    ):
+                        response = await retrieval.search_exact(request, exact_target(parsed.original))
+                    else:
+                        response = await retrieval.search(request)
             except (TimeoutError, RetrievalServiceError) as failure:
                 detail = (
                     failure.detail
@@ -183,6 +211,32 @@ async def search(
                     error=detail,
                     retrieved_at=utc_now(),
                 )
+            # Current advice excludes explicitly reported fully expired evidence;
+            # historical quotations/status questions retain the original evidence.
+            if (
+                parsed.intent != "quote_lookup"
+                and options.as_of_date == utc_now().date()
+                and not re.search(r"hiệu lực", parsed.original, re.I)
+            ):
+                kept = tuple(
+                    e for e in response.evidence if e.effect_status_reported not in {"Hết hiệu lực toàn bộ", "EXPIRED"}
+                )
+                if len(kept) != len(response.evidence):
+                    from src.applications.tillegal.retrieval.contracts import RetrievalWarning
+
+                    response = response.model_copy(
+                        update={
+                            "evidence": kept,
+                            "status": "OK" if kept else "NO_MATCH",
+                            "warnings": (
+                                *response.warnings,
+                                RetrievalWarning(
+                                    code="REPORTED_EXPIRED_EXCLUDED_CURRENT_ADVICE",
+                                    message="Source reports full expiry; historical expiry date remains unknown.",
+                                ),
+                            ),
+                        }
+                    )
             cached[request.query] = response
         responses.append(response)
         if response.status == "FAILED":
