@@ -140,6 +140,7 @@ class OrchestratorSettings(StrictConfig):
     repair_enabled: bool = Field(default=True, strict=True)
     live_enabled: bool = Field(default=False, strict=True)
     max_inflight: int = Field(default=2, ge=1, le=32, strict=True)
+    verify_max_concurrency: int = Field(default=1, ge=1, le=16, strict=True)
     dense_model_path: str | None = None
     rerank_enabled: bool = Field(default=False, strict=True)
 

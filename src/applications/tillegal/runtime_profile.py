@@ -187,6 +187,7 @@ def build_live_workflow(
             ),
             context_builder=ContextBuilder(reader),
             mode="live",
+            max_concurrency=profile.verify_max_concurrency,
         )
     search_planner = None
     if profile.repair_enabled:
@@ -196,14 +197,14 @@ def build_live_workflow(
     workflow = create_multi_round_workflow(
         pipeline,
         judge_provider=OwnerLoopProvider(
-            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192, max_retries=2),
             env.get("JUDGE_GEMINI_MODEL") or query.model,
             loop,
             OUTPUT_SCHEMA,
             wire_schema(OUTPUT_SCHEMA),
         ),
         summary_provider=OwnerLoopProvider(
-            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192, max_retries=2),
             env.get("SUMMARY_GEMINI_MODEL") or query.model,
             loop,
             LLM_OUTPUT_SCHEMA,

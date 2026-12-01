@@ -61,6 +61,7 @@ def create_gemini_query_agent(
             settings.api_key,
             timeout_seconds=settings.timeout_seconds,
             max_output_tokens=settings.max_output_tokens,
+            max_retries=int(env.get("GEMINI_MAX_RETRIES", "2")),
         ),
         model=settings.model,
         timeout_seconds=settings.timeout_seconds,

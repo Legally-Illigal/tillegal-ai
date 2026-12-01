@@ -44,8 +44,11 @@ class ContextBuilder:
 
     def build(self, claim: dict, citations: list[dict]) -> tuple[tuple[ContextBlock, ...], dict[str, dict], list[dict]]:
         contexts, pairs, errors = [], {}, []
+        # Claims may reference more citations than the verify budget allows; mirror the
+        # context-pack scan cap instead of failing the whole claim deterministically.
         if len(citations) > self.limits.max_citations:
-            raise VerifyError("VERIFY_CITATION_LIMIT")
+            errors.append({"code": "VERIFY_CITATION_SCAN_CAP", "stage": "context"})
+            citations = citations[: self.limits.max_citations]
         resolved = {}
         if self.reader:
             try:

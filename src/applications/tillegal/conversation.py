@@ -282,7 +282,9 @@ class ConversationService:
         if resolver is not None and self.limits != resolver.limits:
             raise ValueError("CONTEXT_LIMITS_MISMATCH")
 
-    async def execute(self, prompt, context: ExecutionContext, *, history=None, timeout_seconds=120, lifecycle=None):
+    async def execute(
+        self, prompt, context: ExecutionContext, *, history=None, timeout_seconds=120, lifecycle=None, progress=None
+    ):
         if (
             isinstance(timeout_seconds, bool)
             or not isinstance(timeout_seconds, (int, float))
@@ -319,6 +321,7 @@ class ConversationService:
                         resolution.resolved_question,
                         context,
                         timeout_seconds=remaining,
+                        progress=progress,
                     )
                 return ConversationOutput(
                     request_id=context.request_id,

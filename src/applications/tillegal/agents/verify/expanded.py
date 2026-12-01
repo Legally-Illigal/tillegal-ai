@@ -1,6 +1,7 @@
 """Opt-in dual-scope Verify. Accumulated context never upgrades citation attribution."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from copy import copy, deepcopy
 from dataclasses import asdict, replace
 from time import perf_counter
@@ -100,12 +101,13 @@ class AccumulatedVerifyAgent(VerifyAgent):
         )
         base.context_builder.limits = base.limits
         cited = VerifyAgent.verify(base, summary, restore_carrier(raw))
-        reports, expanded_manifest = [], []
-        expanded_id = "expanded-" + uuid4().hex
-        calls = 0
-        ledger = getattr(getattr(self.verifier, "completion", None), "budget", None)
-        cited_calls = cited["execution"].get("semantic_invocations", 0)
         refs = {c["citation_id"]: c for c in summary["citations"]}
+        cited_calls = cited["execution"].get("semantic_invocations", 0)
+        expanded_id = "expanded-" + uuid4().hex
+        # Pre-pass (no provider I/O): assign skip reasons and the call budget exactly
+        # as the sequential policy does, then evaluate the assigned prefix concurrently.
+        plans, skip_results = [], {}
+        calls = 0
         for index, claim in enumerate(summary["claims"]):
             contexts = self.context_builder.build_accumulated(claim, pack)
             selected = [deepcopy(refs[r]) for r in claim["citation_ids"]]
@@ -113,14 +115,6 @@ class AccumulatedVerifyAgent(VerifyAgent):
             scoped = [x for x in pack.candidates if x.claim_id == claim["claim_id"]]
             complete = selection_complete(pack, claim["claim_id"])
             reason, status, pairs, joint, errors = "EXPANDED_CONTEXT_EVALUATED", "COMPLETE", {}, None, []
-            meta = {
-                "request_id": summary["request_id"],
-                "verification_id": expanded_id,
-                "claim_id": claim["claim_id"],
-                "semantic_invocations": 0,
-                "attempt_count": 0,
-                "attempt_ids": [],
-            }
             if cited["run_status"] in {"ERROR", "SKIPPED", "PARTIAL"}:
                 reason = "UPSTREAM_CITED_VERIFY_INCOMPLETE"
             elif not expanded:
@@ -139,63 +133,68 @@ class AccumulatedVerifyAgent(VerifyAgent):
                 if c["claim_id"] == claim["claim_id"]
             ):
                 reason = "CITED_SOURCE_IDENTITY_DEFECT"
-            if reason != "EXPANDED_CONTEXT_EVALUATED":
-                status = "NOT_EVALUATED"
-            else:
-                try:
-                    if getattr(self, "cancel_check", None) is not None:
-                        self.cancel_check()
-                    remaining = self.limits.draft_timeout_seconds - (perf_counter() - start)
-                    if remaining <= 0 or remaining < getattr(self.verifier, "timeout_seconds", 0):
-                        raise VerifyError("VERIFY_EXPANSION_DEADLINE")
-                    scoped_claim = deepcopy(claim)
-                    scoped_claim["assessment_scope"] = "ACCUMULATED_EXPANDED_CONTEXT"
-                    if claim.get("statement_type") == "application":
-                        plan = canonical_plan(raw)
-                        facts = plan.get("facts", [])
-                        valid = [
-                            f for f in facts if f["text"] == f["source_quote"] and f["source_quote"] in plan["original"]
-                        ]
-                        scoped_claim["supplied_facts"] = [
-                            {**f, "source": "user_supplied", "independently_verified": False} for f in valid
-                        ]
-                        scoped_claim["supplied_facts_omitted"] = len(facts) - len(valid)
-                    calls += 1
-                    meta["semantic_invocations"] = 1
-                    with verification_attempt_scope(summary["request_id"], expanded_id, claim["claim_id"]):
-                        pairs, joint, provider_meta = self.verifier.assess(scoped_claim, selected, contexts)
-                    if getattr(self, "cancel_check", None) is not None:
-                        self.cancel_check()
-                    if perf_counter() - start >= self.limits.draft_timeout_seconds:
-                        raise VerifyError("VERIFY_EXPANSION_DEADLINE")
-                    meta["provider"] = {
-                        k: deepcopy(provider_meta[k])
-                        for k in (
-                            "provider_mode",
-                            "requested_model",
-                            "returned_model",
-                            "usage",
-                            "estimated_cost_usd",
-                            "latency_ms",
-                        )
-                        if k in provider_meta
-                    }
-                    expanded_manifest.extend(contexts)
-                except Exception as error:
-                    code = getattr(
-                        error,
-                        "code",
-                        "VERIFY_EXPANSION_TIMEOUT" if isinstance(error, TimeoutError) else "VERIFY_EXPANSION_ERROR",
-                    )
-                    if not isinstance(code, str) or not code.replace("_", "").isalnum() or len(code) > 100:
-                        code = "VERIFY_EXPANSION_ERROR"
-                    errors.append({"code": code, "stage": "expanded_context", "claim_id": claim["claim_id"]})
-                    status, reason = "ERROR", code
-                    pairs, joint = {}, None
-                    if meta["semantic_invocations"]:
-                        expanded_manifest.extend(contexts)
             if reason == "VERIFY_EXPANSION_CALL_BUDGET":
                 errors.append({"code": reason, "stage": "expanded_context", "claim_id": claim["claim_id"]})
+            if reason != "EXPANDED_CONTEXT_EVALUATED":
+                status = "NOT_EVALUATED"
+                skip_results[index] = (reason, status, pairs, joint, errors, contexts, complete)
+            else:
+                calls += 1
+                plans.append((index, claim, contexts, selected, complete))
+        results = {}
+        if plans and self.max_concurrency > 1 and len(plans) > 1:
+            with ThreadPoolExecutor(
+                max_workers=min(self.max_concurrency, len(plans)), thread_name_prefix="verify-expanded"
+            ) as pool:
+                futures = {
+                    index: pool.submit(
+                        self._evaluate_expanded_claim,
+                        claim,
+                        index,
+                        contexts=contexts,
+                        selected=selected,
+                        complete=complete,
+                        summary=summary,
+                        raw=raw,
+                        expanded_id=expanded_id,
+                        start=start,
+                    )
+                    for index, claim, contexts, selected, complete in plans
+                }
+                for index in sorted(futures):
+                    results[index] = futures[index].result()
+        else:
+            for index, claim, contexts, selected, complete in plans:
+                results[index] = self._evaluate_expanded_claim(
+                    claim,
+                    index,
+                    contexts=contexts,
+                    selected=selected,
+                    complete=complete,
+                    summary=summary,
+                    raw=raw,
+                    expanded_id=expanded_id,
+                    start=start,
+                )
+        reports, expanded_manifest = [], []
+        for index, claim in enumerate(summary["claims"]):
+            if index in skip_results:
+                reason, status, pairs, joint, errors, contexts, complete = skip_results[index]
+                meta = {
+                    "request_id": summary["request_id"],
+                    "verification_id": expanded_id,
+                    "claim_id": claim["claim_id"],
+                    "semantic_invocations": 0,
+                    "attempt_count": 0,
+                    "attempt_ids": [],
+                }
+            else:
+                report, contexts = results[index]
+                reports.append(report)
+                if report.execution["semantic_invocations"]:
+                    expanded_manifest.extend(contexts)
+                continue
+            ledger = getattr(getattr(self.verifier, "completion", None), "budget", None)
             if ledger is not None:
                 owned = [
                     e
@@ -218,6 +217,7 @@ class AccumulatedVerifyAgent(VerifyAgent):
                     errors=tuple(errors),
                 )
             )
+        evaluated_calls = sum(r.execution["semantic_invocations"] for r in reports)
         all_errors = [*cited["errors"], *[e for r in reports for e in r.errors]]
         run_status = (
             cited["run_status"]
@@ -232,8 +232,8 @@ class AccumulatedVerifyAgent(VerifyAgent):
             "cited_verification_id": cited["execution"]["verification_id"],
             "expanded_verification_id": expanded_id,
             "attempt_count": cited["execution"]["attempt_count"] + sum(r.execution["attempt_count"] for r in reports),
-            "semantic_invocations": cited_calls + calls,
-            "expanded_semantic_invocations": calls,
+            "semantic_invocations": cited_calls + evaluated_calls,
+            "expanded_semantic_invocations": evaluated_calls,
             "latency_seconds": round(perf_counter() - start, 3),
         }
         document = {
@@ -251,6 +251,101 @@ class AccumulatedVerifyAgent(VerifyAgent):
         result = ExpandedReport.model_validate_json(json.dumps(document)).model_dump(mode="json")
         validate_expanded_report(summary, raw, result, expected_context_pack=pack)
         return result
+
+    def _evaluate_expanded_claim(
+        self,
+        claim,
+        index,
+        *,
+        contexts,
+        selected,
+        complete,
+        summary,
+        raw,
+        expanded_id,
+        start,
+    ):
+        """One expanded-context provider evaluation; mirrors the sequential try-block exactly."""
+        reason, status, pairs, joint = "EXPANDED_CONTEXT_EVALUATED", "COMPLETE", {}, None
+        errors = []
+        meta = {
+            "request_id": summary["request_id"],
+            "verification_id": expanded_id,
+            "claim_id": claim["claim_id"],
+            "semantic_invocations": 0,
+            "attempt_count": 0,
+            "attempt_ids": [],
+        }
+        try:
+            if getattr(self, "cancel_check", None) is not None:
+                self.cancel_check()
+            remaining = self.limits.draft_timeout_seconds - (perf_counter() - start)
+            if remaining <= 0 or remaining < getattr(self.verifier, "timeout_seconds", 0):
+                raise VerifyError("VERIFY_EXPANSION_DEADLINE")
+            scoped_claim = deepcopy(claim)
+            scoped_claim["assessment_scope"] = "ACCUMULATED_EXPANDED_CONTEXT"
+            if claim.get("statement_type") == "application":
+                plan = canonical_plan(raw)
+                facts = plan.get("facts", [])
+                valid = [
+                    f for f in facts if f["text"] == f["source_quote"] and f["source_quote"] in plan["original"]
+                ]
+                scoped_claim["supplied_facts"] = [
+                    {**f, "source": "user_supplied", "independently_verified": False} for f in valid
+                ]
+                scoped_claim["supplied_facts_omitted"] = len(facts) - len(valid)
+            meta["semantic_invocations"] = 1
+            with verification_attempt_scope(summary["request_id"], expanded_id, claim["claim_id"]):
+                pairs, joint, provider_meta = self.verifier.assess(scoped_claim, selected, contexts)
+            if getattr(self, "cancel_check", None) is not None:
+                self.cancel_check()
+            if perf_counter() - start >= self.limits.draft_timeout_seconds:
+                raise VerifyError("VERIFY_EXPANSION_DEADLINE")
+            meta["provider"] = {
+                k: deepcopy(provider_meta[k])
+                for k in (
+                    "provider_mode",
+                    "requested_model",
+                    "returned_model",
+                    "usage",
+                    "estimated_cost_usd",
+                    "latency_ms",
+                )
+                if k in provider_meta
+            }
+        except Exception as error:
+            code = getattr(
+                error,
+                "code",
+                "VERIFY_EXPANSION_TIMEOUT" if isinstance(error, TimeoutError) else "VERIFY_EXPANSION_ERROR",
+            )
+            if not isinstance(code, str) or not code.replace("_", "").isalnum() or len(code) > 100:
+                code = "VERIFY_EXPANSION_ERROR"
+            errors.append({"code": code, "stage": "expanded_context", "claim_id": claim["claim_id"]})
+            status, reason = "ERROR", code
+            pairs, joint = {}, None
+        ledger = getattr(getattr(self.verifier, "completion", None), "budget", None)
+        if ledger is not None:
+            owned = [
+                e
+                for e in ledger.entries()
+                if e.get("request_id") == summary["request_id"]
+                and e.get("verification_id") == expanded_id
+                and e.get("claim_id") == claim["claim_id"]
+            ]
+            meta.update(attempt_count=len(owned), attempt_ids=[e["attempt"] for e in owned])
+        report = ExpandedClaim(
+            claim_id=claim["claim_id"],
+            status=status,
+            reason_code=reason,
+            pairs=pairs,
+            joint=joint,
+            content_supported=content_supported(joint) if complete else None,
+            context_selection_complete=complete,
+            execution=meta,
+            errors=tuple(errors),
+        )
+        return report, contexts
 
 
 def validate_expanded_report(summary, carrier, value, *, expected_context_pack=None):

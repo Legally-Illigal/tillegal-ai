@@ -236,3 +236,6 @@ outputs/
 # Runtime crawl evidence & benchmark results (regenerable)
 data/
 tests/evaluation/results/
+
+# Local diagnostics and run artifacts (regenerable)
+tmp/

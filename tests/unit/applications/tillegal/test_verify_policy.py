@@ -98,8 +98,9 @@ def test_context_limits_and_explicit_gap():
     contexts, pairs, _ = ContextBuilder(limits=VerifyLimits(max_context_chars=128)).build(s["claims"][0], [citation])
     assert len(contexts[0].text) == 128 and contexts[0].truncated
     assert pairs[citation["citation_id"]]["dimensions"]["evidence_completeness"].outcome == "FAIL"
-    with pytest.raises(VerifyError):
-        ContextBuilder().build(s["claims"][0], [citation] * 5)
+    # Excess citations are capped to the verify budget with a scan-cap diagnostic.
+    contexts, _, errors = ContextBuilder().build(s["claims"][0], [citation] * 5)
+    assert len(contexts) == 4 and any(e["code"] == "VERIFY_CITATION_SCAN_CAP" for e in errors)
 
 
 @pytest.mark.parametrize("read_only", ["on", "off"])

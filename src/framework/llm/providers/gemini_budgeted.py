@@ -26,6 +26,9 @@ from src.framework.llm.providers.gemini_adapter import GeminiProviderError
 RATES = {
     "gemini-3.6-flash": (Decimal("1.50"), Decimal("7.50")),
     "gemini-3.5-flash-lite": (Decimal("0.30"), Decimal("2.50")),
+    # 3.1 flash-lite sits between 3.5 lite and 3.6 on the published ladder;
+    # rates are held conservatively above the 3.5 lite tier.
+    "gemini-3.1-flash-lite": (Decimal("0.45"), Decimal("3.00")),
 }
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/"
 
@@ -121,8 +124,11 @@ class GenerationBudget:
                 raise GeminiProviderError("GEMINI_BUDGET_EXHAUSTED")
             if any(r.get("error_code") == "GEMINI_USAGE_CAP_VIOLATION" for r in rows):
                 raise GeminiProviderError("GEMINI_USAGE_CAP_VIOLATION_STOP")
-            if len(rows) >= 2 and all(
-                r.get("error_code") is not None or r.get("state") != "FINISHED" for r in rows[-2:]
+            # Only completed attempts count toward repeated-failure detection; rows
+            # still RESERVED_BEFORE_POST belong to concurrent claims in flight.
+            completed = [r for r in rows if r.get("state") != "RESERVED_BEFORE_POST"]
+            if len(completed) >= 2 and all(
+                r.get("error_code") is not None or r.get("state") != "FINISHED" for r in completed[-2:]
             ):
                 raise GeminiProviderError("GEMINI_REPEATED_FAILURE_STOP")
             index = len(rows) + 1
@@ -166,11 +172,14 @@ class BudgetedGeminiCompletion:
     max_input_tokens: int = 4000
     max_output_tokens: int = 2048
     audit_content: bool = False
+    transient_retries: int = 2
 
     def __post_init__(self):
         if not self.api_key.get_secret_value().strip() or not 45 <= self.timeout_seconds <= 120:
             raise ValueError("GEMINI_INVALID_OPTIONS")
         if not 128 <= self.max_output_tokens <= 4096 or not 128 <= self.max_input_tokens <= 8000:
+            raise ValueError("GEMINI_INVALID_OPTIONS")
+        if type(self.transient_retries) is not int or not 0 <= self.transient_retries <= 5:
             raise ValueError("GEMINI_INVALID_OPTIONS")
 
     async def __call__(self, *, model: str, system: str, user: str, schema: dict) -> str:
@@ -214,7 +223,16 @@ class BudgetedGeminiCompletion:
                     if type(tokens) is not int or not 0 < tokens <= self.max_input_tokens:
                         raise GeminiProviderError("GEMINI_INPUT_TOKEN_LIMIT")
                     attempt = self.budget.reserve(model, self.stage, self.max_input_tokens, self.max_output_tokens)
-                    response = await client.post(BASE_URL + model + ":generateContent", headers=headers, json=request)
+                    # Transient provider errors (429/5xx) are retried with short backoff; the
+                    # total number of attempts is bounded and each attempt is still one POST.
+                    response = None
+                    for retry in range(self.transient_retries + 1):
+                        response = await client.post(
+                            BASE_URL + model + ":generateContent", headers=headers, json=request
+                        )
+                        if response.status_code not in (429, 500, 502, 503, 529) or retry == self.transient_retries:
+                            break
+                        await asyncio.sleep(min(2**retry, 4))
                     info = {
                         "state": "FINISHED",
                         "http_status": response.status_code,

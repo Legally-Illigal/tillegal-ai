@@ -2,6 +2,7 @@
 
 import json
 import logging
+import traceback
 from datetime import UTC, datetime
 from typing import Any
 
@@ -30,6 +31,7 @@ class JsonLogFormatter(logging.Formatter):
                 error = record.exc_info[1]
                 if error is not None:
                     payload["exception"] = f"{type(error).__name__}: {error}"
+                    payload["traceback"] = "".join(traceback.format_exception(*record.exc_info[:2], limit=None))
         return json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
 
 

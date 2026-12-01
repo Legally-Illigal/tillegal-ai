@@ -51,3 +51,4 @@ orchestrator:
   repair_enabled: true
   live_enabled: false
   max_inflight: 2
+  verify_max_concurrency: 4

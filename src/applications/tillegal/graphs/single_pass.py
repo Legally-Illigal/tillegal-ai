@@ -268,6 +268,7 @@ class SinglePassWorkflow:
         *,
         timeout_seconds: float = 60,
         lifecycle: ExecutionLifecycle | None = None,
+        progress=None,
     ) -> SinglePassOutput:
         if context.request_id is None:
             context = ExecutionContext(
@@ -282,6 +283,7 @@ class SinglePassWorkflow:
             self.graph,
             initial,
             context,
+            progress=progress,
             timeout_seconds=timeout_seconds,
             lifecycle=lifecycle,
         )

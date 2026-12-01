@@ -95,6 +95,7 @@ class QuerySearchWorkflow:
         *,
         timeout_seconds: float,
         lifecycle: ExecutionLifecycle | None = None,
+        progress=None,
     ) -> LegalQAState:
         initial: LegalQAState = {
             "question": question,
@@ -107,4 +108,5 @@ class QuerySearchWorkflow:
             context,
             timeout_seconds=timeout_seconds,
             lifecycle=lifecycle,
+            progress=progress,
         )

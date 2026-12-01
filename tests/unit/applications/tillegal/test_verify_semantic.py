@@ -129,7 +129,7 @@ def test_budget_durable_boundaries(tmp_path):
 
 
 @pytest.mark.parametrize("http_status,too_big", [(200, False), (503, False), (200, True)])
-def test_production_transport_no_retry_and_telemetry(monkeypatch, tmp_path, http_status, too_big):
+def test_production_transport_transient_retry_and_telemetry(monkeypatch, tmp_path, http_status, too_big):
     from src.framework.llm.providers import gemini_budgeted as module
 
     requests = []
@@ -167,7 +167,9 @@ def test_production_transport_no_retry_and_telemetry(monkeypatch, tmp_path, http
         result = asyncio.run(invoke())
         assert result == "{}" and result.metadata["usage"]["promptTokenCount"] == 100
     generations = [x for x in requests if x.url.path.endswith(":generateContent")]
-    assert len(generations) == (0 if too_big else 1)
+    # Transient HTTP 503 is retried (2 extra attempts) before failing; other paths POST once.
+    expected_posts = 0 if too_big else (3 if http_status != 200 else 1)
+    assert len(generations) == expected_posts
     if budget.path.exists():
         assert "test-secret-not-saved" not in budget.path.read_text()
 

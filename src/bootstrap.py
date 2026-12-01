@@ -33,6 +33,27 @@ from src.integrations.langgraph.postgres_checkpointer import PostgresCheckpointe
 from src.workers.tasks import VbplCrawlWorker
 
 
+async def _warm_llm_provider() -> None:
+    """Best-effort cold-start absorber: first litellm call in a process pays ~10s of
+    SDK/provider initialization. One trivial Gemini request at startup keeps that cost
+    off the first real user request. Failures are silently ignored."""
+    import os
+
+    from pydantic import SecretStr
+
+    from src.framework.llm.providers.gemini_adapter import GeminiStructuredCompletion
+
+    api_key = os.environ.get("GOOGLE_API_KEY")
+    if not api_key or not api_key.strip():
+        return
+    completion = GeminiStructuredCompletion(SecretStr(api_key), timeout_seconds=30, max_output_tokens=128)
+    model = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+    try:
+        await completion(model=model, system="", user="ping", schema={"type": "object"})
+    except Exception:
+        pass
+
+
 def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> FastAPI:
     """Build the application using validated configuration."""
     app_settings = settings or load_settings()
@@ -60,6 +81,9 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
         application.state.chat_service = ChatService(
             app_settings, factory=chat_factory, retrieval_service=retrieval_service
         )
+        llm_warmup_task: asyncio.Task[None] | None = None
+        if app_settings.orchestrator.live_enabled and chat_factory is None:
+            llm_warmup_task = asyncio.create_task(_warm_llm_provider(), name="llm-warmup")
         if app_settings.supabase.auto_migrate:
             database_url = app_settings.supabase.database_url
             if database_url is None:
@@ -94,6 +118,8 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
             yield
         finally:
             await application.state.chat_service.close()
+            if llm_warmup_task is not None:
+                llm_warmup_task.cancel()
             if worker_task is not None:
                 worker_task.cancel()
                 try:

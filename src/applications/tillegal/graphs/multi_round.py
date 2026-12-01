@@ -33,7 +33,14 @@ from src.framework.graphs.factory import create_state_graph
 from src.framework.runtime.execution_context import ExecutionContext, current_execution_context
 from src.framework.runtime.executor import GraphExecutor
 
-RETRYABLE_JUDGE_CODES = frozenset({"GEMINI_RATE_LIMITED", "GEMINI_SERVICE_UNAVAILABLE"})
+RETRYABLE_JUDGE_CODES = frozenset(
+    {
+        "GEMINI_RATE_LIMITED",
+        "GEMINI_SERVICE_UNAVAILABLE",
+        "INVALID_OUTPUT_REFERENCE",
+        "SUMMARY_INVALID_OUTPUT_REFERENCE",
+    }
+)
 StopReason = Literal[
     "judge_sufficient",
     "search_budget_exhausted",
@@ -572,7 +579,11 @@ class MultiRoundNodes:
             and (
                 (result["error"]["code"] in RETRYABLE_JUDGE_CODES and data["telemetry"].get("stage") == "provider")
                 or (
-                    result["error"]["code"] == "SUMMARY_INVALID_OUTPUT_REFERENCE"
+                    result["error"]["code"]
+                    in {
+                        "SUMMARY_INVALID_OUTPUT_REFERENCE",
+                        "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
+                    }
                     and data["telemetry"].get("stage") == "output"
                 )
             )
@@ -808,7 +819,7 @@ class MultiRoundWorkflow:
         self.executor = GraphExecutor()
 
     async def execute(
-        self, question: str, context: ExecutionContext, *, timeout_seconds: float = 120, lifecycle=None
+        self, question: str, context: ExecutionContext, *, timeout_seconds: float = 120, lifecycle=None, progress=None
     ) -> MultiRoundOutput:
         if (
             isinstance(timeout_seconds, bool)
@@ -850,6 +861,7 @@ class MultiRoundWorkflow:
                 context,
                 timeout_seconds=timeout_seconds,
                 lifecycle=lifecycle,
+                progress=progress,
                 config={
                     "recursion_limit": 8
                     + 6 * self.config.max_search_rounds

@@ -32,11 +32,14 @@ class GeminiStructuredCompletion:
     api_key: SecretStr = field(repr=False)
     timeout_seconds: float = 30
     max_output_tokens: int = 4096
+    max_retries: int = 0
 
     def __post_init__(self) -> None:
         if not self.api_key.get_secret_value().strip():
             raise ValueError("GOOGLE_API_KEY_REQUIRED")
         if not 0 < self.timeout_seconds < float("inf") or not 128 <= self.max_output_tokens <= 8192:
+            raise ValueError("GEMINI_INVALID_OPTIONS")
+        if type(self.max_retries) is not int or not 0 <= self.max_retries <= 5:
             raise ValueError("GEMINI_INVALID_OPTIONS")
 
     async def __call__(self, *, model: str, system: str, user: str, schema: dict) -> str:
@@ -50,7 +53,7 @@ class GeminiStructuredCompletion:
                     response_format={"type": "json_object", "response_schema": schema},
                     max_tokens=self.max_output_tokens,
                     timeout=self.timeout_seconds,
-                    num_retries=0,
+                    num_retries=self.max_retries,
                     caching=False,
                     **{"no-log": True},
                 )
