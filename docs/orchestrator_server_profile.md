@@ -16,12 +16,13 @@ arguments so that argparse does not overwrite server configuration.
 |---|---|---|
 | retrieval_mode | bm25 | ORCHESTRATOR_RETRIEVAL_MODE |
 | top_k | 10 | ORCHESTRATOR_TOP_K |
-| max_search_rounds | 3 | ORCHESTRATOR_MAX_SEARCH_ROUNDS |
+| max_search_rounds | 5 | ORCHESTRATOR_MAX_SEARCH_ROUNDS |
+| max_judge_searches | 2 | ORCHESTRATOR_MAX_JUDGE_SEARCHES |
 | max_judge_retries | 1 | ORCHESTRATOR_MAX_JUDGE_RETRIES |
 | max_summary_retries | 1 | ORCHESTRATOR_MAX_SUMMARY_RETRIES |
 | no_progress_patience | 2 | ORCHESTRATOR_NO_PROGRESS_PATIENCE |
 | max_draft_revisions | 1 | ORCHESTRATOR_MAX_DRAFT_REVISIONS |
-| max_post_verify_searches | 1 | ORCHESTRATOR_MAX_POST_VERIFY_SEARCHES |
+| max_post_verify_searches | 2 | ORCHESTRATOR_MAX_POST_VERIFY_SEARCHES |
 | max_verify_retries | 1 | ORCHESTRATOR_MAX_VERIFY_RETRIES |
 | timeout_seconds | 240 | ORCHESTRATOR_TIMEOUT_SECONDS |
 | verify_enabled | true | ORCHESTRATOR_VERIFY_ENABLED |
@@ -35,8 +36,10 @@ Booleans in environment accept only true/false (case insensitive). Strict typed
 validation rejects wrong booleans/numbers, nonfinite deadlines, out-of-range
 budgets, and dependent features without Verify. BM25 is the supported profile
 mode; this task does not enable dense/hybrid or change ranking. Search after
-Verify consumes the remaining total Search budget; it is not an extra set of
-three rounds. top_k applies per subquery.
+Verify consumes the remaining total Search budget; the total cap is five rounds. Judge may request at most two additional rounds
+after the initial Search, and Verify may request at most two recovery searches.
+Unused Judge rounds do not enlarge the Verify allowance. Recovery Judge evaluation
+does not re-enter the ordinary Judge/Search loop. top_k applies per subquery.
 
 ## API and CLI composition
 
@@ -119,3 +122,26 @@ POST /consultation now requires the server environment secret AI_SERVICE_TOKEN
 and matching X-AI-Service-Token header (or an explicit offline test dependency
 override). Workflow technical ERROR is non-2xx; no partial draft is exposed as a
 successful answer. The existing shared profile and history behavior are unchanged.
+
+
+## Inspect Search usage
+
+CLI prints `[Search]` after each completed Search and includes `search_usage` in
+terminal output and `telemetry.json`: `initial`, `after_judge`, `after_verify`, `total`.
+These count Search rounds, not subqueries or model retries. Verify planning attempts
+that produce no executable query are not completed Search rounds. Limits can be
+set explicitly with `--max-search-rounds 5 --max-judge-searches 2
+--max-post-verify-searches 2`. `--full-profile` enables Verify/recovery.
+A real question may stop early; no question guarantees all five rounds.
+
+Offline budget regression (no API/database):
+
+```powershell
+& '..\tillegal-ai\.venv\Scripts\python.exe' -B -m pytest tests/graph/test_recovery_workflow.py::test_separate_judge_verify_search_budgets -q
+```
+
+Live example (uses configured provider and corpus):
+
+```powershell
+& '..\tillegal-ai\.venv\Scripts\python.exe' -B -m scripts.run_multiround --allow-live --full-profile --as-of-date 2026-12-01 --max-search-rounds 5 --max-judge-searches 2 --max-post-verify-searches 2 --question 'Thông tư 22/2009/TT-BTC có hiệu lực từ khi nào, bị thay thế từ khi nào và văn bản nào quy định việc thay thế? Nêu căn cứ cho từng mốc thời gian.'
+```
