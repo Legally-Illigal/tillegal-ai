@@ -38,13 +38,7 @@ def graph_config(profile):
     return MultiRoundConfig(
         **{
             k: getattr(profile, k)
-            for k in (
-                "max_search_rounds",
-                "max_judge_searches",
-                "max_judge_retries",
-                "max_summary_retries",
-                "no_progress_patience",
-            )
+            for k in ("max_search_rounds", "max_judge_retries", "max_summary_retries", "no_progress_patience")
         }
     )
 
@@ -68,7 +62,6 @@ def cli_profile(settings, args):
     fields = (
         "top_k",
         "max_search_rounds",
-        "max_judge_searches",
         "max_judge_retries",
         "max_summary_retries",
         "no_progress_patience",

@@ -13,20 +13,6 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def search_usage(result):
-    """Count completed rounds, separately from recovery planning attempts."""
-    total = result.counters.search_rounds_completed
-    recovery = (result.recovery_info or {}).get("counters", {})
-    verify = recovery.get("post_search_completed", 0)
-    initial = min(total, 1)
-    return {
-        "initial": initial,
-        "after_judge": total - initial - verify,
-        "after_verify": verify,
-        "total": total,
-    }
-
-
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--allow-live", action="store_true")
@@ -53,7 +39,6 @@ def parser():
         help="Results per Search subquery (live)",
     )
     cli.add_argument("--max-search-rounds", type=int, default=None)
-    cli.add_argument("--max-judge-searches", type=int, default=None)
     cli.add_argument("--max-judge-retries", type=int, default=None)
     cli.add_argument("--max-summary-retries", type=int, default=None)
     cli.add_argument("--no-progress-patience", type=int, default=None)
@@ -82,7 +67,6 @@ async def execute(args):
 
     config = MultiRoundConfig(
         max_search_rounds=args.max_search_rounds,
-        max_judge_searches=args.max_judge_searches,
         max_judge_retries=args.max_judge_retries,
         max_summary_retries=args.max_summary_retries,
         no_progress_patience=args.no_progress_patience,
@@ -113,20 +97,9 @@ async def execute(args):
         encoding="utf-8",
     )
     sequence = 0
-    live_search_usage = {"initial": 0, "after_judge": 0, "after_verify": 0, "total": 0}
-    verify_phase = False
 
     async def audit_sink(event):
-        nonlocal sequence, verify_phase
-        if event["stage"] == "verify":
-            verify_phase = True
-        if event["stage"] == "search" and event["phase"] == "finished":
-            owner = (
-                "after_verify" if verify_phase else ("initial" if live_search_usage["total"] == 0 else "after_judge")
-            )
-            live_search_usage[owner] += 1
-            live_search_usage["total"] += 1
-            print("[Search] " + json.dumps(live_search_usage), flush=True)
+        nonlocal sequence
         sequence += 1
         number = sequence
         detached = json.dumps(event, ensure_ascii=False, indent=2)
@@ -235,7 +208,6 @@ async def execute(args):
             {
                 "run_id": result.run_id,
                 "counters": result.counters.model_dump(),
-                "search_usage": search_usage(result),
                 "verify": result.verify_telemetry,
                 **(
                     {"recovery": {k: v for k, v in result.recovery_info.items() if k != "history"}}
@@ -263,14 +235,12 @@ async def execute(args):
         )
     (folder / "display.txt").write_text(readable + "\n", encoding="utf-8")
     print(readable)
-    print("Search usage: " + json.dumps(search_usage(result), ensure_ascii=False))
     print(
         json.dumps(
             {
                 "workflow_status": result.workflow_status,
                 "stop_reason": result.stop_reason,
                 "counters": result.counters.model_dump(),
-                "search_usage": search_usage(result),
                 "errors": result.errors,
                 "query_diagnostics": result.query_diagnostics,
                 "summary_http_status": (result.summary_telemetry.get("provider") or {}).get("http_status"),
@@ -308,7 +278,6 @@ def main(argv=None):
         for name in (
             "top_k",
             "max_search_rounds",
-            "max_judge_searches",
             "max_judge_retries",
             "max_summary_retries",
             "no_progress_patience",

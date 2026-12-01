@@ -19,7 +19,7 @@ from src.core.config import AppSettings, OrchestratorSettings, load_settings
 
 def test_defaults_and_shared_modes():
     p = OrchestratorSettings()
-    assert (p.retrieval_mode, p.top_k, p.max_search_rounds, p.timeout_seconds) == ("bm25", 10, 5, 240)
+    assert (p.retrieval_mode, p.top_k, p.max_search_rounds, p.timeout_seconds) == ("bm25", 10, 3, 240)
     assert p.verify_enabled and p.expand_verify_context and p.check_temporal and p.repair_enabled
     assert not p.live_enabled
     assert profile_for_mode(p, "single_agent") == profile_for_mode(p, "multi_agent")
@@ -41,7 +41,7 @@ def test_yaml_env_cli_precedence(tmp_path):
     full = cli_profile(settings, parser().parse_args(["--full-profile"]))
     assert full == settings.orchestrator
     assert graph_config(full).max_search_rounds == 2
-    assert recovery_config(full).max_post_verify_searches == 2
+    assert recovery_config(full).max_post_verify_searches == 1
 
 
 @pytest.mark.parametrize(
@@ -133,31 +133,7 @@ def test_factory_owner_loop_and_budget_path(monkeypatch, tmp_path):
         assert result["verify_agent"].verifier.loop is loop
         assert result["judge_provider"].complete.timeout_seconds == 90
         assert result["verify_agent"].verifier.timeout_seconds == 60
-        assert result["recovery_config"].max_post_verify_searches == 2
+        assert result["recovery_config"].max_post_verify_searches == 1
 
     asyncio.run(execute())
     assert captures[0].top_k == 10
-
-
-def test_search_phase_budgets_environment_and_cli(tmp_path):
-    path = tmp_path / "app.yaml"
-    path.write_text("{}", encoding="utf-8")
-    settings = load_settings(path, environ={"ORCHESTRATOR_MAX_JUDGE_SEARCHES": "1"})
-    assert settings.orchestrator.max_judge_searches == 1
-    profile = cli_profile(
-        settings,
-        parser().parse_args(
-            [
-                "--full-profile",
-                "--max-search-rounds",
-                "5",
-                "--max-judge-searches",
-                "2",
-                "--max-post-verify-searches",
-                "2",
-            ]
-        ),
-    )
-    assert graph_config(profile).max_judge_searches == 2
-    assert graph_config(profile).max_search_rounds == 5
-    assert recovery_config(profile).max_post_verify_searches == 2

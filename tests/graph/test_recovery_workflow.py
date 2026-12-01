@@ -90,7 +90,6 @@ def test_no_search_after_three_rounds():
     output = run(
         fixture_recovery_workflow(
             judge=FixtureJudge(99),
-            config={"max_search_rounds": 3},
             search_planner=Planner(),
             verify_agent=VerifyAgent(ContextVerifier(), mode="fixture"),
         )
@@ -357,41 +356,3 @@ def test_removed_source_repair_config_rejected():
 
     with pytest.raises(ValueError, match="extra_forbidden"):
         RecoveryConfig(max_source_repairs=1)
-
-
-@pytest.mark.parametrize("total_limit,verify_limit,expected", [(5, 2, 5), (4, 2, 4), (5, 1, 4)])
-def test_separate_judge_verify_search_budgets(monkeypatch, total_limit, verify_limit, expected):
-    from examples.evidence_multiround_offline import source
-    from scripts.run_multiround import search_usage
-
-    class UniquePlanner(Planner):
-        async def plan(self, summary, carrier, report, action, history):
-            proposal = await super().plan(summary, carrier, report, action, history)
-            proposal.plan["subqueries"][0]["text"] += " " + str(len(history))
-            return proposal
-
-    fixture = fixture_recovery_workflow(
-        judge=FixtureJudge(99),
-        search_planner=UniquePlanner(),
-        verify_agent=VerifyAgent(ContextVerifier(), mode="fixture"),
-        config={"max_search_rounds": total_limit, "max_judge_searches": 2},
-        recovery_config={"max_post_verify_searches": verify_limit},
-    )
-    retrieval = fixture[2]
-    original_search = retrieval.search
-
-    async def growing_search(request):
-        response = await original_search(request)
-        items = (source(1), source(len(retrieval.calls) + 1, rank=2))
-        return response.model_copy(update={"evidence": items})
-
-    monkeypatch.setattr(retrieval, "search", growing_search)
-    output = run(fixture)
-    assert output.counters.search_rounds_completed == expected, (
-        output.stop_reason,
-        output.recovery_info["stop_reason"],
-        output.errors,
-    )
-    assert output.counters.refine_calls == 2
-    assert output.recovery_info["counters"]["post_search_completed"] == expected - 3
-    assert search_usage(output) == {"initial": 1, "after_judge": 2, "after_verify": expected - 3, "total": expected}

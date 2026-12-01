@@ -160,7 +160,7 @@ def test_new_association_counts_as_progress_with_same_evidence():
         plan=plan,
         same_evidence=True,
         judge=FixtureJudge(99),
-        config={"max_search_rounds": 4, "max_judge_searches": 3, "no_progress_patience": 1},
+        config={"max_search_rounds": 4, "no_progress_patience": 1},
     )
     output = run(configured)
     changes = [e for e in output.events if e["stage"] == "progress"]
@@ -170,14 +170,10 @@ def test_new_association_counts_as_progress_with_same_evidence():
 
 
 def test_patience_no_progress_and_sufficient_priority():
-    output = run(
-        setup(judge=FixtureJudge(99), same_evidence=True, config={"max_search_rounds": 5, "max_judge_searches": 4})
-    )
+    output = run(setup(judge=FixtureJudge(99), same_evidence=True, config={"max_search_rounds": 5}))
     assert output.stop_reason == "no_progress" and output.counters.no_progress_streak == 2
     assert output.counters.search_rounds_completed == 3
-    output = run(
-        setup(judge=FixtureJudge(3), same_evidence=True, config={"max_search_rounds": 5, "max_judge_searches": 4})
-    )
+    output = run(setup(judge=FixtureJudge(3), same_evidence=True, config={"max_search_rounds": 5}))
     assert output.stop_reason == "judge_sufficient"
 
 
@@ -476,11 +472,7 @@ def test_invalid_budgets(config):
 
 def test_recursion_limit_allows_maximum_business_budget():
     output = run(
-        setup(
-            judge=FixtureJudge(99),
-            same_evidence=True,
-            config={"max_search_rounds": 16, "max_judge_searches": 15, "no_progress_patience": 16},
-        )
+        setup(judge=FixtureJudge(99), same_evidence=True, config={"max_search_rounds": 16, "no_progress_patience": 16})
     )
     assert output.counters.search_rounds_completed == 16 and output.stop_reason == "search_budget_exhausted"
 
@@ -661,19 +653,3 @@ def test_owner_loop_bridge_timeout_is_terminal_not_retried():
         assert len(calls) == 1 and not summary.inputs
 
     asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("judge_budget,expected", [(0, 1), (1, 2), (2, 3)])
-def test_judge_search_budget_reserves_verify_rounds(judge_budget, expected):
-    output = run(
-        setup(
-            judge=FixtureJudge(99),
-            config={
-                "max_search_rounds": 5,
-                "max_judge_searches": judge_budget,
-            },
-        )
-    )
-    assert output.counters.search_rounds_completed == expected
-    assert output.counters.refine_calls == expected - 1
-    assert output.stop_reason == "search_budget_exhausted"

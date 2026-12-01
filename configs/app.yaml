@@ -37,13 +37,12 @@ vbpl:
 orchestrator:
   retrieval_mode: bm25
   top_k: 10
-  max_search_rounds: 5
-  max_judge_searches: 2
+  max_search_rounds: 3
   max_judge_retries: 1
   max_summary_retries: 1
   no_progress_patience: 2
   max_draft_revisions: 1
-  max_post_verify_searches: 2
+  max_post_verify_searches: 1
   max_verify_retries: 1
   timeout_seconds: 240
   verify_enabled: true
