@@ -162,6 +162,7 @@ def test_new_document_downloads_and_uploads_all_source_attachments(monkeypatch) 
     assert documents.saved.effect_status_reported == "Còn hiệu lực"
     assert documents.saved.raw_file_ref.startswith(f"{VBPL_STORAGE_BUCKET}/vbpl/175384/")
     assert documents.saved.raw_content_ref.startswith(f"{VBPL_STORAGE_BUCKET}/vbpl/175384/")
+    assert documents.saved.raw_content_ref.endswith("/origin.md")
     stored_files = documents.saved.raw_metadata["stored_files"]
     assert len(stored_files) == 4
     markdown_file = next(item for item in stored_files if item.get("role") == "normalized_markdown")
@@ -214,7 +215,12 @@ def test_existing_document_updates_metadata_without_replacing_raw_files(monkeypa
                 "stored_files": [
                     {"file_name": "old.pdf", "storage_ref": "vbpl-raw/old-pdf"},
                     {"file_name": "body.html", "storage_ref": "vbpl-raw/old-html"},
-                    {"file_name": "origin.md", "storage_ref": "vbpl-raw/old-md", "role": "normalized_markdown"},
+                    {
+                        "file_name": "origin.md",
+                        "storage_ref": "vbpl-raw/old-md",
+                        "sha256": "old-md-hash",
+                        "role": "normalized_markdown",
+                    },
                 ]
             },
         },
@@ -245,8 +251,8 @@ def test_existing_document_updates_metadata_without_replacing_raw_files(monkeypa
     assert storage.uploads == []
     assert documents.saved.raw_file_ref == "vbpl-raw/old-pdf"
     assert documents.saved.raw_file_sha256 == "old-pdf-hash"
-    assert documents.saved.raw_content_ref == "vbpl-raw/old-html"
-    assert documents.saved.raw_content_sha256 == "old-html-hash"
+    assert documents.saved.raw_content_ref == "vbpl-raw/old-md"
+    assert documents.saved.raw_content_sha256 == "old-md-hash"
     assert documents.saved.raw_metadata["stored_files"][0]["storage_ref"] == "vbpl-raw/old-pdf"
 
 
@@ -271,6 +277,7 @@ def test_existing_metadata_only_document_backfills_missing_source_files(monkeypa
     assert documents.saved is not None
     assert documents.saved.raw_file_ref.startswith(f"{VBPL_STORAGE_BUCKET}/vbpl/175384/")
     assert documents.saved.raw_content_ref.startswith(f"{VBPL_STORAGE_BUCKET}/vbpl/175384/")
+    assert documents.saved.raw_content_ref.endswith("/origin.md")
     assert len(documents.saved.raw_metadata["stored_files"]) == 4
 
 
@@ -310,7 +317,11 @@ def test_existing_document_creates_markdown_from_stored_html_once(monkeypatch) -
     assert len(storage.uploads) == 1
     assert storage.uploads[0][1].endswith("/origin.md")
     assert storage.uploads[0][2] == b"Stored *HTML*.\n"
-    assert documents.saved.raw_content_ref == f"{VBPL_STORAGE_BUCKET}/{html_key}"
+    markdown_file = next(
+        item for item in documents.saved.raw_metadata["stored_files"] if item.get("role") == "normalized_markdown"
+    )
+    assert documents.saved.raw_content_ref == markdown_file["storage_ref"]
+    assert documents.saved.raw_content_ref.endswith("/origin.md")
     assert any(item.get("role") == "normalized_markdown" for item in documents.saved.raw_metadata["stored_files"])
 
 
@@ -447,10 +458,10 @@ def test_document_without_html_uses_docx_as_markdown_source(monkeypatch) -> None
     result = asyncio.run(VbplDocumentIngestionService(documents, storage).ingest(_document_url()))
 
     assert result["markdown_created"] is True
-    assert documents.saved.raw_content_ref is None
     markdown_file = next(
         item for item in documents.saved.raw_metadata["stored_files"] if item.get("role") == "normalized_markdown"
     )
+    assert documents.saved.raw_content_ref == markdown_file["storage_ref"]
     assert markdown_file["source_file_name"] == "source.docx"
     assert markdown_file["source_storage_ref"].endswith("/origin.docx")
     markdown_upload = next(item for item in storage.uploads if item[1].endswith("/origin.md"))
@@ -521,10 +532,10 @@ def test_document_without_html_or_docx_uses_legacy_doc(monkeypatch) -> None:
     result = asyncio.run(VbplDocumentIngestionService(documents, storage).ingest(_document_url()))
 
     assert result["markdown_source_file"] == "source.doc"
-    assert documents.saved.raw_content_ref is None
     markdown_file = next(
         item for item in documents.saved.raw_metadata["stored_files"] if item.get("role") == "normalized_markdown"
     )
+    assert documents.saved.raw_content_ref == markdown_file["storage_ref"]
     assert markdown_file["source_file_name"] == "source.doc"
     markdown_upload = next(item for item in storage.uploads if item[1].endswith("/origin.md"))
     assert markdown_upload[2] == b"Document from legacy DOC.\n"
