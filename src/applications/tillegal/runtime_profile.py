@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+from pathlib import Path
 
 from src.core.config import OrchestratorSettings
 
@@ -128,8 +129,23 @@ def build_live_workflow(
         as_of_date=as_of_date,
         allowed_usage_policies=("EXPERIMENTAL_ONLY",),
     )
-    if retrieval_service is None:
-        pipeline = create_query_search(settings.supabase, options, query_agent=query_agent, timeout_seconds=30)
+    if retrieval_service is None or profile.retrieval_mode == "hybrid":
+        dense_path = Path(profile.dense_model_path) if profile.dense_model_path else None
+        if profile.retrieval_mode == "hybrid" and dense_path is None:
+            raise ValueError("ORCHESTRATOR_HYBRID_DENSE_MODEL_REQUIRED")
+        rerank_config = None
+        if profile.rerank_enabled:
+            from src.applications.tillegal.retrieval.reranking_models import RerankConfig
+
+            rerank_config = RerankConfig(enabled=True, candidate_pool=50)
+        pipeline = create_query_search(
+            settings.supabase,
+            options,
+            query_agent=query_agent,
+            timeout_seconds=profile.retrieval_timeout_seconds,
+            dense_model_path=dense_path,
+            rerank_config=rerank_config,
+        )
     else:
         from src.query_search_bootstrap import QuerySearch
 

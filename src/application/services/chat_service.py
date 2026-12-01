@@ -1,6 +1,7 @@
 """Bounded API service around the existing history and legal workflow; no shared request state."""
 
 import asyncio
+import logging
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -50,10 +51,15 @@ class ChatService:
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
 
-    async def consult(self, request, request_id):
+    async def consult(self, request, request_id, profile_override=None):
         if self.closed:
             raise ConsultationUnavailableError("QA_SERVICE_CLOSED")
-        profile = profile_for_mode(self.settings.orchestrator, request.workflow_mode)
+        orchestrator = self.settings.orchestrator
+        if profile_override == "lean":
+            from src.core.config import lean_orchestrator
+
+            orchestrator = lean_orchestrator(orchestrator)
+        profile = profile_for_mode(orchestrator, request.workflow_mode)
         if self.factory is None and not profile.live_enabled:
             raise ConsultationUnavailableError("QA_LIVE_DISABLED")
         # No await between test and increment: admission is atomic on the owner loop.
@@ -136,6 +142,10 @@ class ChatService:
             raise ConsultationExecutionError(failure_for_codes([exc.code]), run_id=run_id) from None
         except Exception as exc:
             # Known configuration failures are isolated to the construction boundary.
+            if not (building and isinstance(exc, ValueError)):
+                logging.getLogger("tillegal.consultation").exception(
+                    "consultation internal error run_id=%s", run_id
+                )
             raise ConsultationExecutionError(
                 UNAVAILABLE if building and isinstance(exc, ValueError) else INTERNAL, run_id=run_id
             ) from None

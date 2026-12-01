@@ -99,15 +99,8 @@ ERROR_RESPONSES[200] = {
 }
 
 
-@router.post(
-    "/consultation",
-    response_model=ConsultationResponse,
-    responses=ERROR_RESPONSES,
-    dependencies=[Depends(require_service_token)],
-    summary="Consult legal workflow (internal BE-to-AI)",
-)
-async def consult(body: ConsultationRequest, request: Request, service=Depends(get_chat_service)):
-    task = asyncio.create_task(service.consult(body, request.state.request_id))
+async def _run_consultation(service, body, request, profile_override=None):
+    task = asyncio.create_task(service.consult(body, request.state.request_id, profile_override))
 
     async def watch_disconnect():
         while not task.done():
@@ -131,3 +124,26 @@ async def consult(body: ConsultationRequest, request: Request, service=Depends(g
     finally:
         watcher.cancel()
         await asyncio.gather(watcher, return_exceptions=True)
+
+
+@router.post(
+    "/consultation",
+    response_model=ConsultationResponse,
+    responses=ERROR_RESPONSES,
+    dependencies=[Depends(require_service_token)],
+    summary="Consult legal workflow (internal BE-to-AI)",
+)
+async def consult(body: ConsultationRequest, request: Request, service=Depends(get_chat_service)):
+    return await _run_consultation(service, body, request)
+
+
+@router.post(
+    "/consultation/lean",
+    response_model=ConsultationResponse,
+    responses=ERROR_RESPONSES,
+    dependencies=[Depends(require_service_token)],
+    summary="Consult legal workflow with the lean 3-call pipeline "
+    "(single search round, no LLM verify/repair; ~3 LLM calls per turn)",
+)
+async def consult_lean(body: ConsultationRequest, request: Request, service=Depends(get_chat_service)):
+    return await _run_consultation(service, body, request, profile_override="lean")
