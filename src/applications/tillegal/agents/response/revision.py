@@ -14,6 +14,7 @@ from .adapter import adapt_judge, collect_limitations, select_context
 from .agent import SummaryAgent, check_provider_schema
 from .prompts import summary_messages
 from .renderer import render_draft
+from .revision_projection import revision_feedback
 from .schemas import SummaryError, SummaryLimits, validate_input, validate_llm_output
 
 
@@ -62,7 +63,9 @@ def revise(agent: SummaryAgent, previous, carrier, report, targets):
         limits = getattr(agent, "limits", SummaryLimits())
         value, projected = validate_input(value, limits)
         selected, context, gaps = select_context(value, projected)
-        messages = summary_messages(value, selected, context, limits)
+        # Full binding validation above always receives the original report.
+        model_value = {**value, "verification_report": revision_feedback(previous, raw, report, selected, targets)}
+        messages = summary_messages(model_value, selected, context, limits)
         messages[0]["content"] += (
             "\nREVISION_TARGET_CLAIM_IDS="
             + json.dumps(targets)
@@ -118,6 +121,9 @@ def revise(agent: SummaryAgent, previous, carrier, report, targets):
             },
         }
     except Exception as error:
+        metadata = getattr(error, "metadata", {})
+        if isinstance(metadata, dict) and isinstance(metadata.get("preflight"), dict):
+            telemetry["provider"] = {"preflight": deepcopy(metadata["preflight"])}
         code = getattr(error, "code", "REVISION_INVALID")
         if not isinstance(code, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,80}", code):
             code = "REVISION_INVALID"

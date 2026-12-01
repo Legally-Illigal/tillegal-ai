@@ -1,0 +1,2709 @@
+{
+  "summary_output": {
+    "schema_version": "2",
+    "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+    "as_of_date": "2026-12-01",
+    "stop_reason": "judge_sufficient",
+    "status": "DRAFT_UNVERIFIED",
+    "draft_version": 1,
+    "answer_draft": "Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử sản phẩm, dịch vụ đổi mới sáng tạo phải căn cứ vào nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt theo quy định. [R1]",
+    "claims": [
+      {
+        "claim_id": "C1",
+        "text": "Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử sản phẩm, dịch vụ đổi mới sáng tạo phải căn cứ vào nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt theo quy định.",
+        "issue_ids": [
+          "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4"
+        ],
+        "citation_ids": [
+          "R1"
+        ],
+        "origin": "draft",
+        "statement_type": "application"
+      }
+    ],
+    "citations": [
+      {
+        "citation_id": "R1",
+        "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+        "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+        "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+        "document_version_id": null,
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+        "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+        "issued_on": "2026-06-15",
+        "effective_from": "2026-07-01",
+        "effective_to": null,
+        "temporal_status": "UNKNOWN",
+        "content": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+        "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+        "content_representation": "retrieval_chunk_content",
+        "source_metadata": {
+          "json_ld": [
+            {
+              "url": "https://vbpl.vn",
+              "name": "Cơ sở dữ liệu quốc gia về pháp luật",
+              "@type": "Organization",
+              "@context": "https://schema.org",
+              "description": "Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam."
+            },
+            {
+              "url": "https://vbpl.vn",
+              "name": "CSDL quốc gia về pháp luật",
+              "@type": "WebSite",
+              "@context": "https://schema.org"
+            },
+            {
+              "url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+              "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+              "@type": "Legislation",
+              "@context": "https://schema.org",
+              "keywords": "Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam",
+              "inLanguage": "vi",
+              "legislationDate": "2026-06-15T00:00:00",
+              "legislationType": "Nghị quyết",
+              "legislationPassedBy": {
+                "name": "HĐND Thành phố Hà Nội",
+                "@type": "Organization"
+              },
+              "legislationIdentifier": "58/2026/NQ-HĐND",
+              "legislationLegalForce": "InForce",
+              "legislationJurisdiction": "VN"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@context": "https://schema.org",
+              "itemListElement": [
+                {
+                  "item": "https://vbpl.vn",
+                  "name": "Trang chủ",
+                  "@type": "ListItem",
+                  "position": 1
+                },
+                {
+                  "item": "https://vbpl.vn/van-ban/dia-phuong",
+                  "name": "Văn bản địa phương",
+                  "@type": "ListItem",
+                  "position": 2
+                },
+                {
+                  "item": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                  "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                  "@type": "ListItem",
+                  "position": 3
+                }
+              ]
+            }
+          ],
+          "meta_tags": {
+            "og:url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+            "robots": "index, follow",
+            "og:type": "article",
+            "og:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+            "viewport": "width=device-width, initial-scale=1",
+            "og:locale": "vi_VN",
+            "description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+            "og:site_name": "CSDL quốc gia về pháp luật",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+            "og:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+            "twitter:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+            "article:modified_time": "2026-07-01T07:36:38.000Z",
+            "article:published_time": "2026-06-14T17:00:00.000Z",
+            "google-site-verification": "LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw"
+          },
+          "source_files": [
+            {
+              "size": 10803242,
+              "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+              "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf",
+              "content_type": "application/pdf"
+            },
+            {
+              "size": 35974,
+              "file_name": "NQ 58.2026.docx",
+              "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx",
+              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            }
+          ],
+          "stored_files": [
+            {
+              "size": 10803242,
+              "sha256": "4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681",
+              "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+              "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf",
+              "content_type": "application/pdf"
+            },
+            {
+              "size": 35974,
+              "sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+              "file_name": "NQ 58.2026.docx",
+              "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx",
+              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            {
+              "role": "normalized_markdown",
+              "size": 67832,
+              "sha256": "5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b",
+              "file_name": "origin.md",
+              "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md",
+              "content_type": "text/markdown; charset=utf-8",
+              "source_sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+              "source_file_name": "NQ 58.2026.docx",
+              "source_storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx"
+            }
+          ],
+          "search_job_id": "915126b6-9299-453a-b30c-93dd979a58e4",
+          "discovery_method": "issued_date_search",
+          "document_attributes": {
+            "effTo": null,
+            "docNum": "58/2026/NQ-HĐND",
+            "docType": {
+              "id": "044d941c-40de-45b9-ae84-51f5a730bfe0",
+              "code": "NQ",
+              "name": "Nghị quyết",
+              "parentCode": "VBQPPL",
+              "parentName": null
+            },
+            "effFrom": "2026-07-01T00:00:00",
+            "effStatus": {
+              "id": "1419f6be-4a15-44a7-97ac-ea042770a514",
+              "code": "CHL",
+              "name": "Còn hiệu lực",
+              "parentCode": null,
+              "parentName": null
+            },
+            "issueDate": "2026-06-15T00:00:00",
+            "agencyName": "HĐND Thành phố Hà Nội"
+          },
+          "stored_files_refreshed": true
+        },
+        "chunk_metadata": {
+          "block_ids": [
+            "block-000077"
+          ],
+          "breadcrumb": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000077",
+              "content_end": 193,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "exact_citation_verified": null,
+        "citation_status": "CANDIDATE_UNVERIFIED"
+      }
+    ],
+    "limitations": [
+      "DRAFT_NOT_VERIFIED",
+      "CITATION_MAPPING_IS_STRUCTURAL_NOT_SEMANTIC",
+      "NATIVE_CHUNK_NOT_VERIFIED_QUOTE",
+      "LEGAL_VERSION_AND_CONTEXT_NOT_VERIFIED",
+      "ROUND:round-1:TEMPORAL_METADATA_INCOMPLETE",
+      "USAGE_POLICY:EXPERIMENTAL_ONLY",
+      "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845:APPLICABILITY_AT_AS_OF_DATE_NOT_VERIFIED",
+      "issue_id: I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4 - Phiên bản pháp lý và hiệu lực chi tiết chưa được xác minh hoàn toàn từ nguồn dữ liệu."
+    ],
+    "error": null,
+    "issue_reports": [
+      {
+        "issue_id": "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4",
+        "issue_text": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+        "judge_coverage": "full",
+        "claim_ids": [
+          "C1"
+        ]
+      }
+    ],
+    "display_response": "Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử sản phẩm, dịch vụ đổi mới sáng tạo phải căn cứ vào nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt theo quy định. [R1]\n\nNguồn tham khảo\n[R1] Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội — Điều 8; Khoản 2.\n   URL: https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629\n\nGiới hạn\n• Đây là bản nháp chưa được kiểm chứng claim và trích dẫn (Verify).\n• ROUND:round-1:TEMPORAL_METADATA_INCOMPLETE\n• Phiên bản pháp lý và hiệu lực chi tiết chưa được xác minh hoàn toàn từ nguồn dữ liệu.\n• Chưa xác minh đầy đủ hiệu lực và khả năng áp dụng tại thời điểm yêu cầu.\n• Nguồn dữ liệu hiện được sử dụng trong phạm vi thử nghiệm.\n• Vị trí nêu theo cấu trúc dữ liệu đã lưu; chưa đối chiếu nguyên văn và toàn bộ ngữ cảnh nguồn."
+  },
+  "judge_carrier": {
+    "adapted": {
+      "judge_input": {
+        "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+        "question": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+        "query_plan": {
+          "issues": [
+            {
+              "issue_id": "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4",
+              "text": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội."
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+            "content": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+            "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+            "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+            "document_version_id": null,
+            "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+            "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+            "issued_on": "2026-06-15",
+            "effective_from": "2026-07-01",
+            "effective_to": null,
+            "effect_status_reported": "Còn hiệu lực",
+            "usage_policy": "EXPERIMENTAL_ONLY",
+            "quote_representation": "retrieval_chunk_content",
+            "exact_citation_verified": null,
+            "temporal_status": "UNKNOWN",
+            "warnings": [
+              "NATIVE_CHUNK_NOT_VERIFIED_QUOTE"
+            ]
+          }
+        ],
+        "as_of_date": "2026-12-01",
+        "search_rounds_completed": 1,
+        "query_history": [
+          "07806008-f8b9-4a63-813d-2fa1e3ef6285"
+        ],
+        "query_text_history": [
+          "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội."
+        ],
+        "context": {
+          "bundle_status": "NOT_PROVIDED",
+          "groups": [],
+          "limitations": [
+            "NATIVE_CHUNKS_NOT_VERIFIED_QUOTES",
+            "LEGAL_VERSION_AND_CONTEXT_NOT_VERIFIED",
+            "MULTI_ROUND_QUERY_ASSOCIATIONS_ARE_NOT_SEMANTIC_SUPPORT"
+          ],
+          "native_search": {
+            "links": [
+              {
+                "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                "query": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                "subquery_index": 0,
+                "issue_ids": [
+                  "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4"
+                ]
+              }
+            ],
+            "representation": "retrieval_chunk_content",
+            "completeness": "COMPLETE",
+            "warnings": [
+              "ROUND:round-1:TEMPORAL_METADATA_INCOMPLETE"
+            ],
+            "executed_searches": 1,
+            "skipped_subqueries": []
+          }
+        }
+      },
+      "issue_map": {
+        "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4": {
+          "issue_index": 0,
+          "text": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội."
+        }
+      },
+      "evidence_map": {
+        "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845": {
+          "native": {
+            "retrieval_chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+            "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+            "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+            "chunk_key": "legal-v2-block-000077-1",
+            "content": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+            "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+            "hash_check": "MATCHED_STORED",
+            "content_representation": "retrieval_chunk_content",
+            "node_id": "chapter-ii-section-2-article-8-clause-2",
+            "block_id": "block-000077",
+            "chunk_type": "clause",
+            "start_offset": 12544,
+            "end_offset": 12737,
+            "chunk_metadata": {
+              "block_ids": [
+                "block-000077"
+              ],
+              "breadcrumb": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2",
+              "block_spans": [
+                {
+                  "block_id": "block-000077",
+                  "content_end": 193,
+                  "content_start": 0
+                }
+              ],
+              "context_block_ids": []
+            },
+            "source_id": "vbpl",
+            "source_record_id": "f5a739a0-751b-11f1-8163-778390eda629",
+            "source_snapshot_id": null,
+            "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+            "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+            "language": "vi",
+            "issued_on": "2026-06-15",
+            "effective_from": "2026-07-01",
+            "effective_to": null,
+            "effect_status_reported": "Còn hiệu lực",
+            "usage_policy": "EXPERIMENTAL_ONLY",
+            "source_metadata": {
+              "json_ld": [
+                {
+                  "url": "https://vbpl.vn",
+                  "name": "Cơ sở dữ liệu quốc gia về pháp luật",
+                  "@type": "Organization",
+                  "@context": "https://schema.org",
+                  "description": "Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam."
+                },
+                {
+                  "url": "https://vbpl.vn",
+                  "name": "CSDL quốc gia về pháp luật",
+                  "@type": "WebSite",
+                  "@context": "https://schema.org"
+                },
+                {
+                  "url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                  "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                  "@type": "Legislation",
+                  "@context": "https://schema.org",
+                  "keywords": "Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam",
+                  "inLanguage": "vi",
+                  "legislationDate": "2026-06-15T00:00:00",
+                  "legislationType": "Nghị quyết",
+                  "legislationPassedBy": {
+                    "name": "HĐND Thành phố Hà Nội",
+                    "@type": "Organization"
+                  },
+                  "legislationIdentifier": "58/2026/NQ-HĐND",
+                  "legislationLegalForce": "InForce",
+                  "legislationJurisdiction": "VN"
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "@context": "https://schema.org",
+                  "itemListElement": [
+                    {
+                      "item": "https://vbpl.vn",
+                      "name": "Trang chủ",
+                      "@type": "ListItem",
+                      "position": 1
+                    },
+                    {
+                      "item": "https://vbpl.vn/van-ban/dia-phuong",
+                      "name": "Văn bản địa phương",
+                      "@type": "ListItem",
+                      "position": 2
+                    },
+                    {
+                      "item": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                      "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                      "@type": "ListItem",
+                      "position": 3
+                    }
+                  ]
+                }
+              ],
+              "meta_tags": {
+                "og:url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                "robots": "index, follow",
+                "og:type": "article",
+                "og:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                "viewport": "width=device-width, initial-scale=1",
+                "og:locale": "vi_VN",
+                "description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                "og:site_name": "CSDL quốc gia về pháp luật",
+                "twitter:card": "summary_large_image",
+                "twitter:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                "og:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                "twitter:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                "article:modified_time": "2026-07-01T07:36:38.000Z",
+                "article:published_time": "2026-06-14T17:00:00.000Z",
+                "google-site-verification": "LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw"
+              },
+              "source_files": [
+                {
+                  "size": 10803242,
+                  "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                  "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf",
+                  "content_type": "application/pdf"
+                },
+                {
+                  "size": 35974,
+                  "file_name": "NQ 58.2026.docx",
+                  "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx",
+                  "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                }
+              ],
+              "stored_files": [
+                {
+                  "size": 10803242,
+                  "sha256": "4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681",
+                  "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                  "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf",
+                  "content_type": "application/pdf"
+                },
+                {
+                  "size": 35974,
+                  "sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                  "file_name": "NQ 58.2026.docx",
+                  "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx",
+                  "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                },
+                {
+                  "role": "normalized_markdown",
+                  "size": 67832,
+                  "sha256": "5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b",
+                  "file_name": "origin.md",
+                  "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md",
+                  "content_type": "text/markdown; charset=utf-8",
+                  "source_sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                  "source_file_name": "NQ 58.2026.docx",
+                  "source_storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx"
+                }
+              ],
+              "search_job_id": "915126b6-9299-453a-b30c-93dd979a58e4",
+              "discovery_method": "issued_date_search",
+              "document_attributes": {
+                "effTo": null,
+                "docNum": "58/2026/NQ-HĐND",
+                "docType": {
+                  "id": "044d941c-40de-45b9-ae84-51f5a730bfe0",
+                  "code": "NQ",
+                  "name": "Nghị quyết",
+                  "parentCode": "VBQPPL",
+                  "parentName": null
+                },
+                "effFrom": "2026-07-01T00:00:00",
+                "effStatus": {
+                  "id": "1419f6be-4a15-44a7-97ac-ea042770a514",
+                  "code": "CHL",
+                  "name": "Còn hiệu lực",
+                  "parentCode": null,
+                  "parentName": null
+                },
+                "issueDate": "2026-06-15T00:00:00",
+                "agencyName": "HĐND Thành phố Hà Nội"
+              },
+              "stored_files_refreshed": true
+            },
+            "exact_binding": {
+              "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+              "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+              "document_number": "58/2026/NQ-HĐND",
+              "document_type": "Nghị quyết",
+              "authority": "HĐND Thành phố Hà Nội",
+              "provision_node_id": "chapter-ii-section-2-article-8-clause-2",
+              "article": "8",
+              "clause": "2",
+              "point": null,
+              "provenance": "stored_block_content_v1"
+            }
+          },
+          "occurrences": [
+            {
+              "round_id": "round-1",
+              "round_index": 0,
+              "group_index": 0,
+              "occurrence_index": 0,
+              "subquery_index": 0,
+              "response_index": 0,
+              "query": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+              "request_id": "07806008-f8b9-4a63-813d-2fa1e3ef6285",
+              "rank": 1,
+              "raw_score": 1.0,
+              "score_kind": "EXACT_MATCH",
+              "retrieval_method": "bm25",
+              "issue_indices": [
+                0
+              ],
+              "issue_ids": [
+                "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4"
+              ]
+            }
+          ]
+        }
+      },
+      "native_context": {
+        "schema_version": "multi-round-v1",
+        "aggregate": {
+          "schema_version": "multi-round-v1",
+          "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+          "canonical_plan": {
+            "original": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+            "intent": "quote_lookup",
+            "domain": "unknown",
+            "temporal_scope": [],
+            "subqueries": [
+              {
+                "text": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                "purpose": "lookup"
+              }
+            ],
+            "clarification": null,
+            "analysis_method": "deterministic",
+            "analysis_model": null,
+            "facts": [],
+            "issues": [
+              "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội."
+            ],
+            "missing_information": [],
+            "citations": [
+              {
+                "kind": "clause",
+                "text": "khoản 2",
+                "start": 8,
+                "end": 15,
+                "source": "user_supplied_unverified"
+              },
+              {
+                "kind": "article",
+                "text": "Điều 8",
+                "start": 16,
+                "end": 22,
+                "source": "user_supplied_unverified"
+              },
+              {
+                "kind": "document",
+                "text": "58/2026/NQ-HĐND",
+                "start": 34,
+                "end": 49,
+                "source": "user_supplied_unverified"
+              }
+            ],
+            "temporal_context": [],
+            "search_objectives": [
+              {
+                "query_index": 0,
+                "issue_indices": [
+                  0
+                ]
+              }
+            ],
+            "planning_warnings": []
+          },
+          "options": {
+            "mode": "bm25",
+            "top_k": 10,
+            "as_of_date": "2026-12-01",
+            "allowed_usage_policies": [
+              "EXPERIMENTAL_ONLY"
+            ]
+          },
+          "search_rounds": [
+            {
+              "round_id": "round-1",
+              "round_index": 0,
+              "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+              "options": {
+                "mode": "bm25",
+                "top_k": 10,
+                "as_of_date": "2026-12-01",
+                "allowed_usage_policies": [
+                  "EXPERIMENTAL_ONLY"
+                ]
+              },
+              "native_state": {
+                "plan": {
+                  "original": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                  "intent": "quote_lookup",
+                  "domain": "unknown",
+                  "temporal_scope": [],
+                  "subqueries": [
+                    {
+                      "text": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                      "purpose": "lookup"
+                    }
+                  ],
+                  "clarification": null,
+                  "analysis_method": "deterministic",
+                  "analysis_model": null,
+                  "facts": [],
+                  "issues": [
+                    "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội."
+                  ],
+                  "missing_information": [],
+                  "citations": [
+                    {
+                      "kind": "clause",
+                      "text": "khoản 2",
+                      "start": 8,
+                      "end": 15,
+                      "source": "user_supplied_unverified"
+                    },
+                    {
+                      "kind": "article",
+                      "text": "Điều 8",
+                      "start": 16,
+                      "end": 22,
+                      "source": "user_supplied_unverified"
+                    },
+                    {
+                      "kind": "document",
+                      "text": "58/2026/NQ-HĐND",
+                      "start": 34,
+                      "end": 49,
+                      "source": "user_supplied_unverified"
+                    }
+                  ],
+                  "temporal_context": [],
+                  "search_objectives": [
+                    {
+                      "query_index": 0,
+                      "issue_indices": [
+                        0
+                      ]
+                    }
+                  ],
+                  "planning_warnings": []
+                },
+                "requests": [
+                  {
+                    "query": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                    "mode": "bm25",
+                    "top_k": 10,
+                    "as_of_date": "2026-12-01",
+                    "allowed_usage_policies": [
+                      "EXPERIMENTAL_ONLY"
+                    ]
+                  }
+                ],
+                "responses": [
+                  {
+                    "schema_version": "1",
+                    "request_id": "07806008-f8b9-4a63-813d-2fa1e3ef6285",
+                    "query": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                    "query_used": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                    "mode": "bm25",
+                    "top_k": 10,
+                    "as_of_date": "2026-12-01",
+                    "allowed_usage_policies": [
+                      "EXPERIMENTAL_ONLY"
+                    ],
+                    "selected_index_name": "structured-provision-v1",
+                    "index": null,
+                    "status": "OK",
+                    "evidence": [
+                      {
+                        "retrieval_chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+                        "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                        "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+                        "chunk_key": "legal-v2-block-000077-1",
+                        "content": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+                        "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+                        "hash_check": "MATCHED_STORED",
+                        "content_representation": "retrieval_chunk_content",
+                        "rank": 1,
+                        "raw_score": 1.0,
+                        "score_kind": "EXACT_MATCH",
+                        "retrieval_method": "bm25",
+                        "node_id": "chapter-ii-section-2-article-8-clause-2",
+                        "block_id": "block-000077",
+                        "chunk_type": "clause",
+                        "start_offset": 12544,
+                        "end_offset": 12737,
+                        "chunk_metadata": {
+                          "block_ids": [
+                            "block-000077"
+                          ],
+                          "breadcrumb": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2",
+                          "block_spans": [
+                            {
+                              "block_id": "block-000077",
+                              "content_end": 193,
+                              "content_start": 0
+                            }
+                          ],
+                          "context_block_ids": []
+                        },
+                        "source_id": "vbpl",
+                        "source_record_id": "f5a739a0-751b-11f1-8163-778390eda629",
+                        "source_snapshot_id": null,
+                        "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                        "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+                        "language": "vi",
+                        "issued_on": "2026-06-15",
+                        "effective_from": "2026-07-01",
+                        "effective_to": null,
+                        "effect_status_reported": "Còn hiệu lực",
+                        "usage_policy": "EXPERIMENTAL_ONLY",
+                        "source_metadata": {
+                          "json_ld": [
+                            {
+                              "url": "https://vbpl.vn",
+                              "name": "Cơ sở dữ liệu quốc gia về pháp luật",
+                              "@type": "Organization",
+                              "@context": "https://schema.org",
+                              "description": "Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam."
+                            },
+                            {
+                              "url": "https://vbpl.vn",
+                              "name": "CSDL quốc gia về pháp luật",
+                              "@type": "WebSite",
+                              "@context": "https://schema.org"
+                            },
+                            {
+                              "url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                              "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                              "@type": "Legislation",
+                              "@context": "https://schema.org",
+                              "keywords": "Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam",
+                              "inLanguage": "vi",
+                              "legislationDate": "2026-06-15T00:00:00",
+                              "legislationType": "Nghị quyết",
+                              "legislationPassedBy": {
+                                "name": "HĐND Thành phố Hà Nội",
+                                "@type": "Organization"
+                              },
+                              "legislationIdentifier": "58/2026/NQ-HĐND",
+                              "legislationLegalForce": "InForce",
+                              "legislationJurisdiction": "VN"
+                            },
+                            {
+                              "@type": "BreadcrumbList",
+                              "@context": "https://schema.org",
+                              "itemListElement": [
+                                {
+                                  "item": "https://vbpl.vn",
+                                  "name": "Trang chủ",
+                                  "@type": "ListItem",
+                                  "position": 1
+                                },
+                                {
+                                  "item": "https://vbpl.vn/van-ban/dia-phuong",
+                                  "name": "Văn bản địa phương",
+                                  "@type": "ListItem",
+                                  "position": 2
+                                },
+                                {
+                                  "item": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                                  "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                                  "@type": "ListItem",
+                                  "position": 3
+                                }
+                              ]
+                            }
+                          ],
+                          "meta_tags": {
+                            "og:url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                            "robots": "index, follow",
+                            "og:type": "article",
+                            "og:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                            "viewport": "width=device-width, initial-scale=1",
+                            "og:locale": "vi_VN",
+                            "description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                            "og:site_name": "CSDL quốc gia về pháp luật",
+                            "twitter:card": "summary_large_image",
+                            "twitter:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                            "og:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                            "twitter:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                            "article:modified_time": "2026-07-01T07:36:38.000Z",
+                            "article:published_time": "2026-06-14T17:00:00.000Z",
+                            "google-site-verification": "LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw"
+                          },
+                          "source_files": [
+                            {
+                              "size": 10803242,
+                              "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                              "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf",
+                              "content_type": "application/pdf"
+                            },
+                            {
+                              "size": 35974,
+                              "file_name": "NQ 58.2026.docx",
+                              "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx",
+                              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            }
+                          ],
+                          "stored_files": [
+                            {
+                              "size": 10803242,
+                              "sha256": "4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681",
+                              "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                              "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf",
+                              "content_type": "application/pdf"
+                            },
+                            {
+                              "size": 35974,
+                              "sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                              "file_name": "NQ 58.2026.docx",
+                              "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx",
+                              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            },
+                            {
+                              "role": "normalized_markdown",
+                              "size": 67832,
+                              "sha256": "5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b",
+                              "file_name": "origin.md",
+                              "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md",
+                              "content_type": "text/markdown; charset=utf-8",
+                              "source_sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                              "source_file_name": "NQ 58.2026.docx",
+                              "source_storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx"
+                            }
+                          ],
+                          "search_job_id": "915126b6-9299-453a-b30c-93dd979a58e4",
+                          "discovery_method": "issued_date_search",
+                          "document_attributes": {
+                            "effTo": null,
+                            "docNum": "58/2026/NQ-HĐND",
+                            "docType": {
+                              "id": "044d941c-40de-45b9-ae84-51f5a730bfe0",
+                              "code": "NQ",
+                              "name": "Nghị quyết",
+                              "parentCode": "VBQPPL",
+                              "parentName": null
+                            },
+                            "effFrom": "2026-07-01T00:00:00",
+                            "effStatus": {
+                              "id": "1419f6be-4a15-44a7-97ac-ea042770a514",
+                              "code": "CHL",
+                              "name": "Còn hiệu lực",
+                              "parentCode": null,
+                              "parentName": null
+                            },
+                            "issueDate": "2026-06-15T00:00:00",
+                            "agencyName": "HĐND Thành phố Hà Nội"
+                          },
+                          "stored_files_refreshed": true
+                        },
+                        "exact_binding": {
+                          "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                          "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+                          "document_number": "58/2026/NQ-HĐND",
+                          "document_type": "Nghị quyết",
+                          "authority": "HĐND Thành phố Hà Nội",
+                          "provision_node_id": "chapter-ii-section-2-article-8-clause-2",
+                          "article": "8",
+                          "clause": "2",
+                          "point": null,
+                          "provenance": "stored_block_content_v1"
+                        }
+                      }
+                    ],
+                    "warnings": [
+                      {
+                        "code": "TEMPORAL_METADATA_INCOMPLETE",
+                        "message": "Effective dates are partly unspecified; legal applicability has not been evaluated.",
+                        "retrieval_chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc"
+                      }
+                    ],
+                    "error": null,
+                    "retrieved_at": "2026-12-01T13:43:15.640570Z",
+                    "consistency": "BEST_EFFORT",
+                    "strategy": "structured_exact_v1",
+                    "exact_binding": {
+                      "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                      "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+                      "document_number": "58/2026/NQ-HĐND",
+                      "document_type": "Nghị quyết",
+                      "authority": "HĐND Thành phố Hà Nội",
+                      "provision_node_id": "chapter-ii-section-2-article-8-clause-2",
+                      "article": "8",
+                      "clause": "2",
+                      "point": null,
+                      "provenance": "stored_block_content_v1"
+                    }
+                  }
+                ],
+                "status": "COMPLETED",
+                "completeness": "COMPLETE",
+                "evidence": [
+                  {
+                    "evidence": {
+                      "retrieval_chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+                      "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                      "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+                      "chunk_key": "legal-v2-block-000077-1",
+                      "content": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+                      "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+                      "hash_check": "MATCHED_STORED",
+                      "content_representation": "retrieval_chunk_content",
+                      "rank": 1,
+                      "raw_score": 1.0,
+                      "score_kind": "EXACT_MATCH",
+                      "retrieval_method": "bm25",
+                      "node_id": "chapter-ii-section-2-article-8-clause-2",
+                      "block_id": "block-000077",
+                      "chunk_type": "clause",
+                      "start_offset": 12544,
+                      "end_offset": 12737,
+                      "chunk_metadata": {
+                        "block_ids": [
+                          "block-000077"
+                        ],
+                        "breadcrumb": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2",
+                        "block_spans": [
+                          {
+                            "block_id": "block-000077",
+                            "content_end": 193,
+                            "content_start": 0
+                          }
+                        ],
+                        "context_block_ids": []
+                      },
+                      "source_id": "vbpl",
+                      "source_record_id": "f5a739a0-751b-11f1-8163-778390eda629",
+                      "source_snapshot_id": null,
+                      "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                      "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+                      "language": "vi",
+                      "issued_on": "2026-06-15",
+                      "effective_from": "2026-07-01",
+                      "effective_to": null,
+                      "effect_status_reported": "Còn hiệu lực",
+                      "usage_policy": "EXPERIMENTAL_ONLY",
+                      "source_metadata": {
+                        "json_ld": [
+                          {
+                            "url": "https://vbpl.vn",
+                            "name": "Cơ sở dữ liệu quốc gia về pháp luật",
+                            "@type": "Organization",
+                            "@context": "https://schema.org",
+                            "description": "Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam."
+                          },
+                          {
+                            "url": "https://vbpl.vn",
+                            "name": "CSDL quốc gia về pháp luật",
+                            "@type": "WebSite",
+                            "@context": "https://schema.org"
+                          },
+                          {
+                            "url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                            "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                            "@type": "Legislation",
+                            "@context": "https://schema.org",
+                            "keywords": "Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam",
+                            "inLanguage": "vi",
+                            "legislationDate": "2026-06-15T00:00:00",
+                            "legislationType": "Nghị quyết",
+                            "legislationPassedBy": {
+                              "name": "HĐND Thành phố Hà Nội",
+                              "@type": "Organization"
+                            },
+                            "legislationIdentifier": "58/2026/NQ-HĐND",
+                            "legislationLegalForce": "InForce",
+                            "legislationJurisdiction": "VN"
+                          },
+                          {
+                            "@type": "BreadcrumbList",
+                            "@context": "https://schema.org",
+                            "itemListElement": [
+                              {
+                                "item": "https://vbpl.vn",
+                                "name": "Trang chủ",
+                                "@type": "ListItem",
+                                "position": 1
+                              },
+                              {
+                                "item": "https://vbpl.vn/van-ban/dia-phuong",
+                                "name": "Văn bản địa phương",
+                                "@type": "ListItem",
+                                "position": 2
+                              },
+                              {
+                                "item": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                                "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                                "@type": "ListItem",
+                                "position": 3
+                              }
+                            ]
+                          }
+                        ],
+                        "meta_tags": {
+                          "og:url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                          "robots": "index, follow",
+                          "og:type": "article",
+                          "og:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                          "viewport": "width=device-width, initial-scale=1",
+                          "og:locale": "vi_VN",
+                          "description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                          "og:site_name": "CSDL quốc gia về pháp luật",
+                          "twitter:card": "summary_large_image",
+                          "twitter:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                          "og:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                          "twitter:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                          "article:modified_time": "2026-07-01T07:36:38.000Z",
+                          "article:published_time": "2026-06-14T17:00:00.000Z",
+                          "google-site-verification": "LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw"
+                        },
+                        "source_files": [
+                          {
+                            "size": 10803242,
+                            "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                            "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf",
+                            "content_type": "application/pdf"
+                          },
+                          {
+                            "size": 35974,
+                            "file_name": "NQ 58.2026.docx",
+                            "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx",
+                            "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                          }
+                        ],
+                        "stored_files": [
+                          {
+                            "size": 10803242,
+                            "sha256": "4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681",
+                            "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                            "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf",
+                            "content_type": "application/pdf"
+                          },
+                          {
+                            "size": 35974,
+                            "sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                            "file_name": "NQ 58.2026.docx",
+                            "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx",
+                            "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                          },
+                          {
+                            "role": "normalized_markdown",
+                            "size": 67832,
+                            "sha256": "5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b",
+                            "file_name": "origin.md",
+                            "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md",
+                            "content_type": "text/markdown; charset=utf-8",
+                            "source_sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                            "source_file_name": "NQ 58.2026.docx",
+                            "source_storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx"
+                          }
+                        ],
+                        "search_job_id": "915126b6-9299-453a-b30c-93dd979a58e4",
+                        "discovery_method": "issued_date_search",
+                        "document_attributes": {
+                          "effTo": null,
+                          "docNum": "58/2026/NQ-HĐND",
+                          "docType": {
+                            "id": "044d941c-40de-45b9-ae84-51f5a730bfe0",
+                            "code": "NQ",
+                            "name": "Nghị quyết",
+                            "parentCode": "VBQPPL",
+                            "parentName": null
+                          },
+                          "effFrom": "2026-07-01T00:00:00",
+                          "effStatus": {
+                            "id": "1419f6be-4a15-44a7-97ac-ea042770a514",
+                            "code": "CHL",
+                            "name": "Còn hiệu lực",
+                            "parentCode": null,
+                            "parentName": null
+                          },
+                          "issueDate": "2026-06-15T00:00:00",
+                          "agencyName": "HĐND Thành phố Hà Nội"
+                        },
+                        "stored_files_refreshed": true
+                      },
+                      "exact_binding": {
+                        "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                        "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+                        "document_number": "58/2026/NQ-HĐND",
+                        "document_type": "Nghị quyết",
+                        "authority": "HĐND Thành phố Hà Nội",
+                        "provision_node_id": "chapter-ii-section-2-article-8-clause-2",
+                        "article": "8",
+                        "clause": "2",
+                        "point": null,
+                        "provenance": "stored_block_content_v1"
+                      }
+                    },
+                    "occurrences": [
+                      {
+                        "subquery_index": 0,
+                        "response_index": 0,
+                        "query": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                        "request_id": "07806008-f8b9-4a63-813d-2fa1e3ef6285",
+                        "rank": 1,
+                        "raw_score": 1.0,
+                        "score_kind": "EXACT_MATCH",
+                        "issue_indices": [
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "warnings": [
+                  "TEMPORAL_METADATA_INCOMPLETE"
+                ],
+                "errors": [],
+                "skipped_subqueries": [],
+                "executed_searches": 1
+              }
+            }
+          ],
+          "issue_map": {
+            "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4": {
+              "issue_index": 0,
+              "text": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội."
+            }
+          },
+          "evidence_store": {
+            "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845": {
+              "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+              "native": {
+                "retrieval_chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+                "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+                "chunk_key": "legal-v2-block-000077-1",
+                "content": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+                "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+                "hash_check": "MATCHED_STORED",
+                "content_representation": "retrieval_chunk_content",
+                "node_id": "chapter-ii-section-2-article-8-clause-2",
+                "block_id": "block-000077",
+                "chunk_type": "clause",
+                "start_offset": 12544,
+                "end_offset": 12737,
+                "chunk_metadata": {
+                  "block_ids": [
+                    "block-000077"
+                  ],
+                  "breadcrumb": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2",
+                  "block_spans": [
+                    {
+                      "block_id": "block-000077",
+                      "content_end": 193,
+                      "content_start": 0
+                    }
+                  ],
+                  "context_block_ids": []
+                },
+                "source_id": "vbpl",
+                "source_record_id": "f5a739a0-751b-11f1-8163-778390eda629",
+                "source_snapshot_id": null,
+                "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+                "language": "vi",
+                "issued_on": "2026-06-15",
+                "effective_from": "2026-07-01",
+                "effective_to": null,
+                "effect_status_reported": "Còn hiệu lực",
+                "usage_policy": "EXPERIMENTAL_ONLY",
+                "source_metadata": {
+                  "json_ld": [
+                    {
+                      "url": "https://vbpl.vn",
+                      "name": "Cơ sở dữ liệu quốc gia về pháp luật",
+                      "@type": "Organization",
+                      "@context": "https://schema.org",
+                      "description": "Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam."
+                    },
+                    {
+                      "url": "https://vbpl.vn",
+                      "name": "CSDL quốc gia về pháp luật",
+                      "@type": "WebSite",
+                      "@context": "https://schema.org"
+                    },
+                    {
+                      "url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                      "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                      "@type": "Legislation",
+                      "@context": "https://schema.org",
+                      "keywords": "Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam",
+                      "inLanguage": "vi",
+                      "legislationDate": "2026-06-15T00:00:00",
+                      "legislationType": "Nghị quyết",
+                      "legislationPassedBy": {
+                        "name": "HĐND Thành phố Hà Nội",
+                        "@type": "Organization"
+                      },
+                      "legislationIdentifier": "58/2026/NQ-HĐND",
+                      "legislationLegalForce": "InForce",
+                      "legislationJurisdiction": "VN"
+                    },
+                    {
+                      "@type": "BreadcrumbList",
+                      "@context": "https://schema.org",
+                      "itemListElement": [
+                        {
+                          "item": "https://vbpl.vn",
+                          "name": "Trang chủ",
+                          "@type": "ListItem",
+                          "position": 1
+                        },
+                        {
+                          "item": "https://vbpl.vn/van-ban/dia-phuong",
+                          "name": "Văn bản địa phương",
+                          "@type": "ListItem",
+                          "position": 2
+                        },
+                        {
+                          "item": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                          "name": "Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội",
+                          "@type": "ListItem",
+                          "position": 3
+                        }
+                      ]
+                    }
+                  ],
+                  "meta_tags": {
+                    "og:url": "https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629",
+                    "robots": "index, follow",
+                    "og:type": "article",
+                    "og:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                    "viewport": "width=device-width, initial-scale=1",
+                    "og:locale": "vi_VN",
+                    "description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                    "og:site_name": "CSDL quốc gia về pháp luật",
+                    "twitter:card": "summary_large_image",
+                    "twitter:title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                    "og:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                    "twitter:description": "Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.",
+                    "article:modified_time": "2026-07-01T07:36:38.000Z",
+                    "article:published_time": "2026-06-14T17:00:00.000Z",
+                    "google-site-verification": "LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw"
+                  },
+                  "source_files": [
+                    {
+                      "size": 10803242,
+                      "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                      "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf",
+                      "content_type": "application/pdf"
+                    },
+                    {
+                      "size": 35974,
+                      "file_name": "NQ 58.2026.docx",
+                      "full_path": "f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx",
+                      "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    }
+                  ],
+                  "stored_files": [
+                    {
+                      "size": 10803242,
+                      "sha256": "4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681",
+                      "file_name": "NQ 58.2026 ngày 15.6.2026.pdf",
+                      "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf",
+                      "content_type": "application/pdf"
+                    },
+                    {
+                      "size": 35974,
+                      "sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                      "file_name": "NQ 58.2026.docx",
+                      "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx",
+                      "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    {
+                      "role": "normalized_markdown",
+                      "size": 67832,
+                      "sha256": "5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b",
+                      "file_name": "origin.md",
+                      "storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md",
+                      "content_type": "text/markdown; charset=utf-8",
+                      "source_sha256": "d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa",
+                      "source_file_name": "NQ 58.2026.docx",
+                      "source_storage_ref": "vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx"
+                    }
+                  ],
+                  "search_job_id": "915126b6-9299-453a-b30c-93dd979a58e4",
+                  "discovery_method": "issued_date_search",
+                  "document_attributes": {
+                    "effTo": null,
+                    "docNum": "58/2026/NQ-HĐND",
+                    "docType": {
+                      "id": "044d941c-40de-45b9-ae84-51f5a730bfe0",
+                      "code": "NQ",
+                      "name": "Nghị quyết",
+                      "parentCode": "VBQPPL",
+                      "parentName": null
+                    },
+                    "effFrom": "2026-07-01T00:00:00",
+                    "effStatus": {
+                      "id": "1419f6be-4a15-44a7-97ac-ea042770a514",
+                      "code": "CHL",
+                      "name": "Còn hiệu lực",
+                      "parentCode": null,
+                      "parentName": null
+                    },
+                    "issueDate": "2026-06-15T00:00:00",
+                    "agencyName": "HĐND Thành phố Hà Nội"
+                  },
+                  "stored_files_refreshed": true
+                },
+                "exact_binding": {
+                  "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                  "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+                  "document_number": "58/2026/NQ-HĐND",
+                  "document_type": "Nghị quyết",
+                  "authority": "HĐND Thành phố Hà Nội",
+                  "provision_node_id": "chapter-ii-section-2-article-8-clause-2",
+                  "article": "8",
+                  "clause": "2",
+                  "point": null,
+                  "provenance": "stored_block_content_v1"
+                }
+              },
+              "payload_content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+              "occurrences": [
+                {
+                  "round_id": "round-1",
+                  "round_index": 0,
+                  "group_index": 0,
+                  "occurrence_index": 0,
+                  "subquery_index": 0,
+                  "response_index": 0,
+                  "query": "Tra cứu khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+                  "request_id": "07806008-f8b9-4a63-813d-2fa1e3ef6285",
+                  "rank": 1,
+                  "raw_score": 1.0,
+                  "score_kind": "EXACT_MATCH",
+                  "retrieval_method": "bm25",
+                  "issue_indices": [
+                    0
+                  ],
+                  "issue_ids": [
+                    "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4"
+                  ]
+                }
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      }
+    },
+    "judge_result": {
+      "status": "SUFFICIENT",
+      "issue_checks": [
+        {
+          "issue_id": "I:a739eab18f30d5dd979f7cbaedfdd0b5fb8b1c8191115ef92a7899fc4ddd92c4",
+          "evidence_ids": [
+            "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845"
+          ],
+          "coverage": "full"
+        }
+      ],
+      "missing_items": [],
+      "next_queries": [],
+      "usable_evidence_ids": [
+        "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845"
+      ],
+      "explanation": "Chung nhat day du noi dung Khoản 2 Điều 8 Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội.",
+      "error_code": null
+    },
+    "telemetry": {
+      "prompt_version": "tillegal-judge-v1.0",
+      "model": "gemini-3.5-flash-lite",
+      "provider_mode": "live",
+      "provider_name": "gemini",
+      "provider_calls": 1,
+      "error_code": null,
+      "stage": "output",
+      "input_bytes": 8011,
+      "provider": {
+        "requested_model": "gemini-3.5-flash-lite",
+        "returned_model": "gemini-3.5-flash-lite",
+        "usage": {
+          "promptTokenCount": 2296,
+          "candidatesTokenCount": 322,
+          "totalTokenCount": 2618,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2296
+            }
+          ],
+          "serviceTier": "standard"
+        },
+        "stop_reason": "STOP",
+        "http_status": 200,
+        "latency_ms": 2280.436
+      },
+      "latency_ms": 2319.249
+    }
+  },
+  "verification_report": {
+    "schema_version": "verify-temporal-v1",
+    "binding": {
+      "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+      "draft_version": 1,
+      "as_of_date": "2026-12-01",
+      "summary_schema_version": "2",
+      "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
+      "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+      "policy_id": "tillegal-verify-expanded",
+      "policy_version": "1",
+      "codec_version": "typed-v1",
+      "context_schema_version": "verify-context-v1",
+      "context_pack_sha256": "dc9e70eb24b5675fb283aea5b5bf4af3e17f3f227133e7598f2c4c8ed18f8cb9",
+      "temporal_policy_version": "1",
+      "temporal_assessments_sha256": "cf220759638452738eebc620de52496d775fac53e13bdea7552f75a431da2e25"
+    },
+    "run_status": "COMPLETE",
+    "overall_status": "INSUFFICIENT_EVIDENCE",
+    "claim_reports": [
+      {
+        "claim_id": "C1",
+        "original_text": "Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử sản phẩm, dịch vụ đổi mới sáng tạo phải căn cứ vào nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt theo quy định.",
+        "original_citation_ids": [
+          "R1"
+        ],
+        "pairs": {
+          "R1": {
+            "original_citation": {
+              "citation_id": "R1",
+              "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+              "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+              "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+              "document_version_id": null,
+              "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+              "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+              "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+            },
+            "dimensions": {
+              "payload_integrity": {
+                "outcome": "PASS",
+                "reason_codes": [
+                  "NATIVE_BINDING_VALIDATED"
+                ],
+                "proof_ids": []
+              },
+              "source_identity": {
+                "outcome": "PASS",
+                "reason_codes": [
+                  "STORED_SOURCE_MATCH"
+                ],
+                "proof_ids": [
+                  "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+                ]
+              },
+              "citation_location": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+                ],
+                "proof_ids": []
+              },
+              "source_authority": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+                ],
+                "proof_ids": []
+              },
+              "evidence_completeness": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "NOT_INDEPENDENTLY_ESTABLISHED"
+                ],
+                "proof_ids": []
+              },
+              "temporal_validity": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "TEMPORAL_TRUSTED_EVIDENCE_MISSING"
+                ],
+                "proof_ids": []
+              },
+              "legal_version": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+                ],
+                "proof_ids": []
+              },
+              "applicability": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+                ],
+                "proof_ids": []
+              },
+              "execution": {
+                "outcome": "PASS",
+                "reason_codes": [
+                  "POLICY_STEPS_COMPLETED"
+                ],
+                "proof_ids": []
+              }
+            },
+            "semantic": {
+              "label": "PARTIALLY_SUPPORTED",
+              "explanation": "Claim bổ sung cụm từ \"sản phẩm, dịch vụ đổi mới sáng tạo\" vào vế \"sử dụng thử\", trong khi context gốc chỉ nêu chung là \"sử dụng thử\".",
+              "quotes": [
+                {
+                  "context_id": "R1:cited:0",
+                  "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                  "quote": "2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+                  "start": 192,
+                  "end": 385,
+                  "resolution": "RESOLVED",
+                  "context_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+                }
+              ],
+              "missing_conditions": []
+            },
+            "attribution_quality": "COMPLEMENTARY",
+            "verification_status": "INSUFFICIENT_EVIDENCE"
+          }
+        },
+        "joint": null,
+        "joint_derived_from_citation_id": "R1",
+        "content_supported": false,
+        "dimensions": {
+          "payload_integrity": {
+            "outcome": "PASS",
+            "reason_codes": [
+              "NATIVE_BINDING_VALIDATED"
+            ],
+            "proof_ids": []
+          },
+          "source_identity": {
+            "outcome": "PASS",
+            "reason_codes": [
+              "STORED_SOURCE_MATCH"
+            ],
+            "proof_ids": [
+              "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+            ]
+          },
+          "citation_location": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+            ],
+            "proof_ids": []
+          },
+          "source_authority": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+            ],
+            "proof_ids": []
+          },
+          "evidence_completeness": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "NOT_INDEPENDENTLY_ESTABLISHED"
+            ],
+            "proof_ids": []
+          },
+          "temporal_validity": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "TEMPORAL_TRUSTED_EVIDENCE_MISSING"
+            ],
+            "proof_ids": []
+          },
+          "legal_version": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+            ],
+            "proof_ids": []
+          },
+          "applicability": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+            ],
+            "proof_ids": []
+          },
+          "execution": {
+            "outcome": "PASS",
+            "reason_codes": [
+              "POLICY_STEPS_COMPLETED"
+            ],
+            "proof_ids": []
+          }
+        },
+        "verification_status": "INSUFFICIENT_EVIDENCE",
+        "execution": {
+          "execution_state": "COMPLETE",
+          "attempt_count": 1,
+          "user_supplied_fact_count": 0,
+          "ungrounded_fact_count": 0,
+          "provider_mode": "live",
+          "requested_model": "gemini-3.5-flash-lite",
+          "prompt_version": "verify-semantic-v1",
+          "returned_model": "gemini-3.5-flash-lite",
+          "usage": {
+            "promptTokenCount": 746,
+            "candidatesTokenCount": 218,
+            "totalTokenCount": 964,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 746
+              }
+            ],
+            "serviceTier": "standard"
+          },
+          "stop_reason": "STOP",
+          "http_status": 200,
+          "latency_ms": 1875.908,
+          "attempt": 5,
+          "estimated_cost_usd": 0.0007688,
+          "thinking_tokens": null,
+          "attempt_ids": [
+            5
+          ],
+          "latency_seconds": 1.876
+        },
+        "errors": []
+      }
+    ],
+    "context_manifest": [
+      {
+        "claim_id": "C1",
+        "context_id": "R1:cited:0",
+        "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+        "original_citation_ids": [
+          "R1"
+        ],
+        "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+        "structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+        "node_id": "chapter-ii-section-2-article-8-clause-2",
+        "block_id": null,
+        "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+        "text": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+        "sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+        "origin": "cited",
+        "representation": "retrieval_chunk_content",
+        "completeness": {
+          "outcome": "UNKNOWN",
+          "reason_codes": [
+            "LEGAL_CONTEXT_CLOSURE_UNPROVEN"
+          ],
+          "proof_ids": []
+        },
+        "truncated": false,
+        "snapshot_id": null,
+        "source_metadata_json": "{\"discovery_method\": \"issued_date_search\", \"document_attributes\": {\"agencyName\": \"HĐND Thành phố Hà Nội\", \"docNum\": \"58/2026/NQ-HĐND\", \"docType\": {\"code\": \"NQ\", \"id\": \"044d941c-40de-45b9-ae84-51f5a730bfe0\", \"name\": \"Nghị quyết\", \"parentCode\": \"VBQPPL\", \"parentName\": null}, \"effFrom\": \"2026-07-01T00:00:00\", \"effStatus\": {\"code\": \"CHL\", \"id\": \"1419f6be-4a15-44a7-97ac-ea042770a514\", \"name\": \"Còn hiệu lực\", \"parentCode\": null, \"parentName\": null}, \"effTo\": null, \"issueDate\": \"2026-06-15T00:00:00\"}, \"json_ld\": [{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"description\": \"Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam.\", \"name\": \"Cơ sở dữ liệu quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"WebSite\", \"name\": \"CSDL quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"Legislation\", \"inLanguage\": \"vi\", \"keywords\": \"Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam\", \"legislationDate\": \"2026-06-15T00:00:00\", \"legislationIdentifier\": \"58/2026/NQ-HĐND\", \"legislationJurisdiction\": \"VN\", \"legislationLegalForce\": \"InForce\", \"legislationPassedBy\": {\"@type\": \"Organization\", \"name\": \"HĐND Thành phố Hà Nội\"}, \"legislationType\": \"Nghị quyết\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\"}, {\"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn\", \"name\": \"Trang chủ\", \"position\": 1}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/dia-phuong\", \"name\": \"Văn bản địa phương\", \"position\": 2}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"position\": 3}]}], \"meta_tags\": {\"article:modified_time\": \"2026-07-01T07:36:38.000Z\", \"article:published_time\": \"2026-06-14T17:00:00.000Z\", \"description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"google-site-verification\": \"LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw\", \"og:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"og:locale\": \"vi_VN\", \"og:site_name\": \"CSDL quốc gia về pháp luật\", \"og:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"og:type\": \"article\", \"og:url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"robots\": \"index, follow\", \"twitter:card\": \"summary_large_image\", \"twitter:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"twitter:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"viewport\": \"width=device-width, initial-scale=1\"}, \"search_job_id\": \"915126b6-9299-453a-b30c-93dd979a58e4\", \"source_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf\", \"size\": 10803242}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx\", \"size\": 35974}], \"stored_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"sha256\": \"4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681\", \"size\": 10803242, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf\"}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"size\": 35974, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\"}, {\"content_type\": \"text/markdown; charset=utf-8\", \"file_name\": \"origin.md\", \"role\": \"normalized_markdown\", \"sha256\": \"5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b\", \"size\": 67832, \"source_file_name\": \"NQ 58.2026.docx\", \"source_sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"source_storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\", \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md\"}], \"stored_files_refreshed\": true}",
+        "chunk_metadata_json": "{\"block_ids\": [\"block-000077\"], \"block_spans\": [{\"block_id\": \"block-000077\", \"content_end\": 193, \"content_start\": 0}], \"breadcrumb\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2\", \"context_block_ids\": []}"
+      }
+    ],
+    "errors": [],
+    "execution": {
+      "mode": "live",
+      "verification_id": "context-a8eab5fbc53240f39674b54bb89eb9c3",
+      "cited_verification_id": "d85dde8472504f54ae29e6ed59f19577",
+      "expanded_verification_id": "expanded-6cc6226917184f60a2164be471265d9d",
+      "attempt_count": 1,
+      "semantic_invocations": 1,
+      "expanded_semantic_invocations": 0,
+      "latency_seconds": 3.772
+    },
+    "coverage": "STRUCTURED_CLAIMS",
+    "whole_response_verified": false,
+    "unreviewed_text_paths": [
+      "limitations",
+      "citations[*].title",
+      "issue_reports[*].issue_text"
+    ],
+    "cited_report": {
+      "schema_version": "verify-v1",
+      "binding": {
+        "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+        "draft_version": 1,
+        "as_of_date": "2026-12-01",
+        "summary_schema_version": "2",
+        "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
+        "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+        "policy_id": "tillegal-verify-strict",
+        "policy_version": "1",
+        "codec_version": "typed-v1"
+      },
+      "run_status": "COMPLETE",
+      "overall_status": "INSUFFICIENT_EVIDENCE",
+      "claim_reports": [
+        {
+          "claim_id": "C1",
+          "original_text": "Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử sản phẩm, dịch vụ đổi mới sáng tạo phải căn cứ vào nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt theo quy định.",
+          "original_citation_ids": [
+            "R1"
+          ],
+          "pairs": {
+            "R1": {
+              "original_citation": {
+                "citation_id": "R1",
+                "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+                "document_version_id": null,
+                "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+                "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+              },
+              "dimensions": {
+                "payload_integrity": {
+                  "outcome": "PASS",
+                  "reason_codes": [
+                    "NATIVE_BINDING_VALIDATED"
+                  ],
+                  "proof_ids": []
+                },
+                "source_identity": {
+                  "outcome": "PASS",
+                  "reason_codes": [
+                    "STORED_SOURCE_MATCH"
+                  ],
+                  "proof_ids": [
+                    "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+                  ]
+                },
+                "citation_location": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+                  ],
+                  "proof_ids": []
+                },
+                "source_authority": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+                  ],
+                  "proof_ids": []
+                },
+                "evidence_completeness": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "NOT_INDEPENDENTLY_ESTABLISHED"
+                  ],
+                  "proof_ids": []
+                },
+                "temporal_validity": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "TEMPORAL_METADATA_NOT_COMPLETE_PROOF"
+                  ],
+                  "proof_ids": []
+                },
+                "legal_version": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+                  ],
+                  "proof_ids": []
+                },
+                "applicability": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+                  ],
+                  "proof_ids": []
+                },
+                "execution": {
+                  "outcome": "PASS",
+                  "reason_codes": [
+                    "POLICY_STEPS_COMPLETED"
+                  ],
+                  "proof_ids": []
+                }
+              },
+              "semantic": {
+                "label": "PARTIALLY_SUPPORTED",
+                "explanation": "Claim bổ sung cụm từ \"sản phẩm, dịch vụ đổi mới sáng tạo\" vào vế \"sử dụng thử\", trong khi context gốc chỉ nêu chung là \"sử dụng thử\".",
+                "quotes": [
+                  {
+                    "context_id": "R1:cited:0",
+                    "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                    "quote": "2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+                    "start": 192,
+                    "end": 385,
+                    "resolution": "RESOLVED",
+                    "context_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+                  }
+                ],
+                "missing_conditions": []
+              },
+              "attribution_quality": "COMPLEMENTARY",
+              "verification_status": "INSUFFICIENT_EVIDENCE"
+            }
+          },
+          "joint": null,
+          "joint_derived_from_citation_id": "R1",
+          "content_supported": false,
+          "dimensions": {
+            "payload_integrity": {
+              "outcome": "PASS",
+              "reason_codes": [
+                "NATIVE_BINDING_VALIDATED"
+              ],
+              "proof_ids": []
+            },
+            "source_identity": {
+              "outcome": "PASS",
+              "reason_codes": [
+                "STORED_SOURCE_MATCH"
+              ],
+              "proof_ids": [
+                "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+              ]
+            },
+            "citation_location": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+              ],
+              "proof_ids": []
+            },
+            "source_authority": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+              ],
+              "proof_ids": []
+            },
+            "evidence_completeness": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "NOT_INDEPENDENTLY_ESTABLISHED"
+              ],
+              "proof_ids": []
+            },
+            "temporal_validity": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "TEMPORAL_METADATA_NOT_COMPLETE_PROOF"
+              ],
+              "proof_ids": []
+            },
+            "legal_version": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+              ],
+              "proof_ids": []
+            },
+            "applicability": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+              ],
+              "proof_ids": []
+            },
+            "execution": {
+              "outcome": "PASS",
+              "reason_codes": [
+                "POLICY_STEPS_COMPLETED"
+              ],
+              "proof_ids": []
+            }
+          },
+          "verification_status": "INSUFFICIENT_EVIDENCE",
+          "execution": {
+            "execution_state": "COMPLETE",
+            "attempt_count": 1,
+            "user_supplied_fact_count": 0,
+            "ungrounded_fact_count": 0,
+            "provider_mode": "live",
+            "requested_model": "gemini-3.5-flash-lite",
+            "prompt_version": "verify-semantic-v1",
+            "returned_model": "gemini-3.5-flash-lite",
+            "usage": {
+              "promptTokenCount": 746,
+              "candidatesTokenCount": 218,
+              "totalTokenCount": 964,
+              "promptTokensDetails": [
+                {
+                  "modality": "TEXT",
+                  "tokenCount": 746
+                }
+              ],
+              "serviceTier": "standard"
+            },
+            "stop_reason": "STOP",
+            "http_status": 200,
+            "latency_ms": 1875.908,
+            "attempt": 5,
+            "estimated_cost_usd": 0.0007688,
+            "thinking_tokens": null,
+            "attempt_ids": [
+              5
+            ],
+            "latency_seconds": 1.876
+          },
+          "errors": []
+        }
+      ],
+      "context_manifest": [
+        {
+          "claim_id": "C1",
+          "context_id": "R1:cited:0",
+          "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+          "original_citation_ids": [
+            "R1"
+          ],
+          "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+          "structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+          "node_id": "chapter-ii-section-2-article-8-clause-2",
+          "block_id": null,
+          "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+          "text": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+          "sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+          "origin": "cited",
+          "representation": "retrieval_chunk_content",
+          "completeness": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "LEGAL_CONTEXT_CLOSURE_UNPROVEN"
+            ],
+            "proof_ids": []
+          },
+          "truncated": false,
+          "snapshot_id": null,
+          "source_metadata_json": "{\"discovery_method\": \"issued_date_search\", \"document_attributes\": {\"agencyName\": \"HĐND Thành phố Hà Nội\", \"docNum\": \"58/2026/NQ-HĐND\", \"docType\": {\"code\": \"NQ\", \"id\": \"044d941c-40de-45b9-ae84-51f5a730bfe0\", \"name\": \"Nghị quyết\", \"parentCode\": \"VBQPPL\", \"parentName\": null}, \"effFrom\": \"2026-07-01T00:00:00\", \"effStatus\": {\"code\": \"CHL\", \"id\": \"1419f6be-4a15-44a7-97ac-ea042770a514\", \"name\": \"Còn hiệu lực\", \"parentCode\": null, \"parentName\": null}, \"effTo\": null, \"issueDate\": \"2026-06-15T00:00:00\"}, \"json_ld\": [{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"description\": \"Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam.\", \"name\": \"Cơ sở dữ liệu quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"WebSite\", \"name\": \"CSDL quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"Legislation\", \"inLanguage\": \"vi\", \"keywords\": \"Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam\", \"legislationDate\": \"2026-06-15T00:00:00\", \"legislationIdentifier\": \"58/2026/NQ-HĐND\", \"legislationJurisdiction\": \"VN\", \"legislationLegalForce\": \"InForce\", \"legislationPassedBy\": {\"@type\": \"Organization\", \"name\": \"HĐND Thành phố Hà Nội\"}, \"legislationType\": \"Nghị quyết\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\"}, {\"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn\", \"name\": \"Trang chủ\", \"position\": 1}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/dia-phuong\", \"name\": \"Văn bản địa phương\", \"position\": 2}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"position\": 3}]}], \"meta_tags\": {\"article:modified_time\": \"2026-07-01T07:36:38.000Z\", \"article:published_time\": \"2026-06-14T17:00:00.000Z\", \"description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"google-site-verification\": \"LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw\", \"og:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"og:locale\": \"vi_VN\", \"og:site_name\": \"CSDL quốc gia về pháp luật\", \"og:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"og:type\": \"article\", \"og:url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"robots\": \"index, follow\", \"twitter:card\": \"summary_large_image\", \"twitter:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"twitter:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"viewport\": \"width=device-width, initial-scale=1\"}, \"search_job_id\": \"915126b6-9299-453a-b30c-93dd979a58e4\", \"source_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf\", \"size\": 10803242}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx\", \"size\": 35974}], \"stored_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"sha256\": \"4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681\", \"size\": 10803242, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf\"}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"size\": 35974, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\"}, {\"content_type\": \"text/markdown; charset=utf-8\", \"file_name\": \"origin.md\", \"role\": \"normalized_markdown\", \"sha256\": \"5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b\", \"size\": 67832, \"source_file_name\": \"NQ 58.2026.docx\", \"source_sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"source_storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\", \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md\"}], \"stored_files_refreshed\": true}",
+          "chunk_metadata_json": "{\"block_ids\": [\"block-000077\"], \"block_spans\": [{\"block_id\": \"block-000077\", \"content_end\": 193, \"content_start\": 0}], \"breadcrumb\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2\", \"context_block_ids\": []}"
+        }
+      ],
+      "errors": [],
+      "execution": {
+        "mode": "live",
+        "attempt_count": 1,
+        "verification_id": "d85dde8472504f54ae29e6ed59f19577",
+        "semantic_invocations": 1,
+        "latency_seconds": 3.276
+      },
+      "coverage": "STRUCTURED_CLAIMS",
+      "whole_response_verified": false,
+      "unreviewed_text_paths": [
+        "limitations",
+        "citations[*].title",
+        "issue_reports[*].issue_text"
+      ]
+    },
+    "context_pack": {
+      "schema_version": "verify-context-v1",
+      "base_binding": {
+        "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+        "draft_version": 1,
+        "as_of_date": "2026-12-01",
+        "summary_schema_version": "2",
+        "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
+        "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+        "policy_id": "tillegal-verify-strict",
+        "policy_version": "1",
+        "codec_version": "typed-v1"
+      },
+      "config": {
+        "max_context_chars": 12000,
+        "max_candidates_per_citation": 128,
+        "max_expansions_per_citation": 2,
+        "max_semantic_calls": 10,
+        "max_claims": 10,
+        "max_citations": 4,
+        "max_pack_bytes": 2000000
+      },
+      "cited_contexts": [
+        {
+          "claim_id": "C1",
+          "context_id": "C1:R1:cited:E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+          "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+          "original_citation_ids": [
+            "R1"
+          ],
+          "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+          "structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+          "node_id": "chapter-ii-section-2-article-8-clause-2",
+          "block_id": "block-000077",
+          "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+          "text": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+          "sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+          "origin": "cited",
+          "representation": "retrieval_chunk_content",
+          "completeness": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "LEGAL_CONTEXT_CLOSURE_UNPROVEN"
+            ],
+            "proof_ids": []
+          },
+          "truncated": false,
+          "snapshot_id": null,
+          "source_metadata_json": "{\"discovery_method\": \"issued_date_search\", \"document_attributes\": {\"agencyName\": \"HĐND Thành phố Hà Nội\", \"docNum\": \"58/2026/NQ-HĐND\", \"docType\": {\"code\": \"NQ\", \"id\": \"044d941c-40de-45b9-ae84-51f5a730bfe0\", \"name\": \"Nghị quyết\", \"parentCode\": \"VBQPPL\", \"parentName\": null}, \"effFrom\": \"2026-07-01T00:00:00\", \"effStatus\": {\"code\": \"CHL\", \"id\": \"1419f6be-4a15-44a7-97ac-ea042770a514\", \"name\": \"Còn hiệu lực\", \"parentCode\": null, \"parentName\": null}, \"effTo\": null, \"issueDate\": \"2026-06-15T00:00:00\"}, \"json_ld\": [{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"description\": \"Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam.\", \"name\": \"Cơ sở dữ liệu quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"WebSite\", \"name\": \"CSDL quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"Legislation\", \"inLanguage\": \"vi\", \"keywords\": \"Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam\", \"legislationDate\": \"2026-06-15T00:00:00\", \"legislationIdentifier\": \"58/2026/NQ-HĐND\", \"legislationJurisdiction\": \"VN\", \"legislationLegalForce\": \"InForce\", \"legislationPassedBy\": {\"@type\": \"Organization\", \"name\": \"HĐND Thành phố Hà Nội\"}, \"legislationType\": \"Nghị quyết\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\"}, {\"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn\", \"name\": \"Trang chủ\", \"position\": 1}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/dia-phuong\", \"name\": \"Văn bản địa phương\", \"position\": 2}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"position\": 3}]}], \"meta_tags\": {\"article:modified_time\": \"2026-07-01T07:36:38.000Z\", \"article:published_time\": \"2026-06-14T17:00:00.000Z\", \"description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"google-site-verification\": \"LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw\", \"og:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"og:locale\": \"vi_VN\", \"og:site_name\": \"CSDL quốc gia về pháp luật\", \"og:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"og:type\": \"article\", \"og:url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"robots\": \"index, follow\", \"twitter:card\": \"summary_large_image\", \"twitter:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"twitter:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"viewport\": \"width=device-width, initial-scale=1\"}, \"search_job_id\": \"915126b6-9299-453a-b30c-93dd979a58e4\", \"source_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf\", \"size\": 10803242}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx\", \"size\": 35974}], \"stored_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"sha256\": \"4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681\", \"size\": 10803242, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf\"}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"size\": 35974, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\"}, {\"content_type\": \"text/markdown; charset=utf-8\", \"file_name\": \"origin.md\", \"role\": \"normalized_markdown\", \"sha256\": \"5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b\", \"size\": 67832, \"source_file_name\": \"NQ 58.2026.docx\", \"source_sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"source_storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\", \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md\"}], \"stored_files_refreshed\": true}",
+          "chunk_metadata_json": "{\"block_ids\": [\"block-000077\"], \"block_spans\": [{\"block_id\": \"block-000077\", \"content_end\": 193, \"content_start\": 0}], \"breadcrumb\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2\", \"context_block_ids\": []}"
+        }
+      ],
+      "candidates": [],
+      "diagnostics": []
+    },
+    "expanded_claim_reports": [
+      {
+        "claim_id": "C1",
+        "status": "NOT_EVALUATED",
+        "reason_code": "NO_ELIGIBLE_CONTEXT",
+        "pairs": {},
+        "joint": null,
+        "content_supported": null,
+        "context_selection_complete": true,
+        "execution": {
+          "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+          "verification_id": "expanded-6cc6226917184f60a2164be471265d9d",
+          "claim_id": "C1",
+          "semantic_invocations": 0,
+          "attempt_count": 0,
+          "attempt_ids": []
+        },
+        "errors": []
+      }
+    ],
+    "base_report": {
+      "schema_version": "verify-expanded-v1",
+      "binding": {
+        "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+        "draft_version": 1,
+        "as_of_date": "2026-12-01",
+        "summary_schema_version": "2",
+        "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
+        "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+        "policy_id": "tillegal-verify-expanded",
+        "policy_version": "1",
+        "codec_version": "typed-v1",
+        "context_schema_version": "verify-context-v1",
+        "context_pack_sha256": "dc9e70eb24b5675fb283aea5b5bf4af3e17f3f227133e7598f2c4c8ed18f8cb9"
+      },
+      "run_status": "COMPLETE",
+      "overall_status": "INSUFFICIENT_EVIDENCE",
+      "claim_reports": [
+        {
+          "claim_id": "C1",
+          "original_text": "Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử sản phẩm, dịch vụ đổi mới sáng tạo phải căn cứ vào nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt theo quy định.",
+          "original_citation_ids": [
+            "R1"
+          ],
+          "pairs": {
+            "R1": {
+              "original_citation": {
+                "citation_id": "R1",
+                "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+                "document_version_id": null,
+                "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+                "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+              },
+              "dimensions": {
+                "payload_integrity": {
+                  "outcome": "PASS",
+                  "reason_codes": [
+                    "NATIVE_BINDING_VALIDATED"
+                  ],
+                  "proof_ids": []
+                },
+                "source_identity": {
+                  "outcome": "PASS",
+                  "reason_codes": [
+                    "STORED_SOURCE_MATCH"
+                  ],
+                  "proof_ids": [
+                    "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+                  ]
+                },
+                "citation_location": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+                  ],
+                  "proof_ids": []
+                },
+                "source_authority": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+                  ],
+                  "proof_ids": []
+                },
+                "evidence_completeness": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "NOT_INDEPENDENTLY_ESTABLISHED"
+                  ],
+                  "proof_ids": []
+                },
+                "temporal_validity": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "TEMPORAL_METADATA_NOT_COMPLETE_PROOF"
+                  ],
+                  "proof_ids": []
+                },
+                "legal_version": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+                  ],
+                  "proof_ids": []
+                },
+                "applicability": {
+                  "outcome": "UNKNOWN",
+                  "reason_codes": [
+                    "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+                  ],
+                  "proof_ids": []
+                },
+                "execution": {
+                  "outcome": "PASS",
+                  "reason_codes": [
+                    "POLICY_STEPS_COMPLETED"
+                  ],
+                  "proof_ids": []
+                }
+              },
+              "semantic": {
+                "label": "PARTIALLY_SUPPORTED",
+                "explanation": "Claim bổ sung cụm từ \"sản phẩm, dịch vụ đổi mới sáng tạo\" vào vế \"sử dụng thử\", trong khi context gốc chỉ nêu chung là \"sử dụng thử\".",
+                "quotes": [
+                  {
+                    "context_id": "R1:cited:0",
+                    "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                    "quote": "2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+                    "start": 192,
+                    "end": 385,
+                    "resolution": "RESOLVED",
+                    "context_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+                  }
+                ],
+                "missing_conditions": []
+              },
+              "attribution_quality": "COMPLEMENTARY",
+              "verification_status": "INSUFFICIENT_EVIDENCE"
+            }
+          },
+          "joint": null,
+          "joint_derived_from_citation_id": "R1",
+          "content_supported": false,
+          "dimensions": {
+            "payload_integrity": {
+              "outcome": "PASS",
+              "reason_codes": [
+                "NATIVE_BINDING_VALIDATED"
+              ],
+              "proof_ids": []
+            },
+            "source_identity": {
+              "outcome": "PASS",
+              "reason_codes": [
+                "STORED_SOURCE_MATCH"
+              ],
+              "proof_ids": [
+                "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+              ]
+            },
+            "citation_location": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+              ],
+              "proof_ids": []
+            },
+            "source_authority": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+              ],
+              "proof_ids": []
+            },
+            "evidence_completeness": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "NOT_INDEPENDENTLY_ESTABLISHED"
+              ],
+              "proof_ids": []
+            },
+            "temporal_validity": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "TEMPORAL_METADATA_NOT_COMPLETE_PROOF"
+              ],
+              "proof_ids": []
+            },
+            "legal_version": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+              ],
+              "proof_ids": []
+            },
+            "applicability": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+              ],
+              "proof_ids": []
+            },
+            "execution": {
+              "outcome": "PASS",
+              "reason_codes": [
+                "POLICY_STEPS_COMPLETED"
+              ],
+              "proof_ids": []
+            }
+          },
+          "verification_status": "INSUFFICIENT_EVIDENCE",
+          "execution": {
+            "execution_state": "COMPLETE",
+            "attempt_count": 1,
+            "user_supplied_fact_count": 0,
+            "ungrounded_fact_count": 0,
+            "provider_mode": "live",
+            "requested_model": "gemini-3.5-flash-lite",
+            "prompt_version": "verify-semantic-v1",
+            "returned_model": "gemini-3.5-flash-lite",
+            "usage": {
+              "promptTokenCount": 746,
+              "candidatesTokenCount": 218,
+              "totalTokenCount": 964,
+              "promptTokensDetails": [
+                {
+                  "modality": "TEXT",
+                  "tokenCount": 746
+                }
+              ],
+              "serviceTier": "standard"
+            },
+            "stop_reason": "STOP",
+            "http_status": 200,
+            "latency_ms": 1875.908,
+            "attempt": 5,
+            "estimated_cost_usd": 0.0007688,
+            "thinking_tokens": null,
+            "attempt_ids": [
+              5
+            ],
+            "latency_seconds": 1.876
+          },
+          "errors": []
+        }
+      ],
+      "context_manifest": [
+        {
+          "claim_id": "C1",
+          "context_id": "R1:cited:0",
+          "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+          "original_citation_ids": [
+            "R1"
+          ],
+          "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+          "structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+          "node_id": "chapter-ii-section-2-article-8-clause-2",
+          "block_id": null,
+          "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+          "text": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+          "sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+          "origin": "cited",
+          "representation": "retrieval_chunk_content",
+          "completeness": {
+            "outcome": "UNKNOWN",
+            "reason_codes": [
+              "LEGAL_CONTEXT_CLOSURE_UNPROVEN"
+            ],
+            "proof_ids": []
+          },
+          "truncated": false,
+          "snapshot_id": null,
+          "source_metadata_json": "{\"discovery_method\": \"issued_date_search\", \"document_attributes\": {\"agencyName\": \"HĐND Thành phố Hà Nội\", \"docNum\": \"58/2026/NQ-HĐND\", \"docType\": {\"code\": \"NQ\", \"id\": \"044d941c-40de-45b9-ae84-51f5a730bfe0\", \"name\": \"Nghị quyết\", \"parentCode\": \"VBQPPL\", \"parentName\": null}, \"effFrom\": \"2026-07-01T00:00:00\", \"effStatus\": {\"code\": \"CHL\", \"id\": \"1419f6be-4a15-44a7-97ac-ea042770a514\", \"name\": \"Còn hiệu lực\", \"parentCode\": null, \"parentName\": null}, \"effTo\": null, \"issueDate\": \"2026-06-15T00:00:00\"}, \"json_ld\": [{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"description\": \"Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam.\", \"name\": \"Cơ sở dữ liệu quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"WebSite\", \"name\": \"CSDL quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"Legislation\", \"inLanguage\": \"vi\", \"keywords\": \"Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam\", \"legislationDate\": \"2026-06-15T00:00:00\", \"legislationIdentifier\": \"58/2026/NQ-HĐND\", \"legislationJurisdiction\": \"VN\", \"legislationLegalForce\": \"InForce\", \"legislationPassedBy\": {\"@type\": \"Organization\", \"name\": \"HĐND Thành phố Hà Nội\"}, \"legislationType\": \"Nghị quyết\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\"}, {\"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn\", \"name\": \"Trang chủ\", \"position\": 1}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/dia-phuong\", \"name\": \"Văn bản địa phương\", \"position\": 2}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"position\": 3}]}], \"meta_tags\": {\"article:modified_time\": \"2026-07-01T07:36:38.000Z\", \"article:published_time\": \"2026-06-14T17:00:00.000Z\", \"description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"google-site-verification\": \"LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw\", \"og:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"og:locale\": \"vi_VN\", \"og:site_name\": \"CSDL quốc gia về pháp luật\", \"og:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"og:type\": \"article\", \"og:url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"robots\": \"index, follow\", \"twitter:card\": \"summary_large_image\", \"twitter:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"twitter:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"viewport\": \"width=device-width, initial-scale=1\"}, \"search_job_id\": \"915126b6-9299-453a-b30c-93dd979a58e4\", \"source_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf\", \"size\": 10803242}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx\", \"size\": 35974}], \"stored_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"sha256\": \"4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681\", \"size\": 10803242, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf\"}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"size\": 35974, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\"}, {\"content_type\": \"text/markdown; charset=utf-8\", \"file_name\": \"origin.md\", \"role\": \"normalized_markdown\", \"sha256\": \"5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b\", \"size\": 67832, \"source_file_name\": \"NQ 58.2026.docx\", \"source_sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"source_storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\", \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md\"}], \"stored_files_refreshed\": true}",
+          "chunk_metadata_json": "{\"block_ids\": [\"block-000077\"], \"block_spans\": [{\"block_id\": \"block-000077\", \"content_end\": 193, \"content_start\": 0}], \"breadcrumb\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2\", \"context_block_ids\": []}"
+        }
+      ],
+      "errors": [],
+      "execution": {
+        "mode": "live",
+        "verification_id": "context-a8eab5fbc53240f39674b54bb89eb9c3",
+        "cited_verification_id": "d85dde8472504f54ae29e6ed59f19577",
+        "expanded_verification_id": "expanded-6cc6226917184f60a2164be471265d9d",
+        "attempt_count": 1,
+        "semantic_invocations": 1,
+        "expanded_semantic_invocations": 0,
+        "latency_seconds": 3.772
+      },
+      "coverage": "STRUCTURED_CLAIMS",
+      "whole_response_verified": false,
+      "unreviewed_text_paths": [
+        "limitations",
+        "citations[*].title",
+        "issue_reports[*].issue_text"
+      ],
+      "cited_report": {
+        "schema_version": "verify-v1",
+        "binding": {
+          "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+          "draft_version": 1,
+          "as_of_date": "2026-12-01",
+          "summary_schema_version": "2",
+          "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
+          "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+          "policy_id": "tillegal-verify-strict",
+          "policy_version": "1",
+          "codec_version": "typed-v1"
+        },
+        "run_status": "COMPLETE",
+        "overall_status": "INSUFFICIENT_EVIDENCE",
+        "claim_reports": [
+          {
+            "claim_id": "C1",
+            "original_text": "Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử sản phẩm, dịch vụ đổi mới sáng tạo phải căn cứ vào nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt theo quy định.",
+            "original_citation_ids": [
+              "R1"
+            ],
+            "pairs": {
+              "R1": {
+                "original_citation": {
+                  "citation_id": "R1",
+                  "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                  "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+                  "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+                  "document_version_id": null,
+                  "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+                  "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+                  "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+                },
+                "dimensions": {
+                  "payload_integrity": {
+                    "outcome": "PASS",
+                    "reason_codes": [
+                      "NATIVE_BINDING_VALIDATED"
+                    ],
+                    "proof_ids": []
+                  },
+                  "source_identity": {
+                    "outcome": "PASS",
+                    "reason_codes": [
+                      "STORED_SOURCE_MATCH"
+                    ],
+                    "proof_ids": [
+                      "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+                    ]
+                  },
+                  "citation_location": {
+                    "outcome": "UNKNOWN",
+                    "reason_codes": [
+                      "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+                    ],
+                    "proof_ids": []
+                  },
+                  "source_authority": {
+                    "outcome": "UNKNOWN",
+                    "reason_codes": [
+                      "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+                    ],
+                    "proof_ids": []
+                  },
+                  "evidence_completeness": {
+                    "outcome": "UNKNOWN",
+                    "reason_codes": [
+                      "NOT_INDEPENDENTLY_ESTABLISHED"
+                    ],
+                    "proof_ids": []
+                  },
+                  "temporal_validity": {
+                    "outcome": "UNKNOWN",
+                    "reason_codes": [
+                      "TEMPORAL_METADATA_NOT_COMPLETE_PROOF"
+                    ],
+                    "proof_ids": []
+                  },
+                  "legal_version": {
+                    "outcome": "UNKNOWN",
+                    "reason_codes": [
+                      "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+                    ],
+                    "proof_ids": []
+                  },
+                  "applicability": {
+                    "outcome": "UNKNOWN",
+                    "reason_codes": [
+                      "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+                    ],
+                    "proof_ids": []
+                  },
+                  "execution": {
+                    "outcome": "PASS",
+                    "reason_codes": [
+                      "POLICY_STEPS_COMPLETED"
+                    ],
+                    "proof_ids": []
+                  }
+                },
+                "semantic": {
+                  "label": "PARTIALLY_SUPPORTED",
+                  "explanation": "Claim bổ sung cụm từ \"sản phẩm, dịch vụ đổi mới sáng tạo\" vào vế \"sử dụng thử\", trong khi context gốc chỉ nêu chung là \"sử dụng thử\".",
+                  "quotes": [
+                    {
+                      "context_id": "R1:cited:0",
+                      "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+                      "quote": "2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+                      "start": 192,
+                      "end": 385,
+                      "resolution": "RESOLVED",
+                      "context_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f"
+                    }
+                  ],
+                  "missing_conditions": []
+                },
+                "attribution_quality": "COMPLEMENTARY",
+                "verification_status": "INSUFFICIENT_EVIDENCE"
+              }
+            },
+            "joint": null,
+            "joint_derived_from_citation_id": "R1",
+            "content_supported": false,
+            "dimensions": {
+              "payload_integrity": {
+                "outcome": "PASS",
+                "reason_codes": [
+                  "NATIVE_BINDING_VALIDATED"
+                ],
+                "proof_ids": []
+              },
+              "source_identity": {
+                "outcome": "PASS",
+                "reason_codes": [
+                  "STORED_SOURCE_MATCH"
+                ],
+                "proof_ids": [
+                  "7afb5011-7b81-43f2-b77d-d1f48e2761cb"
+                ]
+              },
+              "citation_location": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "PARSER_LOCATION_ONLY_NOT_CANONICAL_LEGAL_PROOF"
+                ],
+                "proof_ids": []
+              },
+              "source_authority": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "AUTHENTICITY_NOT_PROVEN_BY_URL_OR_UUID"
+                ],
+                "proof_ids": []
+              },
+              "evidence_completeness": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "NOT_INDEPENDENTLY_ESTABLISHED"
+                ],
+                "proof_ids": []
+              },
+              "temporal_validity": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "TEMPORAL_METADATA_NOT_COMPLETE_PROOF"
+                ],
+                "proof_ids": []
+              },
+              "legal_version": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "LEGAL_VERSION_LINEAGE_UNAVAILABLE"
+                ],
+                "proof_ids": []
+              },
+              "applicability": {
+                "outcome": "UNKNOWN",
+                "reason_codes": [
+                  "USER_FACTS_NOT_INDEPENDENTLY_VERIFIED"
+                ],
+                "proof_ids": []
+              },
+              "execution": {
+                "outcome": "PASS",
+                "reason_codes": [
+                  "POLICY_STEPS_COMPLETED"
+                ],
+                "proof_ids": []
+              }
+            },
+            "verification_status": "INSUFFICIENT_EVIDENCE",
+            "execution": {
+              "execution_state": "COMPLETE",
+              "attempt_count": 1,
+              "user_supplied_fact_count": 0,
+              "ungrounded_fact_count": 0,
+              "provider_mode": "live",
+              "requested_model": "gemini-3.5-flash-lite",
+              "prompt_version": "verify-semantic-v1",
+              "returned_model": "gemini-3.5-flash-lite",
+              "usage": {
+                "promptTokenCount": 746,
+                "candidatesTokenCount": 218,
+                "totalTokenCount": 964,
+                "promptTokensDetails": [
+                  {
+                    "modality": "TEXT",
+                    "tokenCount": 746
+                  }
+                ],
+                "serviceTier": "standard"
+              },
+              "stop_reason": "STOP",
+              "http_status": 200,
+              "latency_ms": 1875.908,
+              "attempt": 5,
+              "estimated_cost_usd": 0.0007688,
+              "thinking_tokens": null,
+              "attempt_ids": [
+                5
+              ],
+              "latency_seconds": 1.876
+            },
+            "errors": []
+          }
+        ],
+        "context_manifest": [
+          {
+            "claim_id": "C1",
+            "context_id": "R1:cited:0",
+            "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+            "original_citation_ids": [
+              "R1"
+            ],
+            "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+            "structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+            "node_id": "chapter-ii-section-2-article-8-clause-2",
+            "block_id": null,
+            "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+            "text": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+            "sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+            "origin": "cited",
+            "representation": "retrieval_chunk_content",
+            "completeness": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "LEGAL_CONTEXT_CLOSURE_UNPROVEN"
+              ],
+              "proof_ids": []
+            },
+            "truncated": false,
+            "snapshot_id": null,
+            "source_metadata_json": "{\"discovery_method\": \"issued_date_search\", \"document_attributes\": {\"agencyName\": \"HĐND Thành phố Hà Nội\", \"docNum\": \"58/2026/NQ-HĐND\", \"docType\": {\"code\": \"NQ\", \"id\": \"044d941c-40de-45b9-ae84-51f5a730bfe0\", \"name\": \"Nghị quyết\", \"parentCode\": \"VBQPPL\", \"parentName\": null}, \"effFrom\": \"2026-07-01T00:00:00\", \"effStatus\": {\"code\": \"CHL\", \"id\": \"1419f6be-4a15-44a7-97ac-ea042770a514\", \"name\": \"Còn hiệu lực\", \"parentCode\": null, \"parentName\": null}, \"effTo\": null, \"issueDate\": \"2026-06-15T00:00:00\"}, \"json_ld\": [{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"description\": \"Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam.\", \"name\": \"Cơ sở dữ liệu quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"WebSite\", \"name\": \"CSDL quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"Legislation\", \"inLanguage\": \"vi\", \"keywords\": \"Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam\", \"legislationDate\": \"2026-06-15T00:00:00\", \"legislationIdentifier\": \"58/2026/NQ-HĐND\", \"legislationJurisdiction\": \"VN\", \"legislationLegalForce\": \"InForce\", \"legislationPassedBy\": {\"@type\": \"Organization\", \"name\": \"HĐND Thành phố Hà Nội\"}, \"legislationType\": \"Nghị quyết\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\"}, {\"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn\", \"name\": \"Trang chủ\", \"position\": 1}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/dia-phuong\", \"name\": \"Văn bản địa phương\", \"position\": 2}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"position\": 3}]}], \"meta_tags\": {\"article:modified_time\": \"2026-07-01T07:36:38.000Z\", \"article:published_time\": \"2026-06-14T17:00:00.000Z\", \"description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"google-site-verification\": \"LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw\", \"og:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"og:locale\": \"vi_VN\", \"og:site_name\": \"CSDL quốc gia về pháp luật\", \"og:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"og:type\": \"article\", \"og:url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"robots\": \"index, follow\", \"twitter:card\": \"summary_large_image\", \"twitter:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"twitter:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"viewport\": \"width=device-width, initial-scale=1\"}, \"search_job_id\": \"915126b6-9299-453a-b30c-93dd979a58e4\", \"source_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf\", \"size\": 10803242}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx\", \"size\": 35974}], \"stored_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"sha256\": \"4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681\", \"size\": 10803242, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf\"}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"size\": 35974, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\"}, {\"content_type\": \"text/markdown; charset=utf-8\", \"file_name\": \"origin.md\", \"role\": \"normalized_markdown\", \"sha256\": \"5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b\", \"size\": 67832, \"source_file_name\": \"NQ 58.2026.docx\", \"source_sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"source_storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\", \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md\"}], \"stored_files_refreshed\": true}",
+            "chunk_metadata_json": "{\"block_ids\": [\"block-000077\"], \"block_spans\": [{\"block_id\": \"block-000077\", \"content_end\": 193, \"content_start\": 0}], \"breadcrumb\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2\", \"context_block_ids\": []}"
+          }
+        ],
+        "errors": [],
+        "execution": {
+          "mode": "live",
+          "attempt_count": 1,
+          "verification_id": "d85dde8472504f54ae29e6ed59f19577",
+          "semantic_invocations": 1,
+          "latency_seconds": 3.276
+        },
+        "coverage": "STRUCTURED_CLAIMS",
+        "whole_response_verified": false,
+        "unreviewed_text_paths": [
+          "limitations",
+          "citations[*].title",
+          "issue_reports[*].issue_text"
+        ]
+      },
+      "context_pack": {
+        "schema_version": "verify-context-v1",
+        "base_binding": {
+          "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+          "draft_version": 1,
+          "as_of_date": "2026-12-01",
+          "summary_schema_version": "2",
+          "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
+          "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+          "policy_id": "tillegal-verify-strict",
+          "policy_version": "1",
+          "codec_version": "typed-v1"
+        },
+        "config": {
+          "max_context_chars": 12000,
+          "max_candidates_per_citation": 128,
+          "max_expansions_per_citation": 2,
+          "max_semantic_calls": 10,
+          "max_claims": 10,
+          "max_citations": 4,
+          "max_pack_bytes": 2000000
+        },
+        "cited_contexts": [
+          {
+            "claim_id": "C1",
+            "context_id": "C1:R1:cited:E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+            "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+            "original_citation_ids": [
+              "R1"
+            ],
+            "source_document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+            "structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+            "node_id": "chapter-ii-section-2-article-8-clause-2",
+            "block_id": "block-000077",
+            "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+            "text": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2 > 2. Việc đặt hàng, giao nhiệm vụ, mua sắm hoặc sử dụng thử phải căn cứ nhu cầu của Thành phố, kết quả thử nghiệm, yêu cầu kỹ thuật, khả năng ứng dụng và dự toán được cấp có thẩm quyền phê duyệt.",
+            "sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+            "origin": "cited",
+            "representation": "retrieval_chunk_content",
+            "completeness": {
+              "outcome": "UNKNOWN",
+              "reason_codes": [
+                "LEGAL_CONTEXT_CLOSURE_UNPROVEN"
+              ],
+              "proof_ids": []
+            },
+            "truncated": false,
+            "snapshot_id": null,
+            "source_metadata_json": "{\"discovery_method\": \"issued_date_search\", \"document_attributes\": {\"agencyName\": \"HĐND Thành phố Hà Nội\", \"docNum\": \"58/2026/NQ-HĐND\", \"docType\": {\"code\": \"NQ\", \"id\": \"044d941c-40de-45b9-ae84-51f5a730bfe0\", \"name\": \"Nghị quyết\", \"parentCode\": \"VBQPPL\", \"parentName\": null}, \"effFrom\": \"2026-07-01T00:00:00\", \"effStatus\": {\"code\": \"CHL\", \"id\": \"1419f6be-4a15-44a7-97ac-ea042770a514\", \"name\": \"Còn hiệu lực\", \"parentCode\": null, \"parentName\": null}, \"effTo\": null, \"issueDate\": \"2026-06-15T00:00:00\"}, \"json_ld\": [{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"description\": \"Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam.\", \"name\": \"Cơ sở dữ liệu quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"WebSite\", \"name\": \"CSDL quốc gia về pháp luật\", \"url\": \"https://vbpl.vn\"}, {\"@context\": \"https://schema.org\", \"@type\": \"Legislation\", \"inLanguage\": \"vi\", \"keywords\": \"Nghị quyết, Sở hữu trí tuệ, HĐND Thành phố Hà Nội, văn bản pháp luật, pháp luật Việt Nam\", \"legislationDate\": \"2026-06-15T00:00:00\", \"legislationIdentifier\": \"58/2026/NQ-HĐND\", \"legislationJurisdiction\": \"VN\", \"legislationLegalForce\": \"InForce\", \"legislationPassedBy\": {\"@type\": \"Organization\", \"name\": \"HĐND Thành phố Hà Nội\"}, \"legislationType\": \"Nghị quyết\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\"}, {\"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn\", \"name\": \"Trang chủ\", \"position\": 1}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/dia-phuong\", \"name\": \"Văn bản địa phương\", \"position\": 2}, {\"@type\": \"ListItem\", \"item\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"name\": \"Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội\", \"position\": 3}]}], \"meta_tags\": {\"article:modified_time\": \"2026-07-01T07:36:38.000Z\", \"article:published_time\": \"2026-06-14T17:00:00.000Z\", \"description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"google-site-verification\": \"LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw\", \"og:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"og:locale\": \"vi_VN\", \"og:site_name\": \"CSDL quốc gia về pháp luật\", \"og:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"og:type\": \"article\", \"og:url\": \"https://vbpl.vn/van-ban/chi-tiet/nghi-quyet-so-58-2026-nq-hdnd-quy-dinh-chinh-sach-phat-trien-khoi-nghiep-sang-tao-doi-moi-sang-tao-bao-ve-quyen-so-huu-tri-tue-tren-dia-ban-thanh-pho-ha-noi--f5a739a0-751b-11f1-8163-778390eda629\", \"robots\": \"index, follow\", \"twitter:card\": \"summary_large_image\", \"twitter:description\": \"Tra cứu Nghị quyết 58/2026/NQ-HĐND, Nghị quyết số 58/2026/NQ-HĐND Quy định chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội. Xem toàn văn và hiệu lực.\", \"twitter:title\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội\", \"viewport\": \"width=device-width, initial-scale=1\"}, \"search_job_id\": \"915126b6-9299-453a-b30c-93dd979a58e4\", \"source_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026 ngày 15.6.2026.pdf\", \"size\": 10803242}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"full_path\": \"f5a739a0-751b-11f1-8163-778390eda629/NQ 58.2026.docx\", \"size\": 35974}], \"stored_files\": [{\"content_type\": \"application/pdf\", \"file_name\": \"NQ 58.2026 ngày 15.6.2026.pdf\", \"sha256\": \"4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681\", \"size\": 10803242, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/4e86a2facca51042068188d0e34e7cf044a7a2b2b90797a0cd5c985a504db681/origin.pdf\"}, {\"content_type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \"file_name\": \"NQ 58.2026.docx\", \"sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"size\": 35974, \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\"}, {\"content_type\": \"text/markdown; charset=utf-8\", \"file_name\": \"origin.md\", \"role\": \"normalized_markdown\", \"sha256\": \"5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b\", \"size\": 67832, \"source_file_name\": \"NQ 58.2026.docx\", \"source_sha256\": \"d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa\", \"source_storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/d7ff24dc97aa7952647f6091bbbdb189f1daf02afe29a99b7a779ca4b0f7fffa/origin.docx\", \"storage_ref\": \"vbpl-raw/vbpl/f5a739a0-751b-11f1-8163-778390eda629/5b505428bfece132aa46c49e1aa2d379df8dde6823a50bcf0e9b0aed6e20eb0b/origin.md\"}], \"stored_files_refreshed\": true}",
+            "chunk_metadata_json": "{\"block_ids\": [\"block-000077\"], \"block_spans\": [{\"block_id\": \"block-000077\", \"content_end\": 193, \"content_start\": 0}], \"breadcrumb\": \"Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương II > Mục 2. PHÁT TRIỂN ĐỔI MỚI SÁNG TẠO > Điều 8: Đặt hàng, giao nhiệm vụ, mua sắm sản phẩm, dịch vụ đổi mới sáng tạo > Khoản 2\", \"context_block_ids\": []}"
+          }
+        ],
+        "candidates": [],
+        "diagnostics": []
+      },
+      "expanded_claim_reports": [
+        {
+          "claim_id": "C1",
+          "status": "NOT_EVALUATED",
+          "reason_code": "NO_ELIGIBLE_CONTEXT",
+          "pairs": {},
+          "joint": null,
+          "content_supported": null,
+          "context_selection_complete": true,
+          "execution": {
+            "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+            "verification_id": "expanded-6cc6226917184f60a2164be471265d9d",
+            "claim_id": "C1",
+            "semantic_invocations": 0,
+            "attempt_count": 0,
+            "attempt_ids": []
+          },
+          "errors": []
+        }
+      ]
+    },
+    "temporal_assessments": [
+      {
+        "target": {
+          "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
+          "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
+          "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+          "as_of_date": "2026-12-01",
+          "claim_id": "C1",
+          "citation_id": "R1",
+          "evidence_id": "E:b7f4ad8ef0274ebea57201469e532255ede02d133b6104e4cb3a84168e39c845",
+          "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+          "chunk_id": "9dda6e1c-fe60-41b7-ab61-af9e61c733dc",
+          "content_sha256": "65c63c37426a0709791bfd81a8b85b5a135cb42bd845547ea68d62481bdeed7f",
+          "snapshot_id": null
+        },
+        "metadata_comparison": "UNKNOWN",
+        "metadata": {
+          "issued_on": "2026-06-15",
+          "effective_from": "2026-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "reported_assessment": {
+            "source_reported_status": "ACTIVE",
+            "status_at_requested_date": "UNKNOWN",
+            "observed_on": null,
+            "as_of_date": "2026-12-01",
+            "basis": "REPORTED_METADATA_ONLY",
+            "independently_verified": false,
+            "reason_codes": [
+              "REPORTED_STATUS_NOT_HISTORICAL_TIMELINE",
+              "EFFECTIVE_TO_NOT_CONFIRMED",
+              "NO_HISTORICAL_STATUS_TIMELINE"
+            ]
+          },
+          "effect_status_as_of_date": null
+        },
+        "diagnostics": [
+          "REPORTED_STATUS_NOT_HISTORICAL_TIMELINE",
+          "EFFECTIVE_TO_NOT_CONFIRMED",
+          "SOURCE_SNAPSHOT_ID_UNKNOWN"
+        ],
+        "temporal_validity": {
+          "outcome": "UNKNOWN",
+          "reason_codes": [
+            "TEMPORAL_TRUSTED_EVIDENCE_MISSING"
+          ],
+          "proof_ids": []
+        },
+        "proof": null
+      }
+    ]
+  }
+}
