@@ -132,6 +132,8 @@ def test_unit_bootstrap_preserves_backend_configuration(mode):
         "hybrid_config": hybrid,
         "rerank_config": rerank,
         "timeout_seconds": 30,
+        "connect_timeout_seconds": 5,
+        "read_timeout_seconds": 25,
     }
 
 

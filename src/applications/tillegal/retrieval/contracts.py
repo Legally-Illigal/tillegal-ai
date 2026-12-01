@@ -2,7 +2,8 @@
 
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Literal, Self
+from hashlib import sha256
+from typing import ClassVar, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator, model_validator
@@ -62,6 +63,35 @@ class RetrievalWarning(ContractModel):
     retrieval_chunk_id: UUID | None = None
 
 
+EXACT_LOOKUP_INDEX = "structured-provision-v1"
+
+
+class ExactBinding(ContractModel):
+    """Resolved locator bound to one source structure in the reader's snapshot."""
+
+    source_document_id: UUID
+    document_structure_id: UUID
+    document_number: StrictStr = Field(pattern=r"^\d+/(?:19|20)\d{2}/[^\s/]+$")
+    document_type: StrictStr = Field(min_length=1)
+    authority: StrictStr | None
+    provision_node_id: StrictStr = Field(min_length=1)
+    article: StrictStr = Field(pattern=r"^\d+[a-zđ]?$")
+    clause: StrictStr | None = Field(default=None, pattern=r"^\d+[a-zđ]?$")
+    point: StrictStr | None = Field(default=None, pattern=r"^(?:\d+[a-zđ]?|[a-zđ])$")
+    provenance: Literal["stored_block_content_v1"] = "stored_block_content_v1"
+
+    @model_validator(mode="after")
+    def validate_locator(self) -> Self:
+        for value in (self.document_type, self.provision_node_id, self.authority):
+            if value is not None and not value.strip():
+                raise ValueError("blank exact lookup identity")
+        if not self.source_document_id.int or not self.document_structure_id.int:
+            raise ValueError("missing exact lookup source identity")
+        if self.point is not None and self.clause is None:
+            raise ValueError("point requires a clause")
+        return self
+
+
 class UnifiedEvidence(ContractModel):
     """Stored chunk text, which may include breadcrumbs; never a verified raw quote."""
 
@@ -75,7 +105,7 @@ class UnifiedEvidence(ContractModel):
     content_representation: Literal["retrieval_chunk_content"] = "retrieval_chunk_content"
     rank: StrictInt = Field(ge=1)
     raw_score: float
-    score_kind: Literal["BM25", "COSINE_SIMILARITY", "RRF"]
+    score_kind: Literal["BM25", "COSINE_SIMILARITY", "RRF", "EXACT_MATCH"]
     retrieval_method: RetrievalMode
     node_id: str | None
     block_id: str | None
@@ -95,13 +125,28 @@ class UnifiedEvidence(ContractModel):
     effect_status_reported: str | None
     usage_policy: str = Field(min_length=1)
     source_metadata: dict[str, object]
+    exact_binding: ExactBinding | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def validate_semantics(self) -> Self:
         expected = {RetrievalMode.BM25: "BM25", RetrievalMode.DENSE: "COSINE_SIMILARITY", RetrievalMode.HYBRID: "RRF"}[
             self.retrieval_method
         ]
-        if self.score_kind != expected:
+        if self.score_kind == "EXACT_MATCH":
+            binding = self.exact_binding
+            if (
+                binding is None
+                or binding.source_document_id != self.source_document_id
+                or binding.document_structure_id != self.document_structure_id
+                or not self.retrieval_chunk_id.int
+                or not (self.node_id or "").strip()
+                or not (self.block_id or "").strip()
+                or self.raw_score != 1.0
+                or self.hash_check != "MATCHED_STORED"
+                or sha256(self.content.encode("utf-8")).hexdigest() != self.content_sha256
+            ):
+                raise ValueError("exact evidence requires verified stored content, source and locator")
+        elif self.score_kind != expected or self.exact_binding is not None:
             raise ValueError("score kind must match retrieval method")
         if not self.content.strip() or not self.title.strip() or not self.usage_policy.strip():
             raise ValueError("content, title and usage policy must not be blank")
@@ -111,6 +156,7 @@ class UnifiedEvidence(ContractModel):
 
 
 class RetrievalResponse(ContractModel):
+    _structured: ClassVar[bool] = False
     schema_version: Literal["1"] = "1"
     request_id: UUID
     query: str
@@ -130,6 +176,10 @@ class RetrievalResponse(ContractModel):
 
     @model_validator(mode="after")
     def validate_outcome(self) -> Self:
+        if self._structured != (self.selected_index_name == EXACT_LOOKUP_INDEX):
+            raise ValueError("structured lookup requires its response type and index marker")
+        if any((item.score_kind == "EXACT_MATCH") != self._structured for item in self.evidence):
+            raise ValueError("structured and ranked response evidence cannot be interchanged")
         if self.status == "OK" and (not self.evidence or self.error is not None):
             raise ValueError("OK requires evidence and no error")
         if self.status == "NO_MATCH" and (self.evidence or self.error is not None):
@@ -146,4 +196,29 @@ class RetrievalResponse(ContractModel):
                 raise ValueError("evidence rank/method mismatch")
         if self.retrieved_at.utcoffset() is None:
             raise ValueError("retrieved_at requires a timezone")
+        return self
+
+
+class ExactLookupResponse(RetrievalResponse):
+    """The index marker names the structured resolver, never a ranked index."""
+
+    _structured: ClassVar[bool] = True
+    strategy: Literal["structured_exact_v1"]
+    selected_index_name: Literal["structured-provision-v1"]
+    index: None
+    exact_binding: ExactBinding | None = None
+
+    @model_validator(mode="after")
+    def validate_binding(self) -> Self:
+        if self.status == "NO_MATCH" or (self.status == "OK") != (self.exact_binding is not None):
+            raise ValueError("structured lookup requires either a bound success or explicit failure")
+        for item in self.evidence:
+            if item.exact_binding != self.exact_binding:
+                raise ValueError("structured response and evidence binding differ")
+            if (
+                item.usage_policy not in self.allowed_usage_policies
+                or (item.effective_from is not None and item.effective_from > self.as_of_date)
+                or (item.effective_to is not None and item.effective_to < self.as_of_date)
+            ):
+                raise ValueError("structured evidence violates eligibility")
         return self

@@ -15,6 +15,8 @@ def create_supabase_client(settings: SupabaseSettings, *, http_client: httpx.Cli
 
     if http_client is not None:
         return create_client(
-            str(settings.url), api_key.get_secret_value(), options=SyncClientOptions(httpx_client=http_client),
+            str(settings.url),
+            api_key.get_secret_value(),
+            options=SyncClientOptions(httpx_client=http_client),
         )
     return create_client(str(settings.url), api_key.get_secret_value())

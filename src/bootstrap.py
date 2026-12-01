@@ -49,13 +49,29 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
             from src.integrations.database.repositories.sparse_retrieval_repository import SparseRetrievalRepository
 
             client = application.state.supabase_client
+            import httpx
+
+            from src.application.services.exact_lookup import ExactLookup
+            from src.integrations.database.repositories.exact_lookup_repository import ExactLookupRepository
+            from src.integrations.database.supabase.project_identity import check_exact_database_identity
+
+            profile = app_settings.orchestrator
+            transport = getattr(client.postgrest, "session", None)
+            if transport is not None:
+                transport.timeout = httpx.Timeout(
+                    profile.retrieval_read_timeout_seconds, connect=profile.retrieval_connect_timeout_seconds
+                )
+            dsn = app_settings.supabase.database_url
+            check_exact_database_identity(app_settings.supabase.url, dsn)
             retrieval_service = RetrievalService(
                 SparseRetrievalRepository(client),
                 ChunkRepository(client),
                 SourceDocumentRepository(client),
                 SparseIndexRepository(client),
                 tokenize_sparse_text,
-                timeout_seconds=30,
+                exact_lookup=ExactLookup(ExactLookupRepository(dsn)) if dsn else None,
+                timeout_seconds=profile.retrieval_timeout_seconds,
+                candidate_prefilter_cap=True,
             )
         application.state.chat_service = ChatService(
             app_settings, factory=chat_factory, retrieval_service=retrieval_service

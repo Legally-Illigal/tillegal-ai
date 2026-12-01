@@ -1,0 +1,3764 @@
+{
+  "tables": {
+    "source_documents": [
+      {
+        "id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "source_id": "vbpl",
+        "source_record_id": "2c94ef50-d982-11f1-9be0-b9342de7fef9",
+        "source_snapshot_id": null,
+        "document_number": "103/2026/QĐ-UBND",
+        "title": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ",
+        "document_type": "Quyết định",
+        "issuing_authority": "UBND Thành phố Cần Thơ",
+        "language": "vi",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-dinh-tieu-chi-bao-dam-yeu-cau-phong-chong-thien-tai-trong-su-dung-cong-trinh-nha-o-thuoc-quyen-so-huu-cua-ho-gia-dinh-ca-nhan-tren-dia-ban-thanh-pho-can-tho--2c94ef50-d982-11f1-9be0-b9342de7fef9",
+        "raw_content_format": null,
+        "issued_on": "2026-11-05",
+        "effective_from": "2026-11-16",
+        "effective_to": null,
+        "effect_status_reported": "Chưa có hiệu lực",
+        "raw_file_sha256": "4187cb878d6d06234d9f395f5bc5938a698f38df455ce014646eefbc280a47c3",
+        "raw_content_sha256": null,
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "collected_at": "2026-11-14T08:20:45.461467+00:00",
+        "created_at": "2026-11-14T08:20:45.694019+00:00",
+        "updated_at": "2026-11-14T08:20:45.694019+00:00",
+        "raw_metadata": {
+          "json_ld": [
+            {
+              "url": "https://vbpl.vn",
+              "name": "Cơ sở dữ liệu quốc gia về pháp luật",
+              "@type": "Organization",
+              "@context": "https://schema.org",
+              "description": "Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam."
+            },
+            {
+              "url": "https://vbpl.vn",
+              "name": "CSDL quốc gia về pháp luật",
+              "@type": "WebSite",
+              "@context": "https://schema.org"
+            },
+            {
+              "url": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-dinh-tieu-chi-bao-dam-yeu-cau-phong-chong-thien-tai-trong-su-dung-cong-trinh-nha-o-thuoc-quyen-so-huu-cua-ho-gia-dinh-ca-nhan-tren-dia-ban-thanh-pho-can-tho--2c94ef50-d982-11f1-9be0-b9342de7fef9",
+              "name": "Quyết định số 103/2026/QĐ-UBND Ban hành Quy định tiêu chí bảo đảm yêu cầu phòng, chống thiên tai trong sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ",
+              "@type": "Legislation",
+              "@context": "https://schema.org",
+              "keywords": "Quyết định, Phòng, chống thiên tai, UBND Thành phố Cần Thơ, văn bản pháp luật, pháp luật Việt Nam",
+              "inLanguage": "vi",
+              "legislationDate": "2026-11-05T00:00:00",
+              "legislationType": "Quyết định",
+              "legislationPassedBy": {
+                "name": "UBND Thành phố Cần Thơ",
+                "@type": "Organization"
+              },
+              "legislationIdentifier": "103/2026/QĐ-UBND",
+              "legislationLegalForce": "InForce",
+              "legislationJurisdiction": "VN"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@context": "https://schema.org",
+              "itemListElement": [
+                {
+                  "item": "https://vbpl.vn",
+                  "name": "Trang chủ",
+                  "@type": "ListItem",
+                  "position": 1
+                },
+                {
+                  "item": "https://vbpl.vn/van-ban/dia-phuong",
+                  "name": "Văn bản địa phương",
+                  "@type": "ListItem",
+                  "position": 2
+                },
+                {
+                  "item": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-dinh-tieu-chi-bao-dam-yeu-cau-phong-chong-thien-tai-trong-su-dung-cong-trinh-nha-o-thuoc-quyen-so-huu-cua-ho-gia-dinh-ca-nhan-tren-dia-ban-thanh-pho-can-tho--2c94ef50-d982-11f1-9be0-b9342de7fef9",
+                  "name": "Quyết định số 103/2026/QĐ-UBND Ban hành Quy định tiêu chí bảo đảm yêu cầu phòng, chống thiên tai trong sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ",
+                  "@type": "ListItem",
+                  "position": 3
+                }
+              ]
+            }
+          ],
+          "meta_tags": {
+            "og:url": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-dinh-tieu-chi-bao-dam-yeu-cau-phong-chong-thien-tai-trong-su-dung-cong-trinh-nha-o-thuoc-quyen-so-huu-cua-ho-gia-dinh-ca-nhan-tren-dia-ban-thanh-pho-can-tho--2c94ef50-d982-11f1-9be0-b9342de7fef9",
+            "robots": "index, follow",
+            "og:type": "article",
+            "og:title": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ",
+            "viewport": "width=device-width, initial-scale=1",
+            "og:locale": "vi_VN",
+            "description": "Tra cứu Quyết định 103/2026/QĐ-UBND, Quyết định số 103/2026/QĐ-UBND Ban hành Quy định tiêu chí bảo đảm yêu cầu phòng, chống thiên tai trong sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ. Xem toàn văn và hiệu lực.",
+            "og:site_name": "CSDL quốc gia về pháp luật",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ",
+            "og:description": "Tra cứu Quyết định 103/2026/QĐ-UBND, Quyết định số 103/2026/QĐ-UBND Ban hành Quy định tiêu chí bảo đảm yêu cầu phòng, chống thiên tai trong sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ. Xem toàn văn và hiệu lực.",
+            "twitter:description": "Tra cứu Quyết định 103/2026/QĐ-UBND, Quyết định số 103/2026/QĐ-UBND Ban hành Quy định tiêu chí bảo đảm yêu cầu phòng, chống thiên tai trong sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ. Xem toàn văn và hiệu lực.",
+            "article:modified_time": "2026-11-10T06:14:51.000Z",
+            "article:published_time": "2026-11-04T17:00:00.000Z",
+            "google-site-verification": "LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw"
+          },
+          "sitemap_url": "https://vbpl.vn/sitemap/13.xml",
+          "source_files": [
+            {
+              "size": 32083,
+              "file_name": "Quy dinh - kem theo QD 103.2026.QD.UBND.docx",
+              "full_path": "2c94ef50-d982-11f1-9be0-b9342de7fef9/Quy dinh - kem theo QD 103.2026.QD.UBND.docx",
+              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            {
+              "size": 474746,
+              "file_name": "Quy dinh - kem theo QD 103.2026.QD.UBND.pdf",
+              "full_path": "2c94ef50-d982-11f1-9be0-b9342de7fef9/Quy dinh - kem theo QD 103.2026.QD.UBND.pdf",
+              "content_type": "application/pdf"
+            },
+            {
+              "size": 27862,
+              "file_name": "Quyet dinh 103.2026.QD.UBND.docx",
+              "full_path": "2c94ef50-d982-11f1-9be0-b9342de7fef9/Quyet dinh 103.2026.QD.UBND.docx",
+              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            {
+              "size": 865193,
+              "file_name": "Quyet dinh 103.2026.QD.UBND.pdf",
+              "full_path": "2c94ef50-d982-11f1-9be0-b9342de7fef9/Quyet dinh 103.2026.QD.UBND.pdf",
+              "content_type": "application/pdf"
+            }
+          ],
+          "stored_files": [
+            {
+              "size": 32083,
+              "sha256": "fb93a975966dc0cb514e26dd2d005dddda97b6d80a22eb5dcd3db378a760b781",
+              "file_name": "Quy dinh - kem theo QD 103.2026.QD.UBND.docx",
+              "storage_ref": "vbpl-raw/vbpl/2c94ef50-d982-11f1-9be0-b9342de7fef9/fb93a975966dc0cb514e26dd2d005dddda97b6d80a22eb5dcd3db378a760b781/origin.docx",
+              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            {
+              "size": 474746,
+              "sha256": "4187cb878d6d06234d9f395f5bc5938a698f38df455ce014646eefbc280a47c3",
+              "file_name": "Quy dinh - kem theo QD 103.2026.QD.UBND.pdf",
+              "storage_ref": "vbpl-raw/vbpl/2c94ef50-d982-11f1-9be0-b9342de7fef9/4187cb878d6d06234d9f395f5bc5938a698f38df455ce014646eefbc280a47c3/origin.pdf",
+              "content_type": "application/pdf"
+            },
+            {
+              "size": 27862,
+              "sha256": "bc709ad16c532acdc3a10375bd5d6060b419491ff4da4341605455795e32dcd0",
+              "file_name": "Quyet dinh 103.2026.QD.UBND.docx",
+              "storage_ref": "vbpl-raw/vbpl/2c94ef50-d982-11f1-9be0-b9342de7fef9/bc709ad16c532acdc3a10375bd5d6060b419491ff4da4341605455795e32dcd0/origin.docx",
+              "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            {
+              "size": 865193,
+              "sha256": "3a9f4b42050bae153e8418e02cfd799bc7b5cb88dd027c1845bfd8667992b269",
+              "file_name": "Quyet dinh 103.2026.QD.UBND.pdf",
+              "storage_ref": "vbpl-raw/vbpl/2c94ef50-d982-11f1-9be0-b9342de7fef9/3a9f4b42050bae153e8418e02cfd799bc7b5cb88dd027c1845bfd8667992b269/origin.pdf",
+              "content_type": "application/pdf"
+            },
+            {
+              "role": "normalized_markdown",
+              "size": 17099,
+              "sha256": "6d08c4cc8fbba7ab2937a2bfdf816d1291c4a22d6eff8808fea24b774111d9db",
+              "file_name": "origin.md",
+              "storage_ref": "vbpl-raw/vbpl/2c94ef50-d982-11f1-9be0-b9342de7fef9/6d08c4cc8fbba7ab2937a2bfdf816d1291c4a22d6eff8808fea24b774111d9db/origin.md",
+              "content_type": "text/markdown; charset=utf-8",
+              "source_sha256": "fb93a975966dc0cb514e26dd2d005dddda97b6d80a22eb5dcd3db378a760b781",
+              "source_file_name": "Quy dinh - kem theo QD 103.2026.QD.UBND.docx",
+              "source_storage_ref": "vbpl-raw/vbpl/2c94ef50-d982-11f1-9be0-b9342de7fef9/fb93a975966dc0cb514e26dd2d005dddda97b6d80a22eb5dcd3db378a760b781/origin.docx"
+            }
+          ],
+          "sitemap_lastmod": "2026-11-10",
+          "document_attributes": {
+            "effTo": null,
+            "docNum": "103/2026/QĐ-UBND",
+            "docType": {
+              "id": "0a5362e8-cdca-436e-96cd-979598df3b16",
+              "code": "QĐ",
+              "name": "Quyết định",
+              "parentCode": "VBQPPL",
+              "parentName": null
+            },
+            "effFrom": "2026-11-16T00:00:00",
+            "effStatus": {
+              "id": "dc434caf-9223-40de-a759-d4f2e3f7b06f",
+              "code": "CCHL",
+              "name": "Chưa có hiệu lực",
+              "parentCode": null,
+              "parentName": null
+            },
+            "issueDate": "2026-11-05T00:00:00",
+            "agencyName": "UBND Thành phố Cần Thơ"
+          },
+          "stored_files_refreshed": true
+        }
+      },
+      {
+        "id": "0ec7ac3b-f0fb-4da6-9192-b01a8819796a",
+        "source_id": "vbpl",
+        "source_record_id": "9a71d090-dca9-11f1-a543-374c827d58f9",
+        "source_snapshot_id": null,
+        "document_number": "103/2026/QĐ-UBND",
+        "title": "Quyết định 103/2026/QĐ-UBND của UBND Tỉnh Lâm Đồng",
+        "document_type": "Quyết định",
+        "issuing_authority": "UBND Tỉnh Lâm Đồng",
+        "language": "vi",
+        "source_url": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-che-quan-ly-hoat-dong-thong-tin-doi-ngoai-tren-dia-ban-tinh-lam-dong--9a71d090-dca9-11f1-a543-374c827d58f9",
+        "raw_content_format": null,
+        "issued_on": "2026-11-06",
+        "effective_from": "2026-11-20",
+        "effective_to": null,
+        "effect_status_reported": "Chưa có hiệu lực",
+        "raw_file_sha256": "fd1230c3c19469d054e0eb38474c50f6b6df170a5c9f5fa9d42dd7724fb2e292",
+        "raw_content_sha256": null,
+        "usage_policy": "EXPERIMENTAL_ONLY",
+        "collected_at": "2026-11-14T08:20:42.510625+00:00",
+        "created_at": "2026-11-14T08:20:42.746393+00:00",
+        "updated_at": "2026-11-14T08:20:42.746393+00:00",
+        "raw_metadata": {
+          "json_ld": [
+            {
+              "url": "https://vbpl.vn",
+              "name": "Cơ sở dữ liệu quốc gia về pháp luật",
+              "@type": "Organization",
+              "@context": "https://schema.org",
+              "description": "Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp, cung cấp thông tin đầy đủ, chính xác về văn bản pháp luật Việt Nam."
+            },
+            {
+              "url": "https://vbpl.vn",
+              "name": "CSDL quốc gia về pháp luật",
+              "@type": "WebSite",
+              "@context": "https://schema.org"
+            },
+            {
+              "url": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-che-quan-ly-hoat-dong-thong-tin-doi-ngoai-tren-dia-ban-tinh-lam-dong--9a71d090-dca9-11f1-a543-374c827d58f9",
+              "name": "Quyết định số 103/2026/QĐ-UBND Ban hành Quy chế quản lý hoạt động thông tin đối ngoại trên địa bàn tỉnh Lâm Đồng",
+              "@type": "Legislation",
+              "@context": "https://schema.org",
+              "keywords": "Quyết định, Lĩnh vực khác, UBND Tỉnh Lâm Đồng, văn bản pháp luật, pháp luật Việt Nam",
+              "inLanguage": "vi",
+              "legislationDate": "2026-11-06T00:00:00",
+              "legislationType": "Quyết định",
+              "legislationPassedBy": {
+                "name": "UBND Tỉnh Lâm Đồng",
+                "@type": "Organization"
+              },
+              "legislationIdentifier": "103/2026/QĐ-UBND",
+              "legislationLegalForce": "InForce",
+              "legislationJurisdiction": "VN"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@context": "https://schema.org",
+              "itemListElement": [
+                {
+                  "item": "https://vbpl.vn",
+                  "name": "Trang chủ",
+                  "@type": "ListItem",
+                  "position": 1
+                },
+                {
+                  "item": "https://vbpl.vn/van-ban/dia-phuong",
+                  "name": "Văn bản địa phương",
+                  "@type": "ListItem",
+                  "position": 2
+                },
+                {
+                  "item": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-che-quan-ly-hoat-dong-thong-tin-doi-ngoai-tren-dia-ban-tinh-lam-dong--9a71d090-dca9-11f1-a543-374c827d58f9",
+                  "name": "Quyết định số 103/2026/QĐ-UBND Ban hành Quy chế quản lý hoạt động thông tin đối ngoại trên địa bàn tỉnh Lâm Đồng",
+                  "@type": "ListItem",
+                  "position": 3
+                }
+              ]
+            }
+          ],
+          "meta_tags": {
+            "og:url": "https://vbpl.vn/van-ban/chi-tiet/quyet-dinh-so-103-2026-qd-ubnd-ban-hanh-quy-che-quan-ly-hoat-dong-thong-tin-doi-ngoai-tren-dia-ban-tinh-lam-dong--9a71d090-dca9-11f1-a543-374c827d58f9",
+            "robots": "index, follow",
+            "og:type": "article",
+            "og:title": "Quyết định 103/2026/QĐ-UBND của UBND Tỉnh Lâm Đồng",
+            "viewport": "width=device-width, initial-scale=1",
+            "og:locale": "vi_VN",
+            "description": "Tra cứu Quyết định 103/2026/QĐ-UBND, Quyết định số 103/2026/QĐ-UBND Ban hành Quy chế quản lý hoạt động thông tin đối ngoại trên địa bàn tỉnh Lâm Đồng. Xem toàn văn và hiệu lực.",
+            "og:site_name": "CSDL quốc gia về pháp luật",
+            "twitter:card": "summary_large_image",
+            "twitter:title": "Quyết định 103/2026/QĐ-UBND của UBND Tỉnh Lâm Đồng",
+            "og:description": "Tra cứu Quyết định 103/2026/QĐ-UBND, Quyết định số 103/2026/QĐ-UBND Ban hành Quy chế quản lý hoạt động thông tin đối ngoại trên địa bàn tỉnh Lâm Đồng. Xem toàn văn và hiệu lực.",
+            "twitter:description": "Tra cứu Quyết định 103/2026/QĐ-UBND, Quyết định số 103/2026/QĐ-UBND Ban hành Quy chế quản lý hoạt động thông tin đối ngoại trên địa bàn tỉnh Lâm Đồng. Xem toàn văn và hiệu lực.",
+            "article:modified_time": "2026-11-10T02:22:10.000Z",
+            "article:published_time": "2026-11-05T17:00:00.000Z",
+            "google-site-verification": "LY6q8GyDpuCAuWEtIfZgVg__EaZ8Cyk-rYDq8p-bUKw"
+          },
+          "sitemap_url": "https://vbpl.vn/sitemap/13.xml",
+          "source_files": [
+            {
+              "size": 177664,
+              "file_name": "103.2026.QĐ-UBND.doc",
+              "full_path": "9a71d090-dca9-11f1-a543-374c827d58f9/103.2026.QĐ-UBND.doc",
+              "content_type": "application/msword"
+            },
+            {
+              "size": 10609338,
+              "file_name": "103.2026.QĐ-UBND.pdf",
+              "full_path": "9a71d090-dca9-11f1-a543-374c827d58f9/103.2026.QĐ-UBND.pdf",
+              "content_type": "application/pdf"
+            }
+          ],
+          "stored_files": [
+            {
+              "size": 177664,
+              "sha256": "1e7ba9b7df79fe029f9436a274373698945322e229e0b77b7e435637dc393ee5",
+              "file_name": "103.2026.QĐ-UBND.doc",
+              "storage_ref": "vbpl-raw/vbpl/9a71d090-dca9-11f1-a543-374c827d58f9/1e7ba9b7df79fe029f9436a274373698945322e229e0b77b7e435637dc393ee5/origin.doc",
+              "content_type": "application/msword"
+            },
+            {
+              "size": 10609338,
+              "sha256": "fd1230c3c19469d054e0eb38474c50f6b6df170a5c9f5fa9d42dd7724fb2e292",
+              "file_name": "103.2026.QĐ-UBND.pdf",
+              "storage_ref": "vbpl-raw/vbpl/9a71d090-dca9-11f1-a543-374c827d58f9/fd1230c3c19469d054e0eb38474c50f6b6df170a5c9f5fa9d42dd7724fb2e292/origin.pdf",
+              "content_type": "application/pdf"
+            }
+          ],
+          "sitemap_lastmod": "2026-11-10",
+          "document_attributes": {
+            "effTo": null,
+            "docNum": "103/2026/QĐ-UBND",
+            "docType": {
+              "id": "0a5362e8-cdca-436e-96cd-979598df3b16",
+              "code": "QĐ",
+              "name": "Quyết định",
+              "parentCode": "VBQPPL",
+              "parentName": null
+            },
+            "effFrom": "2026-11-20T00:00:00",
+            "effStatus": {
+              "id": "dc434caf-9223-40de-a759-d4f2e3f7b06f",
+              "code": "CCHL",
+              "name": "Chưa có hiệu lực",
+              "parentCode": null,
+              "parentName": null
+            },
+            "issueDate": "2026-11-06T00:00:00",
+            "agencyName": "UBND Tỉnh Lâm Đồng"
+          },
+          "stored_files_refreshed": true,
+          "markdown_skipped_reason": "antiword_unavailable"
+        }
+      }
+    ],
+    "document_structures": [
+      {
+        "id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "schema_version": "legal-structure-v1",
+        "parser_version": "vbpl-markdown-v7",
+        "content_sha256": "6d08c4cc8fbba7ab2937a2bfdf816d1291c4a22d6eff8808fea24b774111d9db",
+        "max_chars": 12942,
+        "issues": [],
+        "parsed_at": "2026-11-14T08:20:46.075674+00:00",
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      }
+    ],
+    "document_nodes": [
+      {
+        "id": "010ef53d-6587-4725-92f0-591aeb21dd8a",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "document",
+        "parent_node_id": null,
+        "kind": "document",
+        "label": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ",
+        "scope": null,
+        "heading_block_id": null,
+        "ordinal": null,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "01b7a6c9-a4b0-4daf-b374-a5e240703062",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-2",
+        "parent_node_id": "chapter-iii-article-8",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "07925edc-bd80-4c6e-8034-dc448bd3cbfe",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-10-clause-4",
+        "parent_node_id": "chapter-iii-article-10",
+        "kind": "clause",
+        "label": "Khoản 4",
+        "scope": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 4,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "08381cf6-2985-40b2-b1ac-f5df93ed1eaf",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-4",
+        "parent_node_id": "chapter-iii-article-8",
+        "kind": "clause",
+        "label": "Khoản 4",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 4,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "0fcb10d3-def3-4884-bf41-d7ed22a1ef67",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-6-clause-1",
+        "parent_node_id": "chapter-ii-article-6",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "14856f09-5962-423d-9215-8f5454d19570",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-1",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "192305b0-cb55-4f9d-9ff4-96c577f2433b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-11",
+        "parent_node_id": "chapter-iii",
+        "kind": "article",
+        "label": "Điều 11: Điều khoản thi hành",
+        "scope": "Điều 11: Điều khoản thi hành",
+        "heading_block_id": "block-000068",
+        "ordinal": 4,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "1b3de2b0-67f6-46f1-880b-f264bfeb84f9",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-10-clause-3",
+        "parent_node_id": "chapter-iii-article-10",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "1d5d6d90-934a-48f8-bf32-a81a8b620895",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-2-clause-2",
+        "parent_node_id": "chapter-i-article-2",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 2: Đối tượng áp dụng",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "25003e65-c48e-4efe-98d9-54ff54e11c23",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-2",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "2a94833f-3630-4358-b43e-ed6f276f6802",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-3",
+        "parent_node_id": "chapter-iii-article-8",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "31df26de-20ad-4ca3-aff3-d9207a34eb28",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-11-clause-3",
+        "parent_node_id": "chapter-iii-article-11",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 11: Điều khoản thi hành",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "34c5d2af-b51d-4e7c-b0cd-015f58a490d7",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-2-point-b",
+        "parent_node_id": "chapter-iii-article-8-clause-2",
+        "kind": "point",
+        "label": "Điểm b",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "36309692-a796-4fab-b82e-a30dbb6ba473",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-3-clause-3",
+        "parent_node_id": "chapter-i-article-3",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3766ec9e-d515-4962-807a-474b1415fb23",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-4",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 4",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 4,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "37b6d056-e4b0-41a7-a5b9-1909143ae1db",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-10-clause-6",
+        "parent_node_id": "chapter-iii-article-10",
+        "kind": "clause",
+        "label": "Khoản 6",
+        "scope": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 6,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "39254cf3-c182-4926-8f6f-23cc8134c070",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-5-clause-3",
+        "parent_node_id": "chapter-ii-article-5",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3a3fc614-1706-4451-a9a8-27454ce50c67",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-7-clause-3",
+        "parent_node_id": "chapter-ii-article-7",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3b1d0889-2e08-4831-8304-36438c4ffa91",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-7",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 7",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 7,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3b353db8-3269-48c2-a7c5-16432fc7caf5",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-5",
+        "parent_node_id": "chapter-ii",
+        "kind": "article",
+        "label": "Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở",
+        "scope": "Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở",
+        "heading_block_id": "block-000024",
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3c3fc150-212d-4533-ac73-35fada38180b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-10-clause-5",
+        "parent_node_id": "chapter-iii-article-10",
+        "kind": "clause",
+        "label": "Khoản 5",
+        "scope": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 5,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3d39346c-c22b-46f9-8685-d8feff43ffbf",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-3-clause-5",
+        "parent_node_id": "chapter-i-article-3",
+        "kind": "clause",
+        "label": "Khoản 5",
+        "scope": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "heading_block_id": null,
+        "ordinal": 5,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "40fc58e0-17c4-4be1-87c2-a08f91860bdb",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-2-clause-1",
+        "parent_node_id": "chapter-i-article-2",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 2: Đối tượng áp dụng",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "45e3df40-a0bb-4357-9fb5-0cb915ac4818",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-1",
+        "parent_node_id": "chapter-i",
+        "kind": "article",
+        "label": "Điều 1: Phạm vi điều chỉnh",
+        "scope": "Điều 1: Phạm vi điều chỉnh",
+        "heading_block_id": "block-000006",
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "4f82f80f-d64d-4684-9dc8-e38c53e3ad7b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-3-clause-1",
+        "parent_node_id": "chapter-i-article-3",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5518d5a0-865f-4f01-9c5c-70dccd14b856",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8",
+        "parent_node_id": "chapter-iii",
+        "kind": "article",
+        "label": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": "block-000039",
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "588ca5d2-2683-4d1a-9b6e-2a446309ed59",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-2",
+        "parent_node_id": "chapter-i",
+        "kind": "article",
+        "label": "Điều 2: Đối tượng áp dụng",
+        "scope": "Điều 2: Đối tượng áp dụng",
+        "heading_block_id": "block-000008",
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "589c4283-0c8d-4050-ba68-81997b89e03b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-7-clause-2",
+        "parent_node_id": "chapter-ii-article-7",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5ec1f000-c5a4-441d-932b-19a3d272a089",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-6-clause-2-point-a",
+        "parent_node_id": "chapter-ii-article-6-clause-2",
+        "kind": "point",
+        "label": "Điểm a",
+        "scope": "Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 0,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "6431d81d-ba74-422f-a454-5d5490f5a98e",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-6",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 6",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 6,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "697a6f0a-705f-4baa-9d5a-525c5cc6393b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-7-clause-1",
+        "parent_node_id": "chapter-ii-article-7",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "6baf3670-bc17-4d5b-a410-ae9fe53ac4d1",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-10-clause-2",
+        "parent_node_id": "chapter-iii-article-10",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "76960414-d1fe-4f59-a47b-141981f2297e",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-5-clause-2",
+        "parent_node_id": "chapter-ii-article-5",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "779a48e7-0bbf-4014-b68f-8cdc70be2848",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-2-point-c",
+        "parent_node_id": "chapter-iii-article-8-clause-2",
+        "kind": "point",
+        "label": "Điểm c",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "78edae33-c0a6-40c9-ae1a-1a4b3b80edb6",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i",
+        "parent_node_id": "document",
+        "kind": "chapter",
+        "label": "Chương I",
+        "scope": "Chương I",
+        "heading_block_id": "block-000004",
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "79f5da5b-f0f6-40f9-8848-29ad2b25c013",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9",
+        "parent_node_id": "chapter-iii",
+        "kind": "article",
+        "label": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": "block-000052",
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7a32e1e1-c7aa-4b8d-8300-02b4b5fec012",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-1",
+        "parent_node_id": "chapter-iii-article-8",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7bc07a8e-93a0-4304-8c80-e52d9526f4d2",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-3",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7c2c2e15-b47f-48d1-ba97-89e4f5ff1d92",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-6-clause-2",
+        "parent_node_id": "chapter-ii-article-6",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "833f6213-f0cd-480d-8e27-d9c82abc6752",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-6-clause-2-point-b",
+        "parent_node_id": "chapter-ii-article-6-clause-2",
+        "kind": "point",
+        "label": "Điểm b",
+        "scope": "Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8d056ecb-6355-40f0-967d-ee5c06b6ee56",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-7",
+        "parent_node_id": "chapter-ii",
+        "kind": "article",
+        "label": "Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở",
+        "scope": "Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở",
+        "heading_block_id": "block-000033",
+        "ordinal": 4,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8da0f530-e0a9-4c2e-8e5f-2a6146272d20",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-5-clause-1",
+        "parent_node_id": "chapter-ii-article-5",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "90058646-8ca2-4ee6-8a20-6c5ea15e8847",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-3-point-a",
+        "parent_node_id": "chapter-iii-article-8-clause-3",
+        "kind": "point",
+        "label": "Điểm a",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 0,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "a43a30c2-5ee1-4456-828a-d21e69778bc5",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-11-clause-2",
+        "parent_node_id": "chapter-iii-article-11",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 11: Điều khoản thi hành",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "a4a17d2a-efbb-424d-bc5e-a67585bf5f7e",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii",
+        "parent_node_id": "document",
+        "kind": "chapter",
+        "label": "Chương II",
+        "scope": "Chương II",
+        "heading_block_id": "block-000017",
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "a5db5236-0861-4fdf-b4fd-c9922611bc89",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-10",
+        "parent_node_id": "chapter-iii",
+        "kind": "article",
+        "label": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "scope": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "heading_block_id": "block-000061",
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "a77ab64d-1980-4b35-8384-9827e52feb3f",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii",
+        "parent_node_id": "document",
+        "kind": "chapter",
+        "label": "Chương III",
+        "scope": "Chương III",
+        "heading_block_id": "block-000037",
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ac8dc23f-594f-41ed-aeb3-3b404654303d",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-3-point-b",
+        "parent_node_id": "chapter-iii-article-8-clause-3",
+        "kind": "point",
+        "label": "Điểm b",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "adb90447-3925-4411-925b-b88b77e45bef",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-5",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 5",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 5,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ae0ad7c2-0ba7-41e9-b20a-f70a61df1917",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-4-clause-3",
+        "parent_node_id": "chapter-ii-article-4",
+        "kind": "clause",
+        "label": "Khoản 3",
+        "scope": "Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ba98a989-aa32-4b25-9246-74539f836ea7",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-5",
+        "parent_node_id": "chapter-iii-article-8",
+        "kind": "clause",
+        "label": "Khoản 5",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 5,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "c4fb75a6-5cb9-4949-ae0c-93f22ac87432",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-6",
+        "parent_node_id": "chapter-ii",
+        "kind": "article",
+        "label": "Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở",
+        "scope": "Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở",
+        "heading_block_id": "block-000028",
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "c5a7a972-9dc0-41e9-8023-61041e2a4922",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-3-clause-4",
+        "parent_node_id": "chapter-i-article-3",
+        "kind": "clause",
+        "label": "Khoản 4",
+        "scope": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "heading_block_id": null,
+        "ordinal": 4,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ca5330af-3dae-4340-900e-808cbf5b9b79",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-9-clause-8",
+        "parent_node_id": "chapter-iii-article-9",
+        "kind": "clause",
+        "label": "Khoản 8",
+        "scope": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "heading_block_id": null,
+        "ordinal": 8,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d742fda8-dc66-4798-aa11-451c1abb6c4e",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-2-point-d",
+        "parent_node_id": "chapter-iii-article-8-clause-2",
+        "kind": "point",
+        "label": "Điểm d",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d93a95bb-4b96-433c-9208-ba0f45fedd4b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-3",
+        "parent_node_id": "chapter-i",
+        "kind": "article",
+        "label": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "scope": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "heading_block_id": "block-000011",
+        "ordinal": 3,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d9e9b1fa-7d4e-43c9-b1d7-8443fc48096c",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-4-clause-1",
+        "parent_node_id": "chapter-ii-article-4",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "dcdb1995-fce7-4148-962b-78ee09c90a19",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-i-article-3-clause-2",
+        "parent_node_id": "chapter-i-article-3",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "e24e08d9-ac49-4b10-b8fe-da3271ad5940",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-8-clause-2-point-a",
+        "parent_node_id": "chapter-iii-article-8-clause-2",
+        "kind": "point",
+        "label": "Điểm a",
+        "scope": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "heading_block_id": null,
+        "ordinal": 0,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "e69be27c-1ee7-4817-8951-d1975f2d6e7d",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-4",
+        "parent_node_id": "chapter-ii",
+        "kind": "article",
+        "label": "Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở",
+        "scope": "Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở",
+        "heading_block_id": "block-000019",
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ed2c3070-c6dd-4b50-af59-111aab851211",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-11-clause-1",
+        "parent_node_id": "chapter-iii-article-11",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 11: Điều khoản thi hành",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ed4d89a1-f877-405c-bffb-4f991ef377cf",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-4-clause-4",
+        "parent_node_id": "chapter-ii-article-4",
+        "kind": "clause",
+        "label": "Khoản 4",
+        "scope": "Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 4,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ee193d32-276b-4f41-a668-3394099861b2",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-iii-article-10-clause-1",
+        "parent_node_id": "chapter-iii-article-10",
+        "kind": "clause",
+        "label": "Khoản 1",
+        "scope": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 1,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "f5b4bbc2-9994-4eec-aedb-625b2c9f4636",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "node_id": "chapter-ii-article-4-clause-2",
+        "parent_node_id": "chapter-ii-article-4",
+        "kind": "clause",
+        "label": "Khoản 2",
+        "scope": "Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở",
+        "heading_block_id": null,
+        "ordinal": 2,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      }
+    ],
+    "document_blocks": [
+      {
+        "id": "0046d7bd-4a9a-4848-87b8-ccf1f108e514",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000057",
+        "node_id": "chapter-iii-article-9-clause-5",
+        "block_type": "clause",
+        "content": "5. Tổ chức chỉ huy công tác phòng ngừa, ứng phó và khắc phục hậu quả thiên tai trên địa bàn theo phương châm “bốn tại chỗ” và theo quy định của pháp luật.",
+        "ordinal": 56,
+        "start_offset": 9281,
+        "end_offset": 9435,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "095273ce-71bd-4eef-a834-81cab74e52d5",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000063",
+        "node_id": "chapter-iii-article-10-clause-2",
+        "block_type": "clause",
+        "content": "2. Tuân thủ các quy định, yêu cầu về phòng, chống thiên tai của cơ quan có thẩm quyền; chấp hành việc kiểm tra, giám sát và xử lý của cơ quan nhà nước có thẩm quyền trong quá trình sử dụng công trình, nhà ở.",
+        "ordinal": 62,
+        "start_offset": 10648,
+        "end_offset": 10855,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "0c9f44ae-7b21-47a7-91c8-10fa7457c57d",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000046",
+        "node_id": "chapter-iii-article-8-clause-2-point-d",
+        "block_type": "point",
+        "content": "d) Hằng năm, tổng hợp, đánh giá và báo cáo Ủy ban nhân dân thành phố kết quả thực hiện công tác bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở.",
+        "ordinal": 45,
+        "start_offset": 7133,
+        "end_offset": 7294,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "0df3ff46-aa9b-4c10-b98e-6a9278da8070",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000001",
+        "node_id": "document",
+        "block_type": "paragraph",
+        "content": "QUY ĐỊNH",
+        "ordinal": 0,
+        "start_offset": 0,
+        "end_offset": 12,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "102d6ba9-4c4c-4c4e-9947-83d63d6a86fc",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000033",
+        "node_id": "chapter-ii-article-7",
+        "block_type": "heading",
+        "content": "Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở",
+        "ordinal": 32,
+        "start_offset": 5203,
+        "end_offset": 5298,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "134dc833-2494-4f48-92e1-c3aa99cca805",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000024",
+        "node_id": "chapter-ii-article-5",
+        "block_type": "heading",
+        "content": "Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở",
+        "ordinal": 23,
+        "start_offset": 3187,
+        "end_offset": 3253,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "261230fd-6262-4cb3-9080-a53f88391bf6",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000048",
+        "node_id": "chapter-iii-article-8-clause-3-point-a",
+        "block_type": "point",
+        "content": "a) Chủ trì, phối hợp với các cơ quan, đơn vị có liên quan rà soát, đánh giá kết quả thực hiện Quy định này; kịp thời đề xuất sửa đổi, bổ sung các nội dung không còn phù hợp với tình hình thực tế của địa phương.",
+        "ordinal": 47,
+        "start_offset": 7329,
+        "end_offset": 7539,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "2abfc466-5b8d-49a5-93f2-4efc12f6c1ed",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000052",
+        "node_id": "chapter-iii-article-9",
+        "block_type": "heading",
+        "content": "Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã",
+        "ordinal": 51,
+        "start_offset": 8526,
+        "end_offset": 8576,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "316fbb10-faf4-4960-9372-dcd55e4c9fcc",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000036",
+        "node_id": "chapter-ii-article-7-clause-3",
+        "block_type": "clause",
+        "content": "3. Không tiếp tục sử dụng công trình, nhà ở hiện hữu có dấu hiệu sạt lở, sụt lún đất gây mất an toàn cho đến khi được kiểm tra, đánh giá và xử lý, khắc phục theo yêu cầu của cơ quan có thẩm quyền.",
+        "ordinal": 35,
+        "start_offset": 5639,
+        "end_offset": 5835,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "32994388-9c7a-4719-a24b-e7d11b6f5a03",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000058",
+        "node_id": "chapter-iii-article-9-clause-6",
+        "block_type": "clause",
+        "content": "6. Tổ chức kiểm tra, đánh giá theo thẩm quyền hoặc đề nghị cơ quan có thẩm quyền kiểm tra, đánh giá việc thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân.",
+        "ordinal": 57,
+        "start_offset": 9437,
+        "end_offset": 9674,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "33c416e6-7e71-40a3-8727-16af2ad4a5fa",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000006",
+        "node_id": "chapter-i-article-1",
+        "block_type": "heading",
+        "content": "Điều 1: Phạm vi điều chỉnh",
+        "ordinal": 5,
+        "start_offset": 274,
+        "end_offset": 304,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "347818ef-666d-4af5-88c9-e979ca94a23a",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000025",
+        "node_id": "chapter-ii-article-5-clause-1",
+        "block_type": "clause",
+        "content": "1. Công trình, nhà ở hiện hữu chưa có hệ thống chống sét nhưng thuộc trường hợp phải lắp đặt theo quy định hoặc theo yêu cầu của cơ quan có thẩm quyền thì phải được lắp đặt bổ sung hệ thống chống sét.",
+        "ordinal": 24,
+        "start_offset": 3255,
+        "end_offset": 3455,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "37bbb05f-9dcf-4733-bb8d-4199c6e208cb",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000065",
+        "node_id": "chapter-iii-article-10-clause-4",
+        "block_type": "clause",
+        "content": "4. Kịp thời thông tin, báo cáo cơ quan có thẩm quyền tại địa phương khi phát hiện hành vi, hoạt động hoặc sự cố công trình có nguy cơ ảnh hưởng đến an toàn công trình, nhà ở và công tác phòng, chống thiên tai để được xem xét, xử lý, khắc phục. Trường hợp sự cố nghiêm trọng, vượt quá khả năng xử lý hoặc việc phối hợp xử lý chưa đạt yêu cầu, phải báo cáo Ủy ban nhân dân cấp xã để được hỗ trợ, giải quyết.",
+        "ordinal": 64,
+        "start_offset": 11182,
+        "end_offset": 11587,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3c253848-37bc-4960-b977-d2bcc99afe57",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000010",
+        "node_id": "chapter-i-article-2-clause-2",
+        "block_type": "clause",
+        "content": "2. Các cơ quan, tổ chức, cá nhân có liên quan đến hoạt động phòng, chống thiên tai trong việc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ.",
+        "ordinal": 9,
+        "start_offset": 778,
+        "end_offset": 973,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3e69e916-be38-4d79-9be5-a9e29119d9b2",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000014",
+        "node_id": "chapter-i-article-3-clause-3",
+        "block_type": "clause",
+        "content": "3. Trong quá trình sử dụng, thực hiện đầy đủ các quy định về bảo trì, duy tu, sửa chữa, nâng cấp, gia cố công trình, nhà ở; kịp thời phát hiện, xử lý các sự cố công trình, nhà ở và các hoạt động làm gia tăng rủi ro thiên tai.",
+        "ordinal": 13,
+        "start_offset": 1325,
+        "end_offset": 1550,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "443753ca-18e6-4931-85bc-fe2af9e5dccb",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000028",
+        "node_id": "chapter-ii-article-6",
+        "block_type": "heading",
+        "content": "Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở",
+        "ordinal": 27,
+        "start_offset": 4067,
+        "end_offset": 4162,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "447515a0-7c33-4b17-847e-f7565ae6f60a",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000038",
+        "node_id": "chapter-iii",
+        "block_type": "paragraph",
+        "content": "TỔ CHỨC THỰC HIỆN",
+        "ordinal": 37,
+        "start_offset": 5853,
+        "end_offset": 5874,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "448765e7-a815-47a8-8e3a-204a6cd6f7e1",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000056",
+        "node_id": "chapter-iii-article-9-clause-4",
+        "block_type": "clause",
+        "content": "4. Thường xuyên cập nhật, thông tin, cảnh báo sớm về thiên tai đến người dân; đánh giá mức độ ảnh hưởng của thiên tai trên địa bàn để chủ động đề xuất, triển khai các giải pháp ứng phó, bảo đảm an toàn cho người dân.",
+        "ordinal": 55,
+        "start_offset": 9063,
+        "end_offset": 9279,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "45019902-4142-4c04-9282-bba74309f2c9",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000002",
+        "node_id": "document",
+        "block_type": "paragraph",
+        "content": "Tiêu chí bảo đảm yêu cầu phòng, chống thiên tai trong sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ",
+        "ordinal": 1,
+        "start_offset": 14,
+        "end_offset": 180,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "4aeed13b-1979-49f6-8b6b-a8b01ab17c31",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000017",
+        "node_id": "chapter-ii",
+        "block_type": "heading",
+        "content": "Chương II",
+        "ordinal": 16,
+        "start_offset": 1761,
+        "end_offset": 1774,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "51ea4ff2-bc98-405b-b5fc-47cb6203276f",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000053",
+        "node_id": "chapter-iii-article-9-clause-1",
+        "block_type": "clause",
+        "content": "1. Tổ chức phổ biến, tuyên truyền và triển khai thực hiện Quy định này trên địa bàn quản lý.",
+        "ordinal": 52,
+        "start_offset": 8578,
+        "end_offset": 8670,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "53af9e1f-892f-4bd1-837a-991741efc7a5",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000067",
+        "node_id": "chapter-iii-article-10-clause-6",
+        "block_type": "clause",
+        "content": "6. Thường xuyên theo dõi thông tin dự báo thời tiết, cảnh báo thiên tai trên các phương tiện thông tin đại chúng để chủ động phòng tránh; cung cấp thông tin liên quan đến công trình, nhà ở khi có yêu cầu hợp pháp của cơ quan quản lý nhà nước có thẩm quyền.",
+        "ordinal": 66,
+        "start_offset": 11865,
+        "end_offset": 12121,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "546fcfe3-82cd-4c10-b2f7-ed52858d8f58",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000054",
+        "node_id": "chapter-iii-article-9-clause-2",
+        "block_type": "clause",
+        "content": "2. Tổ chức hướng dẫn, triển khai thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn theo thẩm quyền.",
+        "ordinal": 53,
+        "start_offset": 8672,
+        "end_offset": 8866,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5772e4d2-2c43-4499-a166-c2d0a4a97000",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000005",
+        "node_id": "chapter-i",
+        "block_type": "paragraph",
+        "content": "QUY ĐỊNH CHUNG",
+        "ordinal": 4,
+        "start_offset": 254,
+        "end_offset": 272,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5962e06c-98d8-4b9a-8aee-479dfbd11997",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000013",
+        "node_id": "chapter-i-article-3-clause-2",
+        "block_type": "clause",
+        "content": "2. Tuân thủ các quy định, yêu cầu về phòng, chống thiên tai của cơ quan có thẩm quyền.",
+        "ordinal": 12,
+        "start_offset": 1237,
+        "end_offset": 1323,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5995ebed-e9df-4005-84be-12bbaa040524",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000029",
+        "node_id": "chapter-ii-article-6-clause-1",
+        "block_type": "clause",
+        "content": "1. Đối với công trình, nhà ở hiện hữu, tại các vị trí có nguy cơ nước tràn vào, chủ sở hữu phải chủ động áp dụng các biện pháp phù hợp để ngăn nước, chống ngập như sử dụng bao cát, ván gỗ, vật liệu phù hợp để chắn nước; xây dựng tường chắn, nâng nền, lắp đặt máy bơm hút nước hoặc thực hiện các biện pháp khác phù hợp với điều kiện thực tế, bảo đảm an toàn cho người và tài sản.",
+        "ordinal": 28,
+        "start_offset": 4164,
+        "end_offset": 4542,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5f120d0c-9bb8-45a6-87e7-f2c1af3144ae",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000049",
+        "node_id": "chapter-iii-article-8-clause-3-point-b",
+        "block_type": "point",
+        "content": "b) Phối hợp với Sở Xây dựng và các cơ quan, đơn vị có liên quan hướng dẫn, kiểm tra, đôn đốc việc thực hiện Quy định này; tổ chức tuyên truyền, nâng cao nhận thức của các tổ chức, cá nhân về phòng, chống thiên tai trong quá trình sử dụng công trình, nhà ở; tổng hợp, thống kê, đánh giá thiệt hại đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân do thiên tai gây ra.",
+        "ordinal": 48,
+        "start_offset": 7541,
+        "end_offset": 7927,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "6d038c92-3635-4f2b-9cff-252c711adc0a",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000019",
+        "node_id": "chapter-ii-article-4",
+        "block_type": "heading",
+        "content": "Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở",
+        "ordinal": 18,
+        "start_offset": 1903,
+        "end_offset": 1992,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "6dd08e3f-521e-454e-ad81-b4c1a1097b64",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000042",
+        "node_id": "chapter-iii-article-8-clause-2",
+        "block_type": "clause",
+        "content": "2. Sở Xây dựng",
+        "ordinal": 41,
+        "start_offset": 6453,
+        "end_offset": 6467,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "6e4d5a25-7af1-4b96-82be-1daebf73f96a",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000055",
+        "node_id": "chapter-iii-article-9-clause-3",
+        "block_type": "clause",
+        "content": "3. Phân công trách nhiệm cho các cơ quan chuyên môn, đơn vị trực thuộc trong công tác quản lý nhà nước về bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc địa bàn quản lý.",
+        "ordinal": 54,
+        "start_offset": 8868,
+        "end_offset": 9061,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "716f50f2-e5e0-4e64-8036-b8a473cb6607",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000018",
+        "node_id": "chapter-ii",
+        "block_type": "paragraph",
+        "content": "CÁC TIÊU CHÍ BẢO ĐẢM YÊU CẦU PHÒNG, CHỐNG THIÊN TAI ĐỐI VỚI CÔNG TRÌNH, NHÀ Ở THUỘC QUYỀN SỞ HỮU CỦA HỘ GIA ĐÌNH, CÁ NHÂN",
+        "ordinal": 17,
+        "start_offset": 1776,
+        "end_offset": 1901,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "724921f7-da26-4e47-accb-914a63f695c7",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000061",
+        "node_id": "chapter-iii-article-10",
+        "block_type": "heading",
+        "content": "Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở",
+        "ordinal": 60,
+        "start_offset": 10386,
+        "end_offset": 10461,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "758785a3-0086-4040-86c7-dfe0973a3222",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000009",
+        "node_id": "chapter-i-article-2-clause-1",
+        "block_type": "clause",
+        "content": "1. Hộ gia đình, cá nhân sử dụng công trình, nhà ở thuộc quyền sở hữu của mình trên địa bàn thành phố Cần Thơ.",
+        "ordinal": 8,
+        "start_offset": 667,
+        "end_offset": 776,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7945afb8-f96e-43ac-b734-1a9fa1fb1415",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000062",
+        "node_id": "chapter-iii-article-10-clause-1",
+        "block_type": "clause",
+        "content": "1. Thực hiện đầy đủ các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của mình theo Quy định này và các quy định pháp luật có liên quan.",
+        "ordinal": 61,
+        "start_offset": 10463,
+        "end_offset": 10646,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7cc7653b-6d7d-4921-8336-5eb0e0cc20e8",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000059",
+        "node_id": "chapter-iii-article-9-clause-7",
+        "block_type": "clause",
+        "content": "7. Thực hiện đầy đủ chế độ thông tin, báo cáo về kết quả kiểm tra, đánh giá việc thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân; gửi Sở Nông nghiệp và Môi trường, Sở Xây dựng để tổng hợp, theo dõi và phối hợp xử lý theo chức năng, nhiệm vụ được giao.",
+        "ordinal": 58,
+        "start_offset": 9676,
+        "end_offset": 10011,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7de959be-fc1b-4c65-b489-b0c222f35925",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000044",
+        "node_id": "chapter-iii-article-8-clause-2-point-b",
+        "block_type": "point",
+        "content": "b) Biên soạn tài liệu hướng dẫn thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở trên địa bàn thành phố.",
+        "ordinal": 43,
+        "start_offset": 6823,
+        "end_offset": 6966,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8155cd26-6285-4ea2-b27b-3a64c633b36a",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000066",
+        "node_id": "chapter-iii-article-10-clause-5",
+        "block_type": "clause",
+        "content": "5. Chủ động gia cố, giằng chống, bảo đảm an toàn công trình, nhà ở trước mùa mưa, bão. Sau mỗi đợt thiên tai, kiểm tra tình trạng công trình, nhà ở để kịp thời sửa chữa, gia cố và khắc phục hư hỏng; phối hợp thực hiện các hoạt động khắc phục hậu quả thiên tai tại cộng đồng.",
+        "ordinal": 65,
+        "start_offset": 11589,
+        "end_offset": 11863,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8501c50b-ffd4-4554-9b47-1c984c3f4906",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000030",
+        "node_id": "chapter-ii-article-6-clause-2",
+        "block_type": "clause",
+        "content": "2. Đối với công trình, nhà ở xây dựng mới, ngoài việc tuân thủ các quy định của pháp luật về xây dựng, phải đáp ứng các tiêu chí sau:",
+        "ordinal": 29,
+        "start_offset": 4544,
+        "end_offset": 4677,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "871d1e34-db13-4252-94bd-ad56a07c55d5",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000039",
+        "node_id": "chapter-iii-article-8",
+        "block_type": "heading",
+        "content": "Điều 8: Trách nhiệm của các sở, ban, ngành thành phố",
+        "ordinal": 38,
+        "start_offset": 5876,
+        "end_offset": 5932,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "88c3d6e1-b7ce-4cfc-92da-b2b5566f2e05",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000064",
+        "node_id": "chapter-iii-article-10-clause-3",
+        "block_type": "clause",
+        "content": "3. Tham gia các hoạt động tuyên truyền, tập huấn về rủi ro thiên tai do địa phương tổ chức nhằm nâng cao nhận thức, kỹ năng phòng, chống thiên tai, bảo đảm an toàn cho bản thân, gia đình và cộng đồng; phối hợp với cơ quan, tổ chức và các hộ gia đình, cá nhân khác trong việc thực hiện các yêu cầu về phòng, chống thiên tai.",
+        "ordinal": 63,
+        "start_offset": 10857,
+        "end_offset": 11180,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8ad078c4-dc14-4e11-8ee3-48963ce73677",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000060",
+        "node_id": "chapter-iii-article-9-clause-8",
+        "block_type": "clause",
+        "content": "8. Kiểm tra, xử lý hoặc kiến nghị cơ quan có thẩm quyền xử lý các vi phạm liên quan đến việc thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở theo quy định của pháp luật; tổ chức vận động, huy động hoặc đề xuất áp dụng các biện pháp cần thiết theo thẩm quyền để bảo đảm an toàn tính mạng, tài sản của người dân khi xảy ra thiên tai.",
+        "ordinal": 59,
+        "start_offset": 10013,
+        "end_offset": 10384,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8c34976c-3e38-4ad3-8082-145eae138a88",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000012",
+        "node_id": "chapter-i-article-3-clause-1",
+        "block_type": "clause",
+        "content": "1. Tuân thủ các nguyên tắc cơ bản trong phòng, chống thiên tai quy định tại Điều 4 Luật Phòng, chống thiên tai số 33/2013/QH13.",
+        "ordinal": 11,
+        "start_offset": 1108,
+        "end_offset": 1235,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8e2f604c-065d-4431-9e25-790e8ba846ce",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000022",
+        "node_id": "chapter-ii-article-4-clause-3",
+        "block_type": "clause",
+        "content": "3. Bồn chứa nước trên cao, dàn nóng máy điều hòa nhiệt độ lắp đặt trên mái, tường ngoài công trình, hệ thống máy nước nóng năng lượng mặt trời trên mái và các thiết bị, công trình khác lắp đặt trên cao phải được gia cường, neo giữ chắc chắn, bảo đảm an toàn khi xảy ra thiên tai.",
+        "ordinal": 21,
+        "start_offset": 2585,
+        "end_offset": 2864,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "9252649e-626a-4aed-8383-521f64cd95d2",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000032",
+        "node_id": "chapter-ii-article-6-clause-2-point-b",
+        "block_type": "point",
+        "content": "b) Đối với công trình, nhà ở nằm ngoài phạm vi bảo vệ đê bao, ven sông, rạch hoặc tại khu vực chưa có công trình đê điều, phải tuân thủ cao độ nền theo quy hoạch đã được phê duyệt. Trường hợp khu vực chưa có quy hoạch, cao độ nền khống chế tối thiểu tại khu vực xây dựng công trình phải cao hơn mực nước ngập tính toán ít nhất 0,3 m đối với đất dân dụng, theo QCVN 01:2021/BXD ban hành kèm theo Thông tư số 01/2021/TT-BXD của Bộ trưởng Bộ Xây dựng.",
+        "ordinal": 31,
+        "start_offset": 4753,
+        "end_offset": 5201,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "9311524d-7f39-41f9-9d5a-6d334256dd9f",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000071",
+        "node_id": "chapter-iii-article-11-clause-3",
+        "block_type": "clause",
+        "content": "3. Trong quá trình thực hiện, nếu phát sinh khó khăn, vướng mắc, các cơ quan, đơn vị và địa phương kịp thời phản ánh về Sở Nông nghiệp và Môi trường để chủ trì, phối hợp với Sở Xây dựng và các cơ quan, đơn vị có liên quan tổng hợp, báo cáo Ủy ban nhân dân thành phố xem xét, chỉ đạo giải quyết./.",
+        "ordinal": 70,
+        "start_offset": 12645,
+        "end_offset": 12941,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "984f60c6-0480-4d29-a92a-8fe4c5c6ba9b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000068",
+        "node_id": "chapter-iii-article-11",
+        "block_type": "heading",
+        "content": "Điều 11: Điều khoản thi hành",
+        "ordinal": 67,
+        "start_offset": 12123,
+        "end_offset": 12155,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "a2f9ea4e-1af9-4f35-96e1-fddbb5d7c95f",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000070",
+        "node_id": "chapter-iii-article-11-clause-2",
+        "block_type": "clause",
+        "content": "2. Trường hợp các văn bản được viện dẫn trong Quy định này được sửa đổi, bổ sung hoặc thay thế thì thực hiện theo các văn bản sửa đổi, bổ sung hoặc thay thế tương ứng.",
+        "ordinal": 69,
+        "start_offset": 12476,
+        "end_offset": 12643,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ac853991-b7eb-4678-940f-2221457b6243",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000035",
+        "node_id": "chapter-ii-article-7-clause-2",
+        "block_type": "clause",
+        "content": "2. Các biện pháp gia cố phải bảo đảm an toàn, không làm gia tăng tải trọng vượt quá khả năng chịu lực hoặc gây mất ổn định công trình, nhà ở và các công trình lân cận.",
+        "ordinal": 34,
+        "start_offset": 5470,
+        "end_offset": 5637,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "b240b601-32c8-4a36-912a-b8c6fe6ecc02",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000004",
+        "node_id": "chapter-i",
+        "block_type": "heading",
+        "content": "Chương I",
+        "ordinal": 3,
+        "start_offset": 240,
+        "end_offset": 252,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "be2d7afd-9fed-4662-ae19-75d47ad5961c",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000003",
+        "node_id": "document",
+        "block_type": "paragraph",
+        "content": "(Ban hành kèm theo Quyết định số 103/2026/QĐ-UBND)",
+        "ordinal": 2,
+        "start_offset": 182,
+        "end_offset": 238,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "c30f9d65-bf21-4aba-9785-435422dadc15",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000031",
+        "node_id": "chapter-ii-article-6-clause-2-point-a",
+        "block_type": "point",
+        "content": "a) Tuân thủ quy định, quy hoạch về cao độ nền của cơ quan có thẩm quyền.",
+        "ordinal": 30,
+        "start_offset": 4679,
+        "end_offset": 4751,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "cf234286-b622-470e-98da-e84526cb6fd1",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000069",
+        "node_id": "chapter-iii-article-11-clause-1",
+        "block_type": "clause",
+        "content": "1. Giao Sở Nông nghiệp và Môi trường chủ trì, phối hợp với Ủy ban Mặt trận Tổ quốc Việt Nam thành phố, Bộ Chỉ huy Quân sự thành phố, Sở Xây dựng, các cơ quan quản lý chuyên ngành, Ủy ban nhân dân xã, phường, các tổ chức chính trị - xã hội và các cơ quan, đơn vị có liên quan tổ chức triển khai thực hiện Quy định này.",
+        "ordinal": 68,
+        "start_offset": 12157,
+        "end_offset": 12474,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d4393aea-036b-416a-b7b6-56b0bf7b6559",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000023",
+        "node_id": "chapter-ii-article-4-clause-4",
+        "block_type": "clause",
+        "content": "4. Đối với công trình, nhà ở đang thi công, phải có phương án bảo đảm an toàn cho người, thiết bị, công trình và các công trình lân cận; thực hiện neo giữ, gia cố giàn giáo, lưới bao che, hàng rào tôn, cần trục tháp, máy nâng chuyển và các thiết bị thi công trên cao khác (nếu có), bảo đảm an toàn khi xảy ra thiên tai.",
+        "ordinal": 22,
+        "start_offset": 2866,
+        "end_offset": 3185,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d46e3874-d133-4432-b1cb-4be0ea512c8a",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000011",
+        "node_id": "chapter-i-article-3",
+        "block_type": "heading",
+        "content": "Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai",
+        "ordinal": 10,
+        "start_offset": 975,
+        "end_offset": 1106,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d5c3e372-997a-49a2-8aa7-d08e6a46842b",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000034",
+        "node_id": "chapter-ii-article-7-clause-1",
+        "block_type": "clause",
+        "content": "1. Đối với công trình, nhà ở hiện hữu tại khu vực có nguy cơ sạt lở, sụt lún đất, phải chủ động thực hiện các biện pháp gia cố phù hợp nhằm hạn chế nguy cơ mất an toàn.",
+        "ordinal": 33,
+        "start_offset": 5300,
+        "end_offset": 5468,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d6f00665-8476-43f4-a866-3f3044acc4b8",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000021",
+        "node_id": "chapter-ii-article-4-clause-2",
+        "block_type": "clause",
+        "content": "2. Đối với khu vực thường xuyên xảy ra ngập lụt, công trình, nhà ở phải được thiết kế, xây dựng theo tiêu chí nhà kiên cố hoặc bán kiên cố, có khả năng chịu được các tác động của dòng chảy và áp lực nước; bảo đảm cao độ sàn sử dụng cao hơn mức ngập lụt cao nhất tại vị trí xây dựng, được xác định trên cơ sở số liệu quan trắc hoặc theo dõi trong thời gian từ 05 năm trở lên.",
+        "ordinal": 20,
+        "start_offset": 2209,
+        "end_offset": 2583,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d9634329-a1c9-4b3d-a1f5-60991ba4e9dc",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000043",
+        "node_id": "chapter-iii-article-8-clause-2-point-a",
+        "block_type": "point",
+        "content": "a) Chủ trì, phối hợp với Sở Nông nghiệp và Môi trường và các cơ quan, đơn vị có liên quan hướng dẫn, kiểm tra, đôn đốc việc thực hiện Quy định này; hướng dẫn các giải pháp kỹ thuật xây dựng nhằm phòng ngừa, giảm thiểu thiệt hại do gió, bão đối với nhà ở, công trình xây dựng và việc phân loại nhà ở an toàn chịu gió, bão theo hướng dẫn của Bộ Xây dựng.",
+        "ordinal": 42,
+        "start_offset": 6469,
+        "end_offset": 6821,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "de641c03-e8d1-47a9-a612-4c54010dbce0",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000050",
+        "node_id": "chapter-iii-article-8-clause-4",
+        "block_type": "clause",
+        "content": "4. Các sở, ban ngành thành phố có liên quan, căn cứ chức năng, nhiệm vụ và quyền hạn được giao, tổ chức triển khai thực hiện Quy định này; phối hợp với Sở Nông nghiệp và Môi trường, Sở Xây dựng trong công tác tuyên truyền, hướng dẫn, kiểm tra và thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc phạm vi quản lý.",
+        "ordinal": 49,
+        "start_offset": 7929,
+        "end_offset": 8285,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "e1fafe33-0d28-470a-b914-73cf98395cf5",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000015",
+        "node_id": "chapter-i-article-3-clause-4",
+        "block_type": "clause",
+        "content": "4. Chủ động thực hiện các biện pháp phòng, chống thiên tai phù hợp nhằm giảm thiểu rủi ro, hạn chế thiệt hại do thiên tai gây ra.",
+        "ordinal": 14,
+        "start_offset": 1552,
+        "end_offset": 1681,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "e4de2b16-e3e8-4149-99c6-c05d330a10e4",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000047",
+        "node_id": "chapter-iii-article-8-clause-3",
+        "block_type": "clause",
+        "content": "3. Sở Nông nghiệp và Môi trường",
+        "ordinal": 46,
+        "start_offset": 7296,
+        "end_offset": 7327,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "e6253d38-37fe-4ac1-bb07-1528eb3920bc",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000007",
+        "node_id": "chapter-i-article-1",
+        "block_type": "paragraph",
+        "content": "Quy định này quy định các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ theo quy định tại khoản 2, khoản 5 Điều 18a Luật Phòng, chống thiên tai số 33/2013/QH13, được sửa đổi, bổ sung bởi khoản 11 Điều 1 Luật số 60/2020/QH14.",
+        "ordinal": 6,
+        "start_offset": 306,
+        "end_offset": 634,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "e8ad5e01-1159-4c0e-a968-11508e9872ae",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000020",
+        "node_id": "chapter-ii-article-4-clause-1",
+        "block_type": "clause",
+        "content": "1. Không xây dựng công trình, nhà ở tại khu vực có nguy cơ sạt lở đất, bao gồm khu vực lòng sông, ven sông và khu vực có địa hình, địa chất không bảo đảm an toàn đã được cơ quan có thẩm quyền cảnh báo, khuyến cáo.",
+        "ordinal": 19,
+        "start_offset": 1994,
+        "end_offset": 2207,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ee404762-02f0-46b2-88b7-380116fb0335",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000037",
+        "node_id": "chapter-iii",
+        "block_type": "heading",
+        "content": "Chương III",
+        "ordinal": 36,
+        "start_offset": 5837,
+        "end_offset": 5851,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "effd8fea-6fc5-4537-a6c2-ad2a1652aa09",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000045",
+        "node_id": "chapter-iii-article-8-clause-2-point-c",
+        "block_type": "point",
+        "content": "c) Tổ chức đào tạo, bồi dưỡng nghiệp vụ, kỹ năng đánh giá việc bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở theo chức năng, nhiệm vụ được giao.",
+        "ordinal": 44,
+        "start_offset": 6968,
+        "end_offset": 7131,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "f12201d2-4f46-4be6-b1bc-b3140ed26591",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000041",
+        "node_id": "chapter-iii-article-8-clause-1",
+        "block_type": "paragraph",
+        "content": "Với vai trò là cơ quan thường trực của Ban Chỉ huy Phòng thủ dân sự thành phố, phối hợp với Sở Nông nghiệp và Môi trường, các sở, ban ngành thành phố và Ủy ban nhân dân xã, phường có liên quan tổ chức triển khai thực hiện Quy định này; tham mưu huy động lực lượng, phương tiện hỗ trợ người dân gia cố, chằng chống công trình, nhà ở và sơ tán, di dời người dân khỏi công trình, nhà ở không bảo đảm an toàn khi có nguy cơ hoặc xảy ra thiên tai, sự cố theo chỉ đạo của cấp có thẩm quyền.",
+        "ordinal": 40,
+        "start_offset": 5967,
+        "end_offset": 6451,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "f54185da-f2ec-45f1-8018-406fcc14096c",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000016",
+        "node_id": "chapter-i-article-3-clause-5",
+        "block_type": "clause",
+        "content": "5. Bảo đảm an toàn tính mạng, tài sản, công trình, nhà ở và khu vực lân cận.",
+        "ordinal": 15,
+        "start_offset": 1683,
+        "end_offset": 1759,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "f675308f-b5d6-48e6-81a9-6cbbacffbc27",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000040",
+        "node_id": "chapter-iii-article-8-clause-1",
+        "block_type": "clause",
+        "content": "1. Bộ Chỉ huy Quân sự thành phố",
+        "ordinal": 39,
+        "start_offset": 5934,
+        "end_offset": 5965,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "f6d742d0-fb3b-4deb-87a6-7302215047d1",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000008",
+        "node_id": "chapter-i-article-2",
+        "block_type": "heading",
+        "content": "Điều 2: Đối tượng áp dụng",
+        "ordinal": 7,
+        "start_offset": 636,
+        "end_offset": 665,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "fa3b5f49-eea7-4104-b21c-7952c73f2173",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000026",
+        "node_id": "chapter-ii-article-5-clause-2",
+        "block_type": "clause",
+        "content": "2. Công trình, nhà ở xây dựng mới, cải tạo hoặc thay đổi tính chất, công năng sử dụng thuộc trường hợp phải có hệ thống chống sét theo quy định hoặc theo yêu cầu của cơ quan có thẩm quyền thì hệ thống chống sét phải đáp ứng các yêu cầu kỹ thuật theo TCVN 9385:2012 về chống sét cho công trình xây dựng - Hướng dẫn thiết kế, kiểm tra và bảo trì hệ thống.",
+        "ordinal": 25,
+        "start_offset": 3457,
+        "end_offset": 3810,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "fce5dabb-21ce-47fc-b14a-6fcdd7a893d8",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000027",
+        "node_id": "chapter-ii-article-5-clause-3",
+        "block_type": "clause",
+        "content": "3. Hệ thống chống sét quy định tại khoản 1 và khoản 2 Điều này phải có đầy đủ các bộ phận cơ bản theo Điều 10 TCVN 9385:2012, bao gồm: bộ phận thu sét, bộ phận dây xuống, các mối nối, điểm kiểm tra đo đạc, bộ phận dây dẫn nối đất và bộ phận cực nối đất.",
+        "ordinal": 26,
+        "start_offset": 3812,
+        "end_offset": 4065,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "fd74fe4e-364f-4fc2-b25d-7a0ba49859bf",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "block_id": "block-000051",
+        "node_id": "chapter-iii-article-8-clause-5",
+        "block_type": "clause",
+        "content": "5. Đề nghị Ủy ban Mặt trận Tổ quốc Việt Nam thành phố và các tổ chức chính trị - xã hội các cấp phối hợp tuyên truyền, vận động hộ gia đình, cá nhân thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở.",
+        "ordinal": 50,
+        "start_offset": 8287,
+        "end_offset": 8524,
+        "metadata": {},
+        "created_at": "2026-11-14T08:20:46.075674+00:00"
+      }
+    ],
+    "retrieval_chunks": [
+      {
+        "id": "00fab492-ca90-46f4-ac00-e5ce6f2099aa",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000030-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 2 > 2. Đối với công trình, nhà ở xây dựng mới, ngoài việc tuân thủ các quy định của pháp luật về xây dựng, phải đáp ứng các tiêu chí sau:",
+        "content_sha256": "15222862cff8f0bb3b845a944dc31f871c8b5b49efc40738356dd95d7d1a38db",
+        "node_id": "chapter-ii-article-6-clause-2",
+        "block_id": "block-000030",
+        "chunk_type": "clause",
+        "ordinal": 19,
+        "start_offset": 4544,
+        "end_offset": 4677,
+        "metadata": {
+          "block_ids": [
+            "block-000030"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000030",
+              "content_end": 133,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "0aaec4bc-e5ab-49b0-8646-1096b23466d0",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000067-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 6 > 6. Thường xuyên theo dõi thông tin dự báo thời tiết, cảnh báo thiên tai trên các phương tiện thông tin đại chúng để chủ động phòng tránh; cung cấp thông tin liên quan đến công trình, nhà ở khi có yêu cầu hợp pháp của cơ quan quản lý nhà nước có thẩm quyền.",
+        "content_sha256": "947a857be936e0216ebcc409ac38d9ade3bbb8f24adea87de27a2385ce134533",
+        "node_id": "chapter-iii-article-10-clause-6",
+        "block_id": "block-000067",
+        "chunk_type": "clause",
+        "ordinal": 50,
+        "start_offset": 11865,
+        "end_offset": 12121,
+        "metadata": {
+          "block_ids": [
+            "block-000067"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 6",
+          "block_spans": [
+            {
+              "block_id": "block-000067",
+              "content_end": 256,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "108f703d-d920-4cc2-bc73-620042da8eb3",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000031-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 2 > Điểm a > 2. Đối với công trình, nhà ở xây dựng mới, ngoài việc tuân thủ các quy định của pháp luật về xây dựng, phải đáp ứng các tiêu chí sau:\n\na) Tuân thủ quy định, quy hoạch về cao độ nền của cơ quan có thẩm quyền.",
+        "content_sha256": "3b711178b07ceb393a1845601b5ccd0a1579ff10a56094803d47b7cd1348f673",
+        "node_id": "chapter-ii-article-6-clause-2-point-a",
+        "block_id": "block-000031",
+        "chunk_type": "point",
+        "ordinal": 20,
+        "start_offset": 4679,
+        "end_offset": 4751,
+        "metadata": {
+          "block_ids": [
+            "block-000031"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 2 > Điểm a",
+          "block_spans": [
+            {
+              "block_id": "block-000031",
+              "content_end": 72,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": [
+            "block-000030"
+          ]
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "173e0d32-4c3c-4de8-9817-832f6000a12b",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000038-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > TỔ CHỨC THỰC HIỆN",
+        "content_sha256": "ec9b30ee732927b13c4a74cbd18eac4f3cf2a0b9b7d2dd2a4395e8cd13f01845",
+        "node_id": "chapter-iii",
+        "block_id": "block-000038",
+        "chunk_type": "paragraph",
+        "ordinal": 25,
+        "start_offset": 5853,
+        "end_offset": 5874,
+        "metadata": {
+          "block_ids": [
+            "block-000038"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III",
+          "block_spans": [
+            {
+              "block_id": "block-000038",
+              "content_end": 17,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "177e982d-ed3c-4b1b-95df-c1b35b24a730",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000051-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 5 > 5. Đề nghị Ủy ban Mặt trận Tổ quốc Việt Nam thành phố và các tổ chức chính trị - xã hội các cấp phối hợp tuyên truyền, vận động hộ gia đình, cá nhân thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở.",
+        "content_sha256": "c574a289fd94e6caf350dedd32bfdd074cdfca36f64abb34d5e03fbcc1956670",
+        "node_id": "chapter-iii-article-8-clause-5",
+        "block_id": "block-000051",
+        "chunk_type": "clause",
+        "ordinal": 36,
+        "start_offset": 8287,
+        "end_offset": 8524,
+        "metadata": {
+          "block_ids": [
+            "block-000051"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 5",
+          "block_spans": [
+            {
+              "block_id": "block-000051",
+              "content_end": 237,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "190165b2-bcd4-4c81-887f-5e02f0f53f51",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000005-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > QUY ĐỊNH CHUNG",
+        "content_sha256": "4e92acd79f736c26e2595b0676b1b693ae964eb292ecf503f7d939e4ead8617b",
+        "node_id": "chapter-i",
+        "block_id": "block-000005",
+        "chunk_type": "paragraph",
+        "ordinal": 1,
+        "start_offset": 254,
+        "end_offset": 272,
+        "metadata": {
+          "block_ids": [
+            "block-000005"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I",
+          "block_spans": [
+            {
+              "block_id": "block-000005",
+              "content_end": 14,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "1b4ad93a-f2f0-45c1-978d-8db157ea4039",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000014-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 3 > 3. Trong quá trình sử dụng, thực hiện đầy đủ các quy định về bảo trì, duy tu, sửa chữa, nâng cấp, gia cố công trình, nhà ở; kịp thời phát hiện, xử lý các sự cố công trình, nhà ở và các hoạt động làm gia tăng rủi ro thiên tai.",
+        "content_sha256": "e36e195bd1ec690943f4679546c79cebc7ff9510bbb3c6fa48e1bfb74267146d",
+        "node_id": "chapter-i-article-3-clause-3",
+        "block_id": "block-000014",
+        "chunk_type": "clause",
+        "ordinal": 7,
+        "start_offset": 1325,
+        "end_offset": 1550,
+        "metadata": {
+          "block_ids": [
+            "block-000014"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000014",
+              "content_end": 225,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "1bfae121-798e-4ebc-8a67-2c30a997045e",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000057-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 5 > 5. Tổ chức chỉ huy công tác phòng ngừa, ứng phó và khắc phục hậu quả thiên tai trên địa bàn theo phương châm “bốn tại chỗ” và theo quy định của pháp luật.",
+        "content_sha256": "cb8bfc553f9a745c6d6bedb74ef9c27ef8b066b9e6f0e1f1a87ce2490ad44b88",
+        "node_id": "chapter-iii-article-9-clause-5",
+        "block_id": "block-000057",
+        "chunk_type": "clause",
+        "ordinal": 41,
+        "start_offset": 9281,
+        "end_offset": 9435,
+        "metadata": {
+          "block_ids": [
+            "block-000057"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 5",
+          "block_spans": [
+            {
+              "block_id": "block-000057",
+              "content_end": 154,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "22c01ef0-4cc4-4498-8f4a-062bf1d76751",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000007-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 1: Phạm vi điều chỉnh > Quy định này quy định các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ theo quy định tại khoản 2, khoản 5 Điều 18a Luật Phòng, chống thiên tai số 33/2013/QH13, được sửa đổi, bổ sung bởi khoản 11 Điều 1 Luật số 60/2020/QH14.",
+        "content_sha256": "705775c0f393b8137153c0fa9959fcb73855694cd93ae42cf33e3c753d06a114",
+        "node_id": "chapter-i-article-1",
+        "block_id": "block-000007",
+        "chunk_type": "paragraph",
+        "ordinal": 2,
+        "start_offset": 306,
+        "end_offset": 634,
+        "metadata": {
+          "block_ids": [
+            "block-000007"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 1: Phạm vi điều chỉnh",
+          "block_spans": [
+            {
+              "block_id": "block-000007",
+              "content_end": 328,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "236c16ee-9b3e-4589-9106-f981607023fa",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000021-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 2 > 2. Đối với khu vực thường xuyên xảy ra ngập lụt, công trình, nhà ở phải được thiết kế, xây dựng theo tiêu chí nhà kiên cố hoặc bán kiên cố, có khả năng chịu được các tác động của dòng chảy và áp lực nước; bảo đảm cao độ sàn sử dụng cao hơn mức ngập lụt cao nhất tại vị trí xây dựng, được xác định trên cơ sở số liệu quan trắc hoặc theo dõi trong thời gian từ 05 năm trở lên.",
+        "content_sha256": "7a4c4b1a5f9feb11d880ea3b6e36ab28bebf6fecfde9af76e58cc98a671d49e8",
+        "node_id": "chapter-ii-article-4-clause-2",
+        "block_id": "block-000021",
+        "chunk_type": "clause",
+        "ordinal": 12,
+        "start_offset": 2209,
+        "end_offset": 2583,
+        "metadata": {
+          "block_ids": [
+            "block-000021"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000021",
+              "content_end": 374,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "2749685c-5326-417f-9994-1d48478463af",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000055-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 3 > 3. Phân công trách nhiệm cho các cơ quan chuyên môn, đơn vị trực thuộc trong công tác quản lý nhà nước về bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc địa bàn quản lý.",
+        "content_sha256": "bf093177dead17892cf67a8f08228fda761fae0f2892146ee2f920938201104a",
+        "node_id": "chapter-iii-article-9-clause-3",
+        "block_id": "block-000055",
+        "chunk_type": "clause",
+        "ordinal": 39,
+        "start_offset": 8868,
+        "end_offset": 9061,
+        "metadata": {
+          "block_ids": [
+            "block-000055"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000055",
+              "content_end": 193,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "2ce0d951-b5e0-42a9-91d4-ca5187c3f0cc",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000054-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 2 > 2. Tổ chức hướng dẫn, triển khai thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn theo thẩm quyền.",
+        "content_sha256": "aeef14ccd3706aedd7d6b4776686571726100c0c534bc9582596cb83c8ef37f8",
+        "node_id": "chapter-iii-article-9-clause-2",
+        "block_id": "block-000054",
+        "chunk_type": "clause",
+        "ordinal": 38,
+        "start_offset": 8672,
+        "end_offset": 8866,
+        "metadata": {
+          "block_ids": [
+            "block-000054"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000054",
+              "content_end": 194,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "3120f399-bfe5-44d6-bf35-53f77c496905",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000060-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 8 > 8. Kiểm tra, xử lý hoặc kiến nghị cơ quan có thẩm quyền xử lý các vi phạm liên quan đến việc thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở theo quy định của pháp luật; tổ chức vận động, huy động hoặc đề xuất áp dụng các biện pháp cần thiết theo thẩm quyền để bảo đảm an toàn tính mạng, tài sản của người dân khi xảy ra thiên tai.",
+        "content_sha256": "e90dde64f60f30aec595df8c09be4ed152ae47afd1695fc59df2e9ee8ba1f1a6",
+        "node_id": "chapter-iii-article-9-clause-8",
+        "block_id": "block-000060",
+        "chunk_type": "clause",
+        "ordinal": 44,
+        "start_offset": 10013,
+        "end_offset": 10384,
+        "metadata": {
+          "block_ids": [
+            "block-000060"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 8",
+          "block_spans": [
+            {
+              "block_id": "block-000060",
+              "content_end": 371,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "39264582-1d36-44e7-b671-2a32ae896905",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000059-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 7 > 7. Thực hiện đầy đủ chế độ thông tin, báo cáo về kết quả kiểm tra, đánh giá việc thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân; gửi Sở Nông nghiệp và Môi trường, Sở Xây dựng để tổng hợp, theo dõi và phối hợp xử lý theo chức năng, nhiệm vụ được giao.",
+        "content_sha256": "3530863b37459376c26cef29ac95b3bb6259e926ba1ef2ac7aadf6e1dfaaa633",
+        "node_id": "chapter-iii-article-9-clause-7",
+        "block_id": "block-000059",
+        "chunk_type": "clause",
+        "ordinal": 43,
+        "start_offset": 9676,
+        "end_offset": 10011,
+        "metadata": {
+          "block_ids": [
+            "block-000059"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 7",
+          "block_spans": [
+            {
+              "block_id": "block-000059",
+              "content_end": 335,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "418e813d-d240-4465-98c8-92d4a1df0027",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000020-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 1 > 1. Không xây dựng công trình, nhà ở tại khu vực có nguy cơ sạt lở đất, bao gồm khu vực lòng sông, ven sông và khu vực có địa hình, địa chất không bảo đảm an toàn đã được cơ quan có thẩm quyền cảnh báo, khuyến cáo.",
+        "content_sha256": "471f14ff930d1060d4029d3f08d4eaaa641e6af0e22db7a621f40688e0bcb417",
+        "node_id": "chapter-ii-article-4-clause-1",
+        "block_id": "block-000020",
+        "chunk_type": "clause",
+        "ordinal": 11,
+        "start_offset": 1994,
+        "end_offset": 2207,
+        "metadata": {
+          "block_ids": [
+            "block-000020"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000020",
+              "content_end": 213,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "52399b3c-af0b-414a-abc2-0973179f4f62",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000010-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 2: Đối tượng áp dụng > Khoản 2 > 2. Các cơ quan, tổ chức, cá nhân có liên quan đến hoạt động phòng, chống thiên tai trong việc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ.",
+        "content_sha256": "31c7425125d32fee24efebd657af07395e197486cd7f75efbf71c8c9b04916df",
+        "node_id": "chapter-i-article-2-clause-2",
+        "block_id": "block-000010",
+        "chunk_type": "clause",
+        "ordinal": 4,
+        "start_offset": 778,
+        "end_offset": 973,
+        "metadata": {
+          "block_ids": [
+            "block-000010"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 2: Đối tượng áp dụng > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000010",
+              "content_end": 195,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "52efcb3d-ce48-4d49-9f4a-16a8ee4f05c6",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000062-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 1 > 1. Thực hiện đầy đủ các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của mình theo Quy định này và các quy định pháp luật có liên quan.",
+        "content_sha256": "21a3cde020f806d21b01c668c4f91246238ea674abe0180b72da7ad08dda34b2",
+        "node_id": "chapter-iii-article-10-clause-1",
+        "block_id": "block-000062",
+        "chunk_type": "clause",
+        "ordinal": 45,
+        "start_offset": 10463,
+        "end_offset": 10646,
+        "metadata": {
+          "block_ids": [
+            "block-000062"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000062",
+              "content_end": 183,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5349f393-e11d-44e9-af67-1ad521f2f91f",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000044-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm b > b) Biên soạn tài liệu hướng dẫn thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở trên địa bàn thành phố.",
+        "content_sha256": "46a0af0eed5d32839e7031391bf469119416e0a042de91213d5b395538cf274b",
+        "node_id": "chapter-iii-article-8-clause-2-point-b",
+        "block_id": "block-000044",
+        "chunk_type": "point",
+        "ordinal": 29,
+        "start_offset": 6823,
+        "end_offset": 6966,
+        "metadata": {
+          "block_ids": [
+            "block-000044"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm b",
+          "block_spans": [
+            {
+              "block_id": "block-000044",
+              "content_end": 143,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "548e15e8-b768-467b-9051-868df98c36d3",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000022-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 3 > 3. Bồn chứa nước trên cao, dàn nóng máy điều hòa nhiệt độ lắp đặt trên mái, tường ngoài công trình, hệ thống máy nước nóng năng lượng mặt trời trên mái và các thiết bị, công trình khác lắp đặt trên cao phải được gia cường, neo giữ chắc chắn, bảo đảm an toàn khi xảy ra thiên tai.",
+        "content_sha256": "26bd7b03d22af31396fdddbfa50c9e6c638c8f5bb84c4b74ef8203201ca1101e",
+        "node_id": "chapter-ii-article-4-clause-3",
+        "block_id": "block-000022",
+        "chunk_type": "clause",
+        "ordinal": 13,
+        "start_offset": 2585,
+        "end_offset": 2864,
+        "metadata": {
+          "block_ids": [
+            "block-000022"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000022",
+              "content_end": 279,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5dc7ac4f-450a-4a3c-ab97-67f3dd25db21",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000042-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > 2. Sở Xây dựng",
+        "content_sha256": "7d3ddc7a9269440f56f1d96212602e79c62ac398e6d5f7957ae5c164e7c799d3",
+        "node_id": "chapter-iii-article-8-clause-2",
+        "block_id": "block-000042",
+        "chunk_type": "clause",
+        "ordinal": 27,
+        "start_offset": 6453,
+        "end_offset": 6467,
+        "metadata": {
+          "block_ids": [
+            "block-000042"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000042",
+              "content_end": 14,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "5efc3a32-f12b-4504-bb0b-8ede9afc4665",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000023-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 4 > 4. Đối với công trình, nhà ở đang thi công, phải có phương án bảo đảm an toàn cho người, thiết bị, công trình và các công trình lân cận; thực hiện neo giữ, gia cố giàn giáo, lưới bao che, hàng rào tôn, cần trục tháp, máy nâng chuyển và các thiết bị thi công trên cao khác (nếu có), bảo đảm an toàn khi xảy ra thiên tai.",
+        "content_sha256": "68619de4a5204e13fcdb7c811ebff72c38816471605013a3b9ecbbef1699ee8b",
+        "node_id": "chapter-ii-article-4-clause-4",
+        "block_id": "block-000023",
+        "chunk_type": "clause",
+        "ordinal": 14,
+        "start_offset": 2866,
+        "end_offset": 3185,
+        "metadata": {
+          "block_ids": [
+            "block-000023"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 4: Các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở > Khoản 4",
+          "block_spans": [
+            {
+              "block_id": "block-000023",
+              "content_end": 319,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "6fbc841b-0d0e-49bf-bd21-c096fa0db095",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000066-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 5 > 5. Chủ động gia cố, giằng chống, bảo đảm an toàn công trình, nhà ở trước mùa mưa, bão. Sau mỗi đợt thiên tai, kiểm tra tình trạng công trình, nhà ở để kịp thời sửa chữa, gia cố và khắc phục hư hỏng; phối hợp thực hiện các hoạt động khắc phục hậu quả thiên tai tại cộng đồng.",
+        "content_sha256": "ef6bcccc622d15f1b732363ef184a76c8ed3e555d52137e8cbc24e02aa94267d",
+        "node_id": "chapter-iii-article-10-clause-5",
+        "block_id": "block-000066",
+        "chunk_type": "clause",
+        "ordinal": 49,
+        "start_offset": 11589,
+        "end_offset": 11863,
+        "metadata": {
+          "block_ids": [
+            "block-000066"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 5",
+          "block_spans": [
+            {
+              "block_id": "block-000066",
+              "content_end": 274,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "745adb10-48c1-4050-b649-df7aa81da2ae",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000049-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 3 > Điểm b > b) Phối hợp với Sở Xây dựng và các cơ quan, đơn vị có liên quan hướng dẫn, kiểm tra, đôn đốc việc thực hiện Quy định này; tổ chức tuyên truyền, nâng cao nhận thức của các tổ chức, cá nhân về phòng, chống thiên tai trong quá trình sử dụng công trình, nhà ở; tổng hợp, thống kê, đánh giá thiệt hại đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân do thiên tai gây ra.",
+        "content_sha256": "aae5a054ef5424237e95ad07f4a95dc9e5eaf3b45a154203800dbb4faab5bd95",
+        "node_id": "chapter-iii-article-8-clause-3-point-b",
+        "block_id": "block-000049",
+        "chunk_type": "point",
+        "ordinal": 34,
+        "start_offset": 7541,
+        "end_offset": 7927,
+        "metadata": {
+          "block_ids": [
+            "block-000049"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 3 > Điểm b",
+          "block_spans": [
+            {
+              "block_id": "block-000049",
+              "content_end": 386,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "76f6c070-f4cd-4057-b16f-bba748864333",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000058-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 6 > 6. Tổ chức kiểm tra, đánh giá theo thẩm quyền hoặc đề nghị cơ quan có thẩm quyền kiểm tra, đánh giá việc thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân.",
+        "content_sha256": "d20c8e4d152083cfbaf12751ba5376e986de4b68c73f716ebea21c99e5addc38",
+        "node_id": "chapter-iii-article-9-clause-6",
+        "block_id": "block-000058",
+        "chunk_type": "clause",
+        "ordinal": 42,
+        "start_offset": 9437,
+        "end_offset": 9674,
+        "metadata": {
+          "block_ids": [
+            "block-000058"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 6",
+          "block_spans": [
+            {
+              "block_id": "block-000058",
+              "content_end": 237,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7851a84d-0f96-486f-93ca-047c0c90aabe",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000009-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 2: Đối tượng áp dụng > Khoản 1 > 1. Hộ gia đình, cá nhân sử dụng công trình, nhà ở thuộc quyền sở hữu của mình trên địa bàn thành phố Cần Thơ.",
+        "content_sha256": "bb7f795cf757e598c51afebcfeb3f3fc9876c18d66066e08134588122d8912a4",
+        "node_id": "chapter-i-article-2-clause-1",
+        "block_id": "block-000009",
+        "chunk_type": "clause",
+        "ordinal": 3,
+        "start_offset": 667,
+        "end_offset": 776,
+        "metadata": {
+          "block_ids": [
+            "block-000009"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 2: Đối tượng áp dụng > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000009",
+              "content_end": 109,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7a35d5a4-9a5c-491f-95f4-4705841bfd43",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000026-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở > Khoản 2 > 2. Công trình, nhà ở xây dựng mới, cải tạo hoặc thay đổi tính chất, công năng sử dụng thuộc trường hợp phải có hệ thống chống sét theo quy định hoặc theo yêu cầu của cơ quan có thẩm quyền thì hệ thống chống sét phải đáp ứng các yêu cầu kỹ thuật theo TCVN 9385:2012 về chống sét cho công trình xây dựng - Hướng dẫn thiết kế, kiểm tra và bảo trì hệ thống.",
+        "content_sha256": "90024e38217bb922f90d498414f4e40b95f9fb13ee427e52ee69cd4cb751b9d0",
+        "node_id": "chapter-ii-article-5-clause-2",
+        "block_id": "block-000026",
+        "chunk_type": "clause",
+        "ordinal": 16,
+        "start_offset": 3457,
+        "end_offset": 3810,
+        "metadata": {
+          "block_ids": [
+            "block-000026"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000026",
+              "content_end": 353,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "7c57322a-2b21-4c41-8c72-42504d6dcdc1",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000035-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở > Khoản 2 > 2. Các biện pháp gia cố phải bảo đảm an toàn, không làm gia tăng tải trọng vượt quá khả năng chịu lực hoặc gây mất ổn định công trình, nhà ở và các công trình lân cận.",
+        "content_sha256": "7506fe0232263152a4de9feac7360b84832d912766f40428b5224d54966f6d16",
+        "node_id": "chapter-ii-article-7-clause-2",
+        "block_id": "block-000035",
+        "chunk_type": "clause",
+        "ordinal": 23,
+        "start_offset": 5470,
+        "end_offset": 5637,
+        "metadata": {
+          "block_ids": [
+            "block-000035"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000035",
+              "content_end": 167,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "804f3ed1-fd7e-4e9b-8953-420b960c0618",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000016-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 5 > 5. Bảo đảm an toàn tính mạng, tài sản, công trình, nhà ở và khu vực lân cận.",
+        "content_sha256": "1e62ad068c48e8c1745f938953116b9edaa79c69352c09972e4213057d9483fd",
+        "node_id": "chapter-i-article-3-clause-5",
+        "block_id": "block-000016",
+        "chunk_type": "clause",
+        "ordinal": 9,
+        "start_offset": 1683,
+        "end_offset": 1759,
+        "metadata": {
+          "block_ids": [
+            "block-000016"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 5",
+          "block_spans": [
+            {
+              "block_id": "block-000016",
+              "content_end": 76,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "81c0b0b7-fb71-4d5a-8c71-3e29d195000b",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000053-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 1 > 1. Tổ chức phổ biến, tuyên truyền và triển khai thực hiện Quy định này trên địa bàn quản lý.",
+        "content_sha256": "e53d683759e084b5f41662fe9d104a843a5494533bc4484cc1928929f458bc1b",
+        "node_id": "chapter-iii-article-9-clause-1",
+        "block_id": "block-000053",
+        "chunk_type": "clause",
+        "ordinal": 37,
+        "start_offset": 8578,
+        "end_offset": 8670,
+        "metadata": {
+          "block_ids": [
+            "block-000053"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000053",
+              "content_end": 92,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8341ba68-fd0f-4915-a193-20dc9e317b45",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000015-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 4 > 4. Chủ động thực hiện các biện pháp phòng, chống thiên tai phù hợp nhằm giảm thiểu rủi ro, hạn chế thiệt hại do thiên tai gây ra.",
+        "content_sha256": "714fb265e3f6ae8260d9fe0e8252180bad9efb214f496684b467d8bfff5ac188",
+        "node_id": "chapter-i-article-3-clause-4",
+        "block_id": "block-000015",
+        "chunk_type": "clause",
+        "ordinal": 8,
+        "start_offset": 1552,
+        "end_offset": 1681,
+        "metadata": {
+          "block_ids": [
+            "block-000015"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 4",
+          "block_spans": [
+            {
+              "block_id": "block-000015",
+              "content_end": 129,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "8677edfc-d631-4d8b-9d40-e3d0a1b32637",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000027-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở > Khoản 3 > 3. Hệ thống chống sét quy định tại khoản 1 và khoản 2 Điều này phải có đầy đủ các bộ phận cơ bản theo Điều 10 TCVN 9385:2012, bao gồm: bộ phận thu sét, bộ phận dây xuống, các mối nối, điểm kiểm tra đo đạc, bộ phận dây dẫn nối đất và bộ phận cực nối đất.",
+        "content_sha256": "e04253fb9e164e25901f707fd61280b2df696f78143238274eeb16f97f2fcf57",
+        "node_id": "chapter-ii-article-5-clause-3",
+        "block_id": "block-000027",
+        "chunk_type": "clause",
+        "ordinal": 17,
+        "start_offset": 3812,
+        "end_offset": 4065,
+        "metadata": {
+          "block_ids": [
+            "block-000027"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000027",
+              "content_end": 253,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "90ab86ab-0781-4c3e-8fab-9e864a89e21e",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000036-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở > Khoản 3 > 3. Không tiếp tục sử dụng công trình, nhà ở hiện hữu có dấu hiệu sạt lở, sụt lún đất gây mất an toàn cho đến khi được kiểm tra, đánh giá và xử lý, khắc phục theo yêu cầu của cơ quan có thẩm quyền.",
+        "content_sha256": "58c58b341038b93c170e32e42448cabd29307bc695fc4d35f4e5496e2bb7e580",
+        "node_id": "chapter-ii-article-7-clause-3",
+        "block_id": "block-000036",
+        "chunk_type": "clause",
+        "ordinal": 24,
+        "start_offset": 5639,
+        "end_offset": 5835,
+        "metadata": {
+          "block_ids": [
+            "block-000036"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000036",
+              "content_end": 196,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "9334d251-56e5-4b6d-b603-30dae11cdc70",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000025-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở > Khoản 1 > 1. Công trình, nhà ở hiện hữu chưa có hệ thống chống sét nhưng thuộc trường hợp phải lắp đặt theo quy định hoặc theo yêu cầu của cơ quan có thẩm quyền thì phải được lắp đặt bổ sung hệ thống chống sét.",
+        "content_sha256": "b98b06f6d2178dffbb882a4d7739d605944e7d35f7604f3cb953ce5c72d8ea60",
+        "node_id": "chapter-ii-article-5-clause-1",
+        "block_id": "block-000025",
+        "chunk_type": "clause",
+        "ordinal": 15,
+        "start_offset": 3255,
+        "end_offset": 3455,
+        "metadata": {
+          "block_ids": [
+            "block-000025"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 5: Tiêu chí về phòng, chống sét đối với công trình, nhà ở > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000025",
+              "content_end": 200,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "956d9140-cf96-4c6d-916e-9a39cb4efd2a",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000065-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 4 > 4. Kịp thời thông tin, báo cáo cơ quan có thẩm quyền tại địa phương khi phát hiện hành vi, hoạt động hoặc sự cố công trình có nguy cơ ảnh hưởng đến an toàn công trình, nhà ở và công tác phòng, chống thiên tai để được xem xét, xử lý, khắc phục. Trường hợp sự cố nghiêm trọng, vượt quá khả năng xử lý hoặc việc phối hợp xử lý chưa đạt yêu cầu, phải báo cáo Ủy ban nhân dân cấp xã để được hỗ trợ, giải quyết.",
+        "content_sha256": "ecb3a89cf086810962bf4423d847f92e2995d50dd93b7959269271aabad6d0de",
+        "node_id": "chapter-iii-article-10-clause-4",
+        "block_id": "block-000065",
+        "chunk_type": "clause",
+        "ordinal": 48,
+        "start_offset": 11182,
+        "end_offset": 11587,
+        "metadata": {
+          "block_ids": [
+            "block-000065"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 4",
+          "block_spans": [
+            {
+              "block_id": "block-000065",
+              "content_end": 405,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "983cd919-9b3d-4a1d-acf6-7e1b92da19d7",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000034-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở > Khoản 1 > 1. Đối với công trình, nhà ở hiện hữu tại khu vực có nguy cơ sạt lở, sụt lún đất, phải chủ động thực hiện các biện pháp gia cố phù hợp nhằm hạn chế nguy cơ mất an toàn.",
+        "content_sha256": "acf9b765703da657db5a95f2706be763bc8fe5f4131295d366282aca21c42bd4",
+        "node_id": "chapter-ii-article-7-clause-1",
+        "block_id": "block-000034",
+        "chunk_type": "clause",
+        "ordinal": 22,
+        "start_offset": 5300,
+        "end_offset": 5468,
+        "metadata": {
+          "block_ids": [
+            "block-000034"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 7: Tiêu chí bảo đảm yêu cầu phòng, chống sạt lở, sụt lún đất đối với công trình, nhà ở > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000034",
+              "content_end": 168,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "9a0430e0-4a88-497b-a58f-47fe9785100f",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000071-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 11: Điều khoản thi hành > Khoản 3 > 3. Trong quá trình thực hiện, nếu phát sinh khó khăn, vướng mắc, các cơ quan, đơn vị và địa phương kịp thời phản ánh về Sở Nông nghiệp và Môi trường để chủ trì, phối hợp với Sở Xây dựng và các cơ quan, đơn vị có liên quan tổng hợp, báo cáo Ủy ban nhân dân thành phố xem xét, chỉ đạo giải quyết./.",
+        "content_sha256": "b94b9e0566e95c929008b36b69ce248f4031583fdea7a780864740f99ecfc600",
+        "node_id": "chapter-iii-article-11-clause-3",
+        "block_id": "block-000071",
+        "chunk_type": "clause",
+        "ordinal": 53,
+        "start_offset": 12645,
+        "end_offset": 12941,
+        "metadata": {
+          "block_ids": [
+            "block-000071"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 11: Điều khoản thi hành > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000071",
+              "content_end": 296,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "9ec2db6e-aada-4b76-85ce-1cce1227e421",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000047-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 3 > 3. Sở Nông nghiệp và Môi trường",
+        "content_sha256": "7698298fce90b8aa3418dedc921f76c67191055bb03c6c2c8bf5dc31272e292b",
+        "node_id": "chapter-iii-article-8-clause-3",
+        "block_id": "block-000047",
+        "chunk_type": "clause",
+        "ordinal": 32,
+        "start_offset": 7296,
+        "end_offset": 7327,
+        "metadata": {
+          "block_ids": [
+            "block-000047"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000047",
+              "content_end": 31,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "a00ad0e3-1135-4ed7-bd6b-badbda90f859",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000064-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 3 > 3. Tham gia các hoạt động tuyên truyền, tập huấn về rủi ro thiên tai do địa phương tổ chức nhằm nâng cao nhận thức, kỹ năng phòng, chống thiên tai, bảo đảm an toàn cho bản thân, gia đình và cộng đồng; phối hợp với cơ quan, tổ chức và các hộ gia đình, cá nhân khác trong việc thực hiện các yêu cầu về phòng, chống thiên tai.",
+        "content_sha256": "3b4c88827f9d47e07fdd42eb60895a561c89e15561fe425fa0f8816a75dad523",
+        "node_id": "chapter-iii-article-10-clause-3",
+        "block_id": "block-000064",
+        "chunk_type": "clause",
+        "ordinal": 47,
+        "start_offset": 10857,
+        "end_offset": 11180,
+        "metadata": {
+          "block_ids": [
+            "block-000064"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 3",
+          "block_spans": [
+            {
+              "block_id": "block-000064",
+              "content_end": 323,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "a6a4ae83-6e4d-42a1-80f5-1aae2a418799",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000048-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 3 > Điểm a > a) Chủ trì, phối hợp với các cơ quan, đơn vị có liên quan rà soát, đánh giá kết quả thực hiện Quy định này; kịp thời đề xuất sửa đổi, bổ sung các nội dung không còn phù hợp với tình hình thực tế của địa phương.",
+        "content_sha256": "db30391b7b7c3ab2f9367b720ca070bfc8c258b8bb8bf75e745106fe33d6eacd",
+        "node_id": "chapter-iii-article-8-clause-3-point-a",
+        "block_id": "block-000048",
+        "chunk_type": "point",
+        "ordinal": 33,
+        "start_offset": 7329,
+        "end_offset": 7539,
+        "metadata": {
+          "block_ids": [
+            "block-000048"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 3 > Điểm a",
+          "block_spans": [
+            {
+              "block_id": "block-000048",
+              "content_end": 210,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "b74eccbb-9871-41a1-99b1-b91ed591987e",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000046-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm d > d) Hằng năm, tổng hợp, đánh giá và báo cáo Ủy ban nhân dân thành phố kết quả thực hiện công tác bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở.",
+        "content_sha256": "6832a503e1d77960e716c2c1e65a545e8635706003b42d1e5867b91f30cce16b",
+        "node_id": "chapter-iii-article-8-clause-2-point-d",
+        "block_id": "block-000046",
+        "chunk_type": "point",
+        "ordinal": 31,
+        "start_offset": 7133,
+        "end_offset": 7294,
+        "metadata": {
+          "block_ids": [
+            "block-000046"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm d",
+          "block_spans": [
+            {
+              "block_id": "block-000046",
+              "content_end": 161,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "bc73e4f7-6389-40a5-ae92-83cf36988905",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000012-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 1 > 1. Tuân thủ các nguyên tắc cơ bản trong phòng, chống thiên tai quy định tại Điều 4 Luật Phòng, chống thiên tai số 33/2013/QH13.",
+        "content_sha256": "a029e34035cf81c8ecf5a30928df05d7b2c3c8a357268562e3502be164efa6f2",
+        "node_id": "chapter-i-article-3-clause-1",
+        "block_id": "block-000012",
+        "chunk_type": "clause",
+        "ordinal": 5,
+        "start_offset": 1108,
+        "end_offset": 1235,
+        "metadata": {
+          "block_ids": [
+            "block-000012"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000012",
+              "content_end": 127,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "c00ac113-efe2-4e02-91d0-7dcae45941f6",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000001-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > QUY ĐỊNH\n\nTiêu chí bảo đảm yêu cầu phòng, chống thiên tai trong sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân trên địa bàn thành phố Cần Thơ\n\n(Ban hành kèm theo Quyết định số 103/2026/QĐ-UBND)",
+        "content_sha256": "208fde0e73fa71561bd3b8a174a1724fecbd91f40ab29103688d84e9dcc7f934",
+        "node_id": "document",
+        "block_id": "block-000001",
+        "chunk_type": "text",
+        "ordinal": 0,
+        "start_offset": 0,
+        "end_offset": 238,
+        "metadata": {
+          "block_ids": [
+            "block-000001",
+            "block-000002",
+            "block-000003"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ",
+          "block_spans": [
+            {
+              "block_id": "block-000001",
+              "content_end": 8,
+              "content_start": 0
+            },
+            {
+              "block_id": "block-000002",
+              "content_end": 154,
+              "content_start": 0
+            },
+            {
+              "block_id": "block-000003",
+              "content_end": 50,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "c6407a85-2d24-4cf4-a86a-b4dc044294c7",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000043-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm a > a) Chủ trì, phối hợp với Sở Nông nghiệp và Môi trường và các cơ quan, đơn vị có liên quan hướng dẫn, kiểm tra, đôn đốc việc thực hiện Quy định này; hướng dẫn các giải pháp kỹ thuật xây dựng nhằm phòng ngừa, giảm thiểu thiệt hại do gió, bão đối với nhà ở, công trình xây dựng và việc phân loại nhà ở an toàn chịu gió, bão theo hướng dẫn của Bộ Xây dựng.",
+        "content_sha256": "ac82309efc4097977049df0f070ccab3bb8dfda607510012fa9dde86aebba1c1",
+        "node_id": "chapter-iii-article-8-clause-2-point-a",
+        "block_id": "block-000043",
+        "chunk_type": "point",
+        "ordinal": 28,
+        "start_offset": 6469,
+        "end_offset": 6821,
+        "metadata": {
+          "block_ids": [
+            "block-000043"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm a",
+          "block_spans": [
+            {
+              "block_id": "block-000043",
+              "content_end": 352,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "c772c175-2a03-4c8c-8897-cdc777626b7c",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000013-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 2 > 2. Tuân thủ các quy định, yêu cầu về phòng, chống thiên tai của cơ quan có thẩm quyền.",
+        "content_sha256": "b6d9a505c69eefd7bbad45574a1b88bcb32e715f6a0fdf165400f5f92a6287ab",
+        "node_id": "chapter-i-article-3-clause-2",
+        "block_id": "block-000013",
+        "chunk_type": "clause",
+        "ordinal": 6,
+        "start_offset": 1237,
+        "end_offset": 1323,
+        "metadata": {
+          "block_ids": [
+            "block-000013"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương I > Điều 3: Nguyên tắc sử dụng công trình, nhà ở thuộc quyền sở hữu của hộ gia đình, cá nhân bảo đảm yêu cầu phòng, chống thiên tai > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000013",
+              "content_end": 86,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "cea0ec25-69f9-4c3f-baeb-caaa9a3927a0",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000069-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 11: Điều khoản thi hành > Khoản 1 > 1. Giao Sở Nông nghiệp và Môi trường chủ trì, phối hợp với Ủy ban Mặt trận Tổ quốc Việt Nam thành phố, Bộ Chỉ huy Quân sự thành phố, Sở Xây dựng, các cơ quan quản lý chuyên ngành, Ủy ban nhân dân xã, phường, các tổ chức chính trị - xã hội và các cơ quan, đơn vị có liên quan tổ chức triển khai thực hiện Quy định này.",
+        "content_sha256": "ba30a38128daf323ccf6a708fd55fadfa843d85274ffc461d1734dbc67014235",
+        "node_id": "chapter-iii-article-11-clause-1",
+        "block_id": "block-000069",
+        "chunk_type": "clause",
+        "ordinal": 51,
+        "start_offset": 12157,
+        "end_offset": 12474,
+        "metadata": {
+          "block_ids": [
+            "block-000069"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 11: Điều khoản thi hành > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000069",
+              "content_end": 317,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d088eb11-a76f-4795-89b3-8f7d2be89309",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000045-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm c > c) Tổ chức đào tạo, bồi dưỡng nghiệp vụ, kỹ năng đánh giá việc bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở theo chức năng, nhiệm vụ được giao.",
+        "content_sha256": "ce3996a6497bc217591d2340beb90acd846ccd2248456cc1ab3bdd6ad8a53582",
+        "node_id": "chapter-iii-article-8-clause-2-point-c",
+        "block_id": "block-000045",
+        "chunk_type": "point",
+        "ordinal": 30,
+        "start_offset": 6968,
+        "end_offset": 7131,
+        "metadata": {
+          "block_ids": [
+            "block-000045"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 2 > Điểm c",
+          "block_spans": [
+            {
+              "block_id": "block-000045",
+              "content_end": 163,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "d9a71267-8622-4afd-8ae1-1af315a91e6b",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000050-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 4 > 4. Các sở, ban ngành thành phố có liên quan, căn cứ chức năng, nhiệm vụ và quyền hạn được giao, tổ chức triển khai thực hiện Quy định này; phối hợp với Sở Nông nghiệp và Môi trường, Sở Xây dựng trong công tác tuyên truyền, hướng dẫn, kiểm tra và thực hiện các tiêu chí bảo đảm yêu cầu phòng, chống thiên tai đối với công trình, nhà ở thuộc phạm vi quản lý.",
+        "content_sha256": "2bbd499ed48c47c2ad9f5988df8b6481be80502e9d74582d9a561610328b2372",
+        "node_id": "chapter-iii-article-8-clause-4",
+        "block_id": "block-000050",
+        "chunk_type": "clause",
+        "ordinal": 35,
+        "start_offset": 7929,
+        "end_offset": 8285,
+        "metadata": {
+          "block_ids": [
+            "block-000050"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 4",
+          "block_spans": [
+            {
+              "block_id": "block-000050",
+              "content_end": 356,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "dc107ff9-993f-47e6-9765-21f80dd6dab0",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000040-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 1 > 1. Bộ Chỉ huy Quân sự thành phố\n\nVới vai trò là cơ quan thường trực của Ban Chỉ huy Phòng thủ dân sự thành phố, phối hợp với Sở Nông nghiệp và Môi trường, các sở, ban ngành thành phố và Ủy ban nhân dân xã, phường có liên quan tổ chức triển khai thực hiện Quy định này; tham mưu huy động lực lượng, phương tiện hỗ trợ người dân gia cố, chằng chống công trình, nhà ở và sơ tán, di dời người dân khỏi công trình, nhà ở không bảo đảm an toàn khi có nguy cơ hoặc xảy ra thiên tai, sự cố theo chỉ đạo của cấp có thẩm quyền.",
+        "content_sha256": "e29c61be2e6b7a60fcfdb30d797947f03d5c661d48bfdafaa0036b77ac232d6a",
+        "node_id": "chapter-iii-article-8-clause-1",
+        "block_id": "block-000040",
+        "chunk_type": "text",
+        "ordinal": 26,
+        "start_offset": 5934,
+        "end_offset": 6451,
+        "metadata": {
+          "block_ids": [
+            "block-000040",
+            "block-000041"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 8: Trách nhiệm của các sở, ban, ngành thành phố > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000040",
+              "content_end": 31,
+              "content_start": 0
+            },
+            {
+              "block_id": "block-000041",
+              "content_end": 484,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "e73ee628-b312-4300-a9f3-150374722f19",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000063-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 2 > 2. Tuân thủ các quy định, yêu cầu về phòng, chống thiên tai của cơ quan có thẩm quyền; chấp hành việc kiểm tra, giám sát và xử lý của cơ quan nhà nước có thẩm quyền trong quá trình sử dụng công trình, nhà ở.",
+        "content_sha256": "b97606a9175f173ffc86dc03c436ae24d3779646475b9f692461a125f16067d8",
+        "node_id": "chapter-iii-article-10-clause-2",
+        "block_id": "block-000063",
+        "chunk_type": "clause",
+        "ordinal": 46,
+        "start_offset": 10648,
+        "end_offset": 10855,
+        "metadata": {
+          "block_ids": [
+            "block-000063"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 10: Trách nhiệm của hộ gia đình, cá nhân sử dụng công trình, nhà ở > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000063",
+              "content_end": 207,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "ec96a3ec-aa8a-4c47-99a5-04b86f971529",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000070-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 11: Điều khoản thi hành > Khoản 2 > 2. Trường hợp các văn bản được viện dẫn trong Quy định này được sửa đổi, bổ sung hoặc thay thế thì thực hiện theo các văn bản sửa đổi, bổ sung hoặc thay thế tương ứng.",
+        "content_sha256": "1c1a40f078958c3c1b5614398ac49f44915700e44f5b003cd55050a0cde5bfa6",
+        "node_id": "chapter-iii-article-11-clause-2",
+        "block_id": "block-000070",
+        "chunk_type": "clause",
+        "ordinal": 52,
+        "start_offset": 12476,
+        "end_offset": 12643,
+        "metadata": {
+          "block_ids": [
+            "block-000070"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 11: Điều khoản thi hành > Khoản 2",
+          "block_spans": [
+            {
+              "block_id": "block-000070",
+              "content_end": 167,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "f0fca20e-4041-4873-b293-17018e480ddc",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000029-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 1 > 1. Đối với công trình, nhà ở hiện hữu, tại các vị trí có nguy cơ nước tràn vào, chủ sở hữu phải chủ động áp dụng các biện pháp phù hợp để ngăn nước, chống ngập như sử dụng bao cát, ván gỗ, vật liệu phù hợp để chắn nước; xây dựng tường chắn, nâng nền, lắp đặt máy bơm hút nước hoặc thực hiện các biện pháp khác phù hợp với điều kiện thực tế, bảo đảm an toàn cho người và tài sản.",
+        "content_sha256": "0bd09d1e8fd5a6da4217047df69daf7e83ac4ac25cd389c4207808573c7eaf55",
+        "node_id": "chapter-ii-article-6-clause-1",
+        "block_id": "block-000029",
+        "chunk_type": "clause",
+        "ordinal": 18,
+        "start_offset": 4164,
+        "end_offset": 4542,
+        "metadata": {
+          "block_ids": [
+            "block-000029"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 1",
+          "block_spans": [
+            {
+              "block_id": "block-000029",
+              "content_end": 378,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "f75243de-f352-4718-b283-1346f09bbd64",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000018-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > CÁC TIÊU CHÍ BẢO ĐẢM YÊU CẦU PHÒNG, CHỐNG THIÊN TAI ĐỐI VỚI CÔNG TRÌNH, NHÀ Ở THUỘC QUYỀN SỞ HỮU CỦA HỘ GIA ĐÌNH, CÁ NHÂN",
+        "content_sha256": "3a827b2dd279d185f66fc5c9e2158f9e7b8119c01a68400fe9137060bd3910ac",
+        "node_id": "chapter-ii",
+        "block_id": "block-000018",
+        "chunk_type": "paragraph",
+        "ordinal": 10,
+        "start_offset": 1776,
+        "end_offset": 1901,
+        "metadata": {
+          "block_ids": [
+            "block-000018"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II",
+          "block_spans": [
+            {
+              "block_id": "block-000018",
+              "content_end": 121,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "fced0f2a-ac80-40b1-94d8-6130d6b25107",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000032-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 2 > Điểm b > 2. Đối với công trình, nhà ở xây dựng mới, ngoài việc tuân thủ các quy định của pháp luật về xây dựng, phải đáp ứng các tiêu chí sau:\n\nb) Đối với công trình, nhà ở nằm ngoài phạm vi bảo vệ đê bao, ven sông, rạch hoặc tại khu vực chưa có công trình đê điều, phải tuân thủ cao độ nền theo quy hoạch đã được phê duyệt. Trường hợp khu vực chưa có quy hoạch, cao độ nền khống chế tối thiểu tại khu vực xây dựng công trình phải cao hơn mực nước ngập tính toán ít nhất 0,3 m đối với đất dân dụng, theo QCVN 01:2021/BXD ban hành kèm theo Thông tư số 01/2021/TT-BXD của Bộ trưởng Bộ Xây dựng.",
+        "content_sha256": "7b46ca853a4fe739219b4e1c62180442b61da69406bfd7c97246a0c8737ce28b",
+        "node_id": "chapter-ii-article-6-clause-2-point-b",
+        "block_id": "block-000032",
+        "chunk_type": "point",
+        "ordinal": 21,
+        "start_offset": 4753,
+        "end_offset": 5201,
+        "metadata": {
+          "block_ids": [
+            "block-000032"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương II > Điều 6: Tiêu chí bảo đảm yêu cầu phòng, chống nước dâng, ngập lụt đối với công trình, nhà ở > Khoản 2 > Điểm b",
+          "block_spans": [
+            {
+              "block_id": "block-000032",
+              "content_end": 448,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": [
+            "block-000030"
+          ]
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      },
+      {
+        "id": "fff833bb-9c40-4b4f-b4cd-1d12067aaa91",
+        "source_document_id": "05f53f68-4002-4826-b503-8982cd1022df",
+        "document_structure_id": "7c6f1dc6-673c-4a32-b263-5236e7176713",
+        "chunk_key": "legal-v2-block-000056-1",
+        "content": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 4 > 4. Thường xuyên cập nhật, thông tin, cảnh báo sớm về thiên tai đến người dân; đánh giá mức độ ảnh hưởng của thiên tai trên địa bàn để chủ động đề xuất, triển khai các giải pháp ứng phó, bảo đảm an toàn cho người dân.",
+        "content_sha256": "a0ac06f9b9a5d453d7263b4fbbaefa5c6c058feb47fcdaa62b05b6c2d1e75128",
+        "node_id": "chapter-iii-article-9-clause-4",
+        "block_id": "block-000056",
+        "chunk_type": "clause",
+        "ordinal": 40,
+        "start_offset": 9063,
+        "end_offset": 9279,
+        "metadata": {
+          "block_ids": [
+            "block-000056"
+          ],
+          "breadcrumb": "Quyết định 103/2026/QĐ-UBND của UBND Thành phố Cần Thơ > Chương III > Điều 9: Trách nhiệm của Ủy ban nhân dân cấp xã > Khoản 4",
+          "block_spans": [
+            {
+              "block_id": "block-000056",
+              "content_end": 216,
+              "content_start": 0
+            }
+          ],
+          "context_block_ids": []
+        },
+        "created_at": "2026-11-14T08:20:46.075674+00:00",
+        "updated_at": "2026-11-14T08:20:46.075674+00:00"
+      }
+    ]
+  }
+}

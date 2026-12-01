@@ -75,7 +75,7 @@ def understand(question: str) -> dict:
     prefix = re.match(r"^(?:trích dẫn|trích nguyên văn|tìm đoạn)\s*[:\s]\s*", text, re.I)
     topic = text[prefix.end() :].strip(' “”?."') if prefix else ""
     citation_lookup = bool(
-        re.match(r"^(?:tra cứu|tìm|nội dung|nguyên văn)\s+(?:điều|khoản)\s+\d+", text, re.I)
+        re.match(r"^(?:tra cứu|tìm|nội dung|nguyên văn)\s+(?:điều|khoản|điểm)\s+(?:\d+|[a-zđ]\b)", text, re.I)
         and not re.search(r"có phải|có được|trường hợp|của tôi|tôi có", text, re.I)
     )
     quote_only = bool(topic and len(parts) == 1) or citation_lookup
@@ -163,6 +163,8 @@ def understand(question: str) -> dict:
     # Collapse identical objectives in the planner; Search also reuses exact requests.
     subqueries = list({item.text: item for item in subqueries}.values())
     references, temporal = parse_context(text)
+    if quote_only and not clarification and any(ref.kind == "document" for ref in references):
+        issues = [subqueries[0].text]
     # The legacy list stays available; typed roles separate identity from dates.
     dates = list(
         dict.fromkeys(
