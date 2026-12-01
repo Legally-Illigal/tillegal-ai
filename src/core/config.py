@@ -123,6 +123,11 @@ class OrchestratorSettings(StrictConfig):
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
     retrieval_mode: Literal["bm25"] = "bm25"
+    judge_input_token_limit: int = Field(default=10240, ge=8000, le=16000, strict=True)
+    retrieval_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+    retrieval_read_timeout_seconds: float = Field(default=35.0, gt=0, le=120)
+    retrieval_timeout_seconds: float = Field(default=50.0, gt=0, le=180)
+    search_timeout_seconds: float = Field(default=55.0, gt=0, le=200)
     top_k: int = Field(default=10, ge=1, le=50, strict=True)
     max_search_rounds: int = Field(default=3, ge=1, le=16, strict=True)
     max_judge_retries: int = Field(default=1, ge=0, le=3, strict=True)
@@ -141,6 +146,13 @@ class OrchestratorSettings(StrictConfig):
 
     @model_validator(mode="after")
     def feature_dependencies(self):
+        if not (
+            self.retrieval_connect_timeout_seconds
+            < self.retrieval_read_timeout_seconds
+            < self.retrieval_timeout_seconds
+            < self.search_timeout_seconds
+        ):
+            raise ValueError("ORCHESTRATOR_TIMEOUT_HIERARCHY_INVALID")
         if not self.verify_enabled and (self.expand_verify_context or self.check_temporal or self.repair_enabled):
             raise ValueError("ORCHESTRATOR_VERIFY_REQUIRED")
         return self

@@ -293,10 +293,10 @@ def test_repository_preserves_postgres_rpc_error_details() -> None:
     with pytest.raises(DatabaseRepositoryError) as raised:
         asyncio.run(repository.get_index("bm25-vi"))
 
-    assert "23503" in str(raised.value)
-    assert "foreign key constraint" in str(raised.value)
-    assert "Check the source document record." in str(raised.value)
-    assert raised.value.__cause__ is api_error
+    assert raised.value.diagnostic["code"] == "23503"
+    assert "foreign key constraint" not in str(raised.value)
+    assert "Check the source document record." not in str(raised.value)
+    assert raised.value.__cause__ is None
 
 
 @pytest.mark.parametrize("total", [0, 1, 1000, 1250, 1562, 2498])

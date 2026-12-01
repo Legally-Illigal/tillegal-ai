@@ -105,6 +105,7 @@ def test_success_typed_citation_and_verdict(caplog):
         "sourceUrl",
         "citedText",
         "validityStatus",
+        "reportedValidity",
     }
     events = [r.event_data for r in caplog.records if hasattr(r, "event_data")]
     assert events and all(e["request_id"] == body["request_id"] for e in events)

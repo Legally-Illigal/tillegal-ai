@@ -115,13 +115,34 @@ def build_live_workflow(
     from src.applications.tillegal.agents.response.schemas import LLM_OUTPUT_SCHEMA
     from src.applications.tillegal.agents.search.agent import SearchOptions
     from src.applications.tillegal.owner_loop_provider import OwnerLoopProvider
-    from src.framework.llm.providers.gemini_adapter import GeminiStructuredCompletion
     from src.multi_round_bootstrap import create_multi_round_workflow
     from src.query_search_bootstrap import create_query_search
 
     if any(not env.get(name, "").strip() for name in ["GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]):
         raise ValueError("MULTI_ROUND_CONFIGURATION_REQUIRED")
+    from pathlib import Path
+
+    from src.applications.tillegal.agents.query.semantic import SemanticQueryAgent
+    from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion, GenerationBudget
+
+    ledger = GenerationBudget(
+        Path(env.get("GEMINI_BUDGET_LEDGER", run_folder / "generation-budget.json")), max_attempts=20
+    )
+    key = SecretStr(env["GOOGLE_API_KEY"])
+
+    def completion(stage, output=4096, inputs=8000):
+        return BudgetedGeminiCompletion(
+            key,
+            ledger,
+            stage=stage,
+            timeout_seconds=90 if stage != "verify" else 60,
+            max_input_tokens=inputs,
+            max_output_tokens=output,
+            audit_content=True,
+        )
+
     query_agent = create_gemini_query_agent(environ=env)
+    query_agent = SemanticQueryAgent(complete=completion("query"), model=query_agent.model, timeout_seconds=95)
     options = SearchOptions(
         mode=profile.retrieval_mode,
         top_k=profile.top_k,
@@ -129,11 +150,19 @@ def build_live_workflow(
         allowed_usage_policies=("EXPERIMENTAL_ONLY",),
     )
     if retrieval_service is None:
-        pipeline = create_query_search(settings.supabase, options, query_agent=query_agent, timeout_seconds=30)
+        pipeline = create_query_search(
+            settings.supabase,
+            options,
+            query_agent=query_agent,
+            timeout_seconds=profile.retrieval_timeout_seconds,
+            connect_timeout_seconds=profile.retrieval_connect_timeout_seconds,
+            read_timeout_seconds=profile.retrieval_read_timeout_seconds,
+            search_timeout_seconds=profile.search_timeout_seconds,
+        )
     else:
         from src.query_search_bootstrap import QuerySearch
 
-        pipeline = QuerySearch(retrieval_service, options, query_agent)
+        pipeline = QuerySearch(retrieval_service, options, query_agent, profile.search_timeout_seconds)
     query = pipeline.query_agent
     loop = asyncio.get_running_loop()
     key = SecretStr(env["GOOGLE_API_KEY"])
@@ -165,7 +194,7 @@ def build_live_workflow(
             agent_type = TemporalAccumulatedVerifyAgent if profile.expand_verify_context else TemporalVerifyAgent
         verify_agent = agent_type(
             GeminiSemanticVerifier(
-                BudgetedGeminiCompletion(key, GenerationBudget(run_folder / "verify/budget.json")),
+                completion("verify", 2048, 4000),
                 env.get("VERIFY_GEMINI_MODEL") or query.model,
                 loop=loop,
             ),
@@ -176,24 +205,26 @@ def build_live_workflow(
     if profile.repair_enabled:
         from src.applications.tillegal.agents.verify.repair_search import VerifySearchPlanner
 
-        search_planner = VerifySearchPlanner(query.complete, query.model, timeout_seconds=query.timeout_seconds)
+        search_planner = VerifySearchPlanner(
+            completion("recovery_search"), query.model, timeout_seconds=query.timeout_seconds
+        )
     workflow = create_multi_round_workflow(
         pipeline,
         judge_provider=OwnerLoopProvider(
-            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            completion("judge", inputs=profile.judge_input_token_limit),
             env.get("JUDGE_GEMINI_MODEL") or query.model,
             loop,
             OUTPUT_SCHEMA,
             wire_schema(OUTPUT_SCHEMA),
         ),
         summary_provider=OwnerLoopProvider(
-            GeminiStructuredCompletion(key, timeout_seconds=90, max_output_tokens=8192),
+            completion("summary"),
             env.get("SUMMARY_GEMINI_MODEL") or query.model,
             loop,
             LLM_OUTPUT_SCHEMA,
             wire_schema(LLM_OUTPUT_SCHEMA),
         ),
-        refiner=QueryRefiner(query.complete, query.model, timeout_seconds=query.timeout_seconds),
+        refiner=QueryRefiner(completion("refine"), query.model, timeout_seconds=query.timeout_seconds),
         config=graph_config(profile),
         audit_sink=audit_sink,
         allow_live=True,
@@ -205,5 +236,7 @@ def build_live_workflow(
     if conversation:
         from src.applications.tillegal.conversation import ContextResolver, ConversationService
 
-        return ConversationService(workflow, resolver=ContextResolver(query.complete, query.model))
+        return ConversationService(
+            workflow, resolver=ContextResolver(completion("context"), query.model, timeout_seconds=95)
+        )
     return workflow

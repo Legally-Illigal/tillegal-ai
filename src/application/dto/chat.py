@@ -18,6 +18,9 @@ class CitationResponse(Contract):
     article_reference: str | None = Field(default=None, alias="articleReference")
     source_url: str | None = Field(default=None, alias="sourceUrl")
     cited_text: str | None = Field(default=None, alias="citedText")
+    reported_validity: dict | None = Field(
+        default=None, alias="reportedValidity", exclude_if=lambda value: value is None
+    )
     validity_status: Literal["active", "expired", "amended", "unknown"] = Field(
         default="unknown", alias="validityStatus"
     )

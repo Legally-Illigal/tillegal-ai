@@ -3,7 +3,7 @@
 import re
 from copy import deepcopy
 
-from src.applications.tillegal.agents.response.renderer import readable_limitations, source_location
+from src.applications.tillegal.agents.response.renderer import readable_limitations, source_location, source_url_line
 from src.applications.tillegal.agents.verify.failure_display import failure_message
 
 
@@ -100,6 +100,7 @@ def render_workflow_display(output):
             lines.append(
                 f"[{citation['citation_id']}] {citation.get('title') or 'Chưa xác định tên văn bản'} — {location}."
             )
+            lines.append(source_url_line(citation))
     lines += [
         "",
         verification_summary(report)
@@ -136,4 +137,18 @@ def render_workflow_display(output):
             messages.append(reasons[info["stop_reason"]])
     if messages:
         lines += ["", "Giới hạn", *["• " + x for x in dict.fromkeys(messages)]]
+    if report and report.get("temporal_assessments"):
+        from src.applications.tillegal.agents.verify.temporal_report import display_temporal
+
+        lines += ["", display_temporal(report)]
+        for assessment in report["temporal_assessments"]:
+            reported = assessment.get("metadata", {}).get("reported_assessment", {})
+            if reported:
+                lines.append(
+                    "Trạng thái nguồn báo cáo: "
+                    + reported["source_reported_status"]
+                    + "; tại ngày yêu cầu: "
+                    + reported["status_at_requested_date"]
+                    + " (metadata nguồn, chưa phải xác minh pháp lý độc lập)."
+                )
     return "\n".join(lines)

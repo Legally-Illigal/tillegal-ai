@@ -170,7 +170,7 @@ class BudgetedGeminiCompletion:
     def __post_init__(self):
         if not self.api_key.get_secret_value().strip() or not 45 <= self.timeout_seconds <= 120:
             raise ValueError("GEMINI_INVALID_OPTIONS")
-        if not 128 <= self.max_output_tokens <= 4096 or not 128 <= self.max_input_tokens <= 8000:
+        if not 128 <= self.max_output_tokens <= 4096 or not 128 <= self.max_input_tokens <= 16000:
             raise ValueError("GEMINI_INVALID_OPTIONS")
 
     async def __call__(self, *, model: str, system: str, user: str, schema: dict) -> str:

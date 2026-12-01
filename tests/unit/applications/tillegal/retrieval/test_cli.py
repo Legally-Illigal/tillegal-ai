@@ -113,7 +113,8 @@ def test_bootstrap_real_read_adapters_fake_rpc_without_model_or_worker(monkeypat
         "get_source_document",
         "get_sparse_index",
     ]
-    assert options[0].postgrest_client_timeout == 10
+    assert options[0].postgrest_client_timeout.read == 35
+    assert options[0].postgrest_client_timeout.connect == 5
     assert options[0].persist_session is options[0].auto_refresh_token is False
 
 

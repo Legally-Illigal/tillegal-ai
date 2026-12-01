@@ -9,9 +9,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, ValidationError, model_validator
 
+from src.application.services.exact_lookup import ExactLookupError
 from src.application.services.hybrid_retrieval import search_hybrid
 from src.application.services.reranking import search_reranked
 from src.applications.tillegal.retrieval.contracts import (
+    EXACT_LOOKUP_INDEX,
+    ExactBinding,
+    ExactLookupResponse,
     IndexIdentity,
     RetrievalMode,
     RetrievalRequest,
@@ -171,6 +175,8 @@ class RetrievalService:
         hybrid_config: HybridConfig | None = None,
         rerank_config: RerankConfig | None = None,
         pair_scorer: PairScorer | None = None,
+        exact_lookup=None,
+        candidate_prefilter_cap=False,
     ) -> None:
         if not sparse_index_name.strip() or not 0 < timeout_seconds < float("inf"):
             raise ValueError("index name and finite positive timeout are required")
@@ -188,6 +194,82 @@ class RetrievalService:
         self._hybrid_config = hybrid_config or HybridConfig()
         self._rerank_config = rerank_config or RerankConfig()
         self._pair_scorer = pair_scorer
+        self._exact_lookup = exact_lookup
+        self._candidate_prefilter_cap = candidate_prefilter_cap
+
+    async def search_exact(self, request: RetrievalRequest, target) -> ExactLookupResponse:
+        """Resolve only the original explicit locator. A gap remains a failed lookup."""
+        request_id = new_id()
+        try:
+            if target is None:
+                raise ExactLookupError("EXACT_LOOKUP_TARGET_UNRESOLVED")
+            if self._exact_lookup is None:
+                raise ExactLookupError("EXACT_LOOKUP_REPOSITORY_UNAVAILABLE")
+            async with asyncio.timeout(self._timeout):
+                raw_source, rows, binding_data = await self._exact_lookup.resolve(target, request)
+                binding = ExactBinding.model_validate(binding_data)
+                source = _SourceRow.model_validate(raw_source)
+                self._check_eligibility(source, request)
+                evidence = tuple(
+                    self._build_evidence(
+                        _ChunkRow.model_validate(row), source, rank, 1.0, "EXACT_MATCH", request.mode, binding
+                    )
+                    for rank, row in enumerate(rows, 1)
+                )
+            return ExactLookupResponse(
+                **request.model_dump(),
+                request_id=request_id,
+                query_used=request.query,
+                selected_index_name=EXACT_LOOKUP_INDEX,
+                strategy="structured_exact_v1",
+                index=None,
+                status="OK",
+                exact_binding=binding,
+                evidence=evidence,
+                warnings=self._evidence_warnings(evidence),
+                retrieved_at=utc_now(),
+            )
+        except ExactLookupError as exc:
+            return ExactLookupResponse(
+                **request.model_dump(),
+                request_id=request_id,
+                query_used=request.query,
+                selected_index_name=EXACT_LOOKUP_INDEX,
+                strategy="structured_exact_v1",
+                index=None,
+                status="FAILED",
+                error=RetrievalErrorDetail(
+                    category="INCONSISTENT_EVIDENCE",
+                    code=str(exc),
+                    stage="exact_lookup",
+                    message="Exact provision evidence is incomplete or unresolved.",
+                ),
+                retrieved_at=utc_now(),
+            )
+        except (DatabaseRepositoryError, TimeoutError, RetrievalServiceError, ValidationError) as exc:
+            code = "EXACT_LOOKUP_READ_FAILED"
+            if isinstance(exc, RetrievalServiceError):
+                code = exc.detail.code
+            return ExactLookupResponse(
+                **request.model_dump(),
+                request_id=request_id,
+                query_used=request.query,
+                selected_index_name=EXACT_LOOKUP_INDEX,
+                strategy="structured_exact_v1",
+                index=None,
+                status="FAILED",
+                error=RetrievalErrorDetail(
+                    category="DATABASE_FAILURE"
+                    if isinstance(exc, DatabaseRepositoryError)
+                    else "TIMEOUT"
+                    if isinstance(exc, TimeoutError)
+                    else "INCONSISTENT_EVIDENCE",
+                    code=code,
+                    stage="exact_lookup",
+                    message="Exact provision lookup could not finish.",
+                ),
+                retrieved_at=utc_now(),
+            )
 
     async def search(self, request: RetrievalRequest) -> RetrievalResponse | HybridRetrievalResponse:
         """Return a classified outcome; malformed requests never invoke dependencies."""
@@ -284,12 +366,18 @@ class RetrievalService:
                 retryable=True,
             )
         except (DatabaseRepositoryError, RetrievalError) as failure:
+            details = getattr(failure, "diagnostic", {})
             invalid_response = isinstance(failure.__cause__, ValidationError)
             error = RetrievalErrorDetail(
                 category=ErrorCategory.INCONSISTENT_EVIDENCE if invalid_response else ErrorCategory.DATABASE_FAILURE,
-                code="INVALID_REPOSITORY_RESPONSE" if invalid_response else "DATABASE_READ_FAILED",
+                code="INVALID_REPOSITORY_RESPONSE"
+                if invalid_response
+                else "DATABASE_" + details["category"]
+                if details.get("category")
+                else "DATABASE_READ_FAILED",
                 stage=stage,
                 message="Repository returned invalid data." if invalid_response else "Database read failed.",
+                retryable=bool(details.get("transient_hint")),
             )
         return RetrievalResponse(
             **request.model_dump(),
@@ -299,7 +387,24 @@ class RetrievalService:
             index=index.identity() if index is not None else None,
             status="FAILED" if error else "OK" if evidence else "NO_MATCH",
             evidence=() if error else evidence,
-            warnings=() if error else self._evidence_warnings(evidence),
+            warnings=()
+            if error
+            else (
+                *self._evidence_warnings(evidence),
+                *(
+                    (
+                        RetrievalWarning(
+                            code="BM25_PREFILTER_CANDIDATE_CAP",
+                            message=(
+                                "Shared RPC caps scored candidates before eligibility filtering; "
+                                "exhaustive eligible recall is not guaranteed."
+                            ),
+                        ),
+                    )
+                    if self._candidate_prefilter_cap and request.mode == RetrievalMode.BM25
+                    else ()
+                ),
+            ),
             error=error,
             retrieved_at=utc_now(),
         )
@@ -436,7 +541,18 @@ class RetrievalService:
 
     @staticmethod
     def _make_evidence(chunk: _ChunkRow, source: _SourceRow, hit: SparseSearchHit, rank: int) -> UnifiedEvidence:
-        """Check the stored content digest; do not alter content or infer legal approval."""
+        return RetrievalService._build_evidence(chunk, source, rank, hit.score, "BM25", RetrievalMode.BM25)
+
+    @staticmethod
+    def _build_evidence(chunk, source, rank, score, score_kind, mode, exact_binding=None):
+        """Check ownership and the stored content digest."""
+        if chunk.source_document_id != source.id:
+            raise _failure(
+                ErrorCategory.INCONSISTENT_EVIDENCE,
+                "SOURCE_ID_MISMATCH",
+                "hydration",
+                "Chunk and source identities differ.",
+            )
         digest = hashlib.sha256(chunk.content.encode("utf-8")).hexdigest()
         if digest != chunk.content_sha256:
             raise _failure(
@@ -454,9 +570,10 @@ class RetrievalService:
                 source_metadata=source.raw_metadata,
                 hash_check="MATCHED_STORED",
                 rank=rank,
-                raw_score=hit.score,
-                score_kind="BM25",
-                retrieval_method=RetrievalMode.BM25,
+                raw_score=score,
+                score_kind=score_kind,
+                exact_binding=exact_binding,
+                retrieval_method=mode,
             )
         except ValidationError as error:
             raise _failure(

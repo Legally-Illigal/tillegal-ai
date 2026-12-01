@@ -28,7 +28,7 @@ def test_sources_and_readable_limits_without_mutation():
     assert value == before
     assert "[R1] Văn bản minh họa — Điều 5; Khoản 2; Điểm a." in text
     assert "Thiếu thông tin về thủ tục." in text
-    assert "https://" not in text and "I:abc" not in text and "DRAFT_NOT_VERIFIED" not in text
+    assert "https://example.org" in text and "I:abc" not in text and "DRAFT_NOT_VERIFIED" not in text
     assert "Chưa xác minh đầy đủ hiệu lực" in text
 
 
