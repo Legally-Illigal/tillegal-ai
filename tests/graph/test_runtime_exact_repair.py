@@ -27,12 +27,33 @@ TARGET_ID = "418e813d-d240-4465-98c8-92d4a1df0027"
 OPTIONS = SearchOptions(mode="bm25", top_k=10, as_of_date="2026-12-18", allowed_usage_policies=("EXPERIMENTAL_ONLY",))
 
 
+# Pinned from the verified Git LF blob; never derived from the file under test.
+CORPUS_SHA256 = "b0451600721f28e8cec797ed6bf6c5e216e569a8838b40bd1325e0e85a4f9cdc"
+
+
+def normalized_checksum(content: bytes) -> str:
+    return hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def test_fixture_checksum_is_newline_independent():
+    lf = CORPUS.read_bytes().replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    assert lf != crlf
+    assert normalized_checksum(lf) == normalized_checksum(crlf) == CORPUS_SHA256
+
+
+def test_fixture_checksum_detects_content_change():
+    original = CORPUS.read_bytes()
+    changed = original.replace(TARGET_ID.encode(), b"00000000-0000-0000-0000-000000000000", 1)
+    assert changed != original
+    assert json.loads(changed) != json.loads(original)
+    assert normalized_checksum(original) == CORPUS_SHA256
+    assert normalized_checksum(changed) != CORPUS_SHA256
+
+
 @pytest.fixture(scope="module")
 def frozen():
-    assert (
-        hashlib.sha256(CORPUS.read_bytes()).hexdigest()
-        == "4ae4332179f007af2e41f3162f288271fd6b6c1251e23f90f67958cc294b8875"
-    )
+    assert normalized_checksum(CORPUS.read_bytes()) == CORPUS_SHA256
     return json.loads(CORPUS.read_text(encoding="utf8"))["tables"]
 
 
