@@ -156,6 +156,8 @@ class VerifyReadRepository:
             self.audit.append(audit)
 
 
+REVIEWED_BM25_COMPATIBILITY_SHA256 = "6166638d86e2eb48871889791cd4e3597d523d16b74b50250399032df3848b11"
+
 APPROVED_RETRIEVAL_DEFINITIONS = {
     "get_retrieval_chunks": "d06eee2d0d179847ca69c4751c8bae0708f984a6b131de051005d2fc20e70ec9",
     "get_source_document": "8223902ea79a60508691dd85a4e9f8a65d9f48ad5c4b9af7a9475851dd30c5ca",
@@ -191,7 +193,16 @@ def audit_retrieval_functions(dsn: SecretStr) -> dict:
                 raise VerifyError("VERIFY_RPC_REVIEW_REQUIRED")
             for row in rows:
                 h = sha256(row["definition"].encode()).hexdigest()
-                if row["provolatile"] != "s" or row["prosecdef"] or h != APPROVED_RETRIEVAL_DEFINITIONS[row["proname"]]:
+                if (
+                    row["provolatile"] != "s"
+                    or row["prosecdef"]
+                    or h
+                    not in (
+                        {APPROVED_RETRIEVAL_DEFINITIONS[row["proname"]], REVIEWED_BM25_COMPATIBILITY_SHA256}
+                        if row["proname"] == "search_sparse_legal_chunks"
+                        else {APPROVED_RETRIEVAL_DEFINITIONS[row["proname"]]}
+                    )
+                ):
                     raise VerifyError("VERIFY_RPC_REVIEW_REQUIRED")
                 audit["functions"].append({"name": row["proname"], "sha256": h, "definition_reviewed": True})
         finally:

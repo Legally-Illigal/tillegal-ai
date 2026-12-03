@@ -2,6 +2,7 @@
 
 import asyncio
 import math
+import re
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from dataclasses import dataclass
@@ -55,8 +56,24 @@ class OwnerLoopProvider:
             raise TimeoutError("PROVIDER_TIMEOUT") from None
         except GeminiProviderError as error:
             failure = GenerationError(error.code)
-            # Preserve only the classified HTTP status. Never attach raw response
+            # Preserve classified HTTP status and whitelisted preflight fields. Never attach raw response
             # bodies, SDK exception text, headers, prompts or credentials.
             status = error.http_status
             failure.metadata = {"http_status": status} if type(status) is int and 100 <= status <= 599 else {}
+            diagnostic = getattr(error, "diagnostics", None)
+            if isinstance(diagnostic, dict):
+                safe = {
+                    k: diagnostic[k]
+                    for k in ("input_token_count", "configured_input_token_limit")
+                    if k in diagnostic and (type(diagnostic[k]) is int or diagnostic[k] is None)
+                }
+                if diagnostic.get("reason") in {"INVALID_TOKEN_COUNT", "INPUT_TOKEN_LIMIT_EXCEEDED"}:
+                    safe["reason"] = diagnostic["reason"]
+                if diagnostic.get("count_value_type") in {"int", "float", "str", "bool", "NoneType", "dict", "list"}:
+                    safe["count_value_type"] = diagnostic["count_value_type"]
+                value = diagnostic.get("request_sha256")
+                if isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value):
+                    safe["request_sha256"] = value
+                if safe:
+                    failure.metadata["preflight"] = safe
             raise failure from None

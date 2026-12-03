@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import httpx
 from supabase import ClientOptions, create_client
 
 from src.application.services.retrieval_service import DEFAULT_SPARSE_INDEX, RetrievalService
@@ -25,7 +26,9 @@ def create_retrieval_service(
     dense_model_path: Path | None = None,
     hybrid_config: HybridConfig | None = None,
     rerank_config: RerankConfig | None = None,
-    timeout_seconds: float = 30,
+    timeout_seconds: float = 50,
+    connect_timeout_seconds: float = 5,
+    read_timeout_seconds: float | None = None,
 ) -> RetrievalService:
     """Create read adapters only. Credentials are never rendered or logged here.
 
@@ -34,11 +37,19 @@ def create_retrieval_service(
     """
     if settings.url is None or settings.api_key is None:
         raise ValueError("Supabase retrieval configuration is required")
+    if read_timeout_seconds is None:
+        read_timeout_seconds = min(35, timeout_seconds - connect_timeout_seconds)
     client = create_client(
         str(settings.url),
         settings.api_key.get_secret_value(),
-        options=ClientOptions(persist_session=False, auto_refresh_token=False, postgrest_client_timeout=30),
+        options=ClientOptions(
+            persist_session=False,
+            auto_refresh_token=False,
+            postgrest_client_timeout=httpx.Timeout(read_timeout_seconds, connect=connect_timeout_seconds),
+        ),
     )
+    if not 0 < connect_timeout_seconds < read_timeout_seconds < timeout_seconds:
+        raise ValueError("RETRIEVAL_TIMEOUT_HIERARCHY_INVALID")
     dense_retriever: LegalRetriever | None = None
     dense_indexes: IndexReader | None = None
     query_embedder: QueryEmbedder | None = None
@@ -53,12 +64,20 @@ def create_retrieval_service(
         from src.integrations.embeddings.cross_encoder_reranker import LocalCrossEncoder
 
         scorer = LocalCrossEncoder(rerank_config)
+    from src.application.services.exact_lookup import ExactLookup
+    from src.integrations.database.repositories.exact_lookup_repository import ExactLookupRepository
+    from src.integrations.database.supabase.project_identity import check_exact_database_identity
+
+    dsn = settings.database_url
+    check_exact_database_identity(settings.url, dsn)
     return RetrievalService(
         SparseRetrievalRepository(client),
         ChunkRepository(client),
         SourceDocumentRepository(client),
         SparseIndexRepository(client),
         tokenize_sparse_text,
+        exact_lookup=ExactLookup(ExactLookupRepository(dsn)) if dsn else None,
+        candidate_prefilter_cap=True,
         sparse_index_name=DEFAULT_SPARSE_INDEX,
         dense_retriever=dense_retriever,
         dense_indexes=dense_indexes,

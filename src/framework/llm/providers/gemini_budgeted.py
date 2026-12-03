@@ -177,7 +177,7 @@ class BudgetedGeminiCompletion:
     def __post_init__(self):
         if not self.api_key.get_secret_value().strip() or not 45 <= self.timeout_seconds <= 120:
             raise ValueError("GEMINI_INVALID_OPTIONS")
-        if not 128 <= self.max_output_tokens <= 4096 or not 128 <= self.max_input_tokens <= 8000:
+        if not 128 <= self.max_output_tokens <= 4096 or not 128 <= self.max_input_tokens <= 16000:
             raise ValueError("GEMINI_INVALID_OPTIONS")
         if type(self.transient_retries) is not int or not 0 <= self.transient_retries <= 5:
             raise ValueError("GEMINI_INVALID_OPTIONS")
@@ -220,8 +220,29 @@ class BudgetedGeminiCompletion:
                     if counted.status_code != 200:
                         raise GeminiProviderError("GEMINI_TOKEN_PREFLIGHT_FAILED", counted.status_code)
                     tokens = counted.json().get("totalTokens")
-                    if type(tokens) is not int or not 0 < tokens <= self.max_input_tokens:
-                        raise GeminiProviderError("GEMINI_INPUT_TOKEN_LIMIT")
+                    if type(tokens) is not int or tokens <= 0 or tokens > self.max_input_tokens:
+                        valid = type(tokens) is int and tokens > 0
+                        code = "GEMINI_INPUT_TOKEN_LIMIT" if valid else "GEMINI_TOKEN_PREFLIGHT_FAILED"
+                        diagnostic = {
+                            "input_token_count": tokens if type(tokens) is int else None,
+                            "configured_input_token_limit": self.max_input_tokens,
+                            "count_value_type": type(tokens).__name__,
+                            "reason": "INPUT_TOKEN_LIMIT_EXCEEDED" if valid else "INVALID_TOKEN_COUNT",
+                            "stage": self.stage,
+                            "request_sha256": __import__("hashlib")
+                            .sha256(json.dumps(request, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+                            .hexdigest(),
+                            **current_attempt_scope(),
+                        }
+
+                        def persist():
+                            with self.budget.path.with_suffix(".preflight.jsonl").open("a", encoding="utf-8") as handle:
+                                handle.write(json.dumps({**diagnostic, "error_code": code}) + "\n")
+
+                        self.budget._locked(persist)
+                        error = GeminiProviderError(code)
+                        error.diagnostics = diagnostic
+                        raise error
                     attempt = self.budget.reserve(model, self.stage, self.max_input_tokens, self.max_output_tokens)
                     # Transient provider errors (429/5xx) are retried with short backoff; the
                     # total number of attempts is bounded and each attempt is still one POST.
@@ -241,7 +262,10 @@ class BudgetedGeminiCompletion:
                         "usage": None,
                     }
                     if response.status_code != 200:
-                        raise GeminiProviderError("GEMINI_HTTP_" + str(response.status_code), response.status_code)
+                        code = {503: "GEMINI_SERVICE_UNAVAILABLE", 429: "GEMINI_RATE_LIMITED"}.get(
+                            response.status_code, "GEMINI_HTTP_" + str(response.status_code)
+                        )
+                        raise GeminiProviderError(code, response.status_code)
                     body = response.json()
                     usage = body.get("usageMetadata", {})
                     info.update(returned_model=body.get("modelVersion"), usage=usage)

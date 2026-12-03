@@ -58,7 +58,8 @@ StopReason = Literal[
 
 class MultiRoundConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
-    max_search_rounds: int = Field(default=3, ge=1, le=16, strict=True)
+    max_search_rounds: int = Field(default=5, ge=1, le=16, strict=True)
+    max_judge_searches: int = Field(default=2, ge=0, le=15, strict=True)
     max_judge_retries: int = Field(default=1, ge=0, le=3, strict=True)
     max_summary_retries: int = Field(default=1, ge=0, le=3, strict=True)
     no_progress_patience: int = Field(default=2, ge=1, le=16, strict=True)
@@ -360,7 +361,7 @@ class MultiRoundNodes:
                 deepcopy(state["plan"]),
                 self.pipeline.retrieval,
                 self.pipeline.options,
-                timeout_seconds=min(45, remaining_time(state)),
+                timeout_seconds=min(getattr(self.pipeline, "search_timeout_seconds", 45), remaining_time(state)),
             )
 
         result, events = await self.run(
@@ -481,7 +482,7 @@ class MultiRoundNodes:
         values.update(progress_snapshot=snapshot, no_progress_streak=streak)
         if result["status"] == "SUFFICIENT":
             reason, decision = "judge_sufficient", "summary"
-        elif state["search_rounds_completed"] >= self.config.max_search_rounds:
+        elif state["search_rounds_completed"] >= min(self.config.max_search_rounds, 1 + self.config.max_judge_searches):
             reason, decision = "search_budget_exhausted", "summary"
         elif streak >= self.config.no_progress_patience:
             reason, decision = "no_progress", "summary"

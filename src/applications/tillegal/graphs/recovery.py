@@ -20,7 +20,7 @@ from src.applications.tillegal.graphs.multi_round import MultiRoundNodes, remain
 class RecoveryConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     max_draft_revisions: int = Field(default=1, ge=0, le=3, strict=True)
-    max_post_verify_searches: int = Field(default=1, ge=0, le=3, strict=True)
+    max_post_verify_searches: int = Field(default=2, ge=0, le=3, strict=True)
     max_verify_retries: int = Field(default=1, ge=0, le=3, strict=True)
     max_recovery_steps: int = Field(default=8, ge=1, le=32, strict=True)
 

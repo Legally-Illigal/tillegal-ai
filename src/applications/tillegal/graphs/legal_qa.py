@@ -52,7 +52,12 @@ class QuerySearchNodes:
         return "end" if state["clarification"] else "search"
 
     async def search(self, state: LegalQAState) -> LegalQAState:
-        result = await search(state["plan"], self.pipeline.retrieval, self.pipeline.options)
+        result = await search(
+            state["plan"],
+            self.pipeline.retrieval,
+            self.pipeline.options,
+            timeout_seconds=getattr(self.pipeline, "search_timeout_seconds", 45),
+        )
         handoff = JudgeHandoff.from_search(
             question=state["question"],
             request_id=state.get("request_id"),

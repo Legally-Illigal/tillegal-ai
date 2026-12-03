@@ -36,6 +36,7 @@ TIMEOUT_CODES = frozenset(
         "JUDGE_PROVIDER_TIMEOUT",
         "SEARCH_QUERY_TIMEOUT",
         "RETRIEVAL_TIMEOUT",
+        "DATABASE_TIMEOUT",
         "VERIFY_MODEL_TIMEOUT",
         "VERIFY_DRAFT_DEADLINE",
         "VERIFY_DATABASE_TIMEOUT",
@@ -146,7 +147,7 @@ def failure_for_codes(codes):
         return TIMEOUT
     if codes & CONFIG_CODES:
         return UNAVAILABLE
-    if "DATABASE_READ_FAILED" in codes:
+    if any(code.startswith("DATABASE_") for code in codes):
         return Failure(503, "QA_DATA_SERVICE_UNAVAILABLE", "Dịch vụ dữ liệu tạm thời không khả dụng.", True, "1")
     if codes & OUTPUT_CODES:
         return UPSTREAM_INVALID
