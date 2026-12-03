@@ -189,37 +189,50 @@ class ContextResolver:
         if not request.history:
             return bypass(request)
         try:
-            async with asyncio.timeout(self.timeout_seconds):
-                raw = await self.complete(
-                    model=self.model,
-                    system=SYSTEM,
-                    user=json.dumps(request.model_dump(), ensure_ascii=False),
-                    schema=ContextProposal.model_json_schema(),
-                )
-        except TimeoutError:
-            raise ContextResolutionError("CONTEXT_PROVIDER_TIMEOUT") from None
-        except Exception:
-            raise ContextResolutionError("CONTEXT_PROVIDER_ERROR") from None
-        checkpoint()
-        try:
-            if not isinstance(raw, str) or len(raw) > self.limits.max_output_chars:
-                raise ValueError("Output limit/type")
-            proposal = ContextProposal.model_validate(strict_json(raw))
-            if proposal.reason_code == "NO_HISTORY":
-                raise ValueError("Provider cannot claim bypass")
-            if any(i >= len(request.history) for i in proposal.used_history_turns):
-                raise ValueError("Foreign turn reference")
-            if proposal.resolved_question and len(proposal.resolved_question) > self.limits.max_resolved_chars:
-                raise ValueError("Resolved limit")
-            if (
-                proposal.status == "READY"
-                and not proposal.history_used
-                and proposal.resolved_question != request.prompt
-            ):
-                raise ValueError("Standalone prompt changed")
-        except (ValueError, TypeError):
-            raise ContextResolutionError("CONTEXT_OUTPUT_INVALID") from None
-        return ContextResult(**proposal.model_dump(), user_prompt=request.prompt, provider_attempts=1)
+            raw = None
+            for attempt in (1, 2):
+                try:
+                    async with asyncio.timeout(self.timeout_seconds):
+                        raw = await self.complete(
+                            model=self.model,
+                            system=SYSTEM,
+                            user=json.dumps(request.model_dump(), ensure_ascii=False),
+                            schema=ContextProposal.model_json_schema(),
+                        )
+                except TimeoutError:
+                    raise ContextResolutionError("CONTEXT_PROVIDER_TIMEOUT") from None
+                except Exception:
+                    raise ContextResolutionError("CONTEXT_PROVIDER_ERROR") from None
+                checkpoint()
+                try:
+                    if not isinstance(raw, str) or len(raw) > self.limits.max_output_chars:
+                        raise ValueError("Output limit/type")
+                    proposal = ContextProposal.model_validate(strict_json(raw))
+                    if proposal.reason_code == "NO_HISTORY":
+                        raise ValueError("Provider cannot claim bypass")
+                    if any(i >= len(request.history) for i in proposal.used_history_turns):
+                        raise ValueError("Foreign turn reference")
+                    if proposal.resolved_question and len(proposal.resolved_question) > self.limits.max_resolved_chars:
+                        raise ValueError("Resolved limit")
+                    if (
+                        proposal.status == "READY"
+                        and not proposal.history_used
+                        and proposal.resolved_question != request.prompt
+                    ):
+                        # Flash-lite occasionally rephrases a standalone prompt even
+                        # though it reports no history used. The prompt itself is the
+                        # correct standalone question, so normalize instead of failing
+                        # the whole consultation run.
+                        proposal = proposal.model_copy(update={"resolved_question": request.prompt})
+                except (ValueError, TypeError):
+                    if attempt == 1:
+                        # Flash-lite intermittently emits an invalid proposal; one
+                        # fresh provider attempt usually produces a valid one.
+                        continue
+                    raise ContextResolutionError("CONTEXT_OUTPUT_INVALID") from None
+                return ContextResult(**proposal.model_dump(), user_prompt=request.prompt, provider_attempts=attempt)
+        finally:
+            checkpoint()
 
 
 def bypass(request):

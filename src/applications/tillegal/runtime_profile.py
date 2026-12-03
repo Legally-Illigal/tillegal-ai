@@ -242,7 +242,9 @@ def build_live_workflow(
             wire_schema(OUTPUT_SCHEMA),
         ),
         summary_provider=OwnerLoopProvider(
-            completion("summary"),
+            # The summary prompt carries the judge verdict plus accumulated
+            # evidence; flash-lite transcripts regularly exceed 8k tokens there.
+            completion("summary", inputs=16000),
             env.get("SUMMARY_GEMINI_MODEL") or query.model,
             loop,
             LLM_OUTPUT_SCHEMA,
