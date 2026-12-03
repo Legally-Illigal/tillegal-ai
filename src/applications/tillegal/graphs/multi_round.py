@@ -460,6 +460,28 @@ class MultiRoundNodes:
         }
         if result["status"] == "ERROR":
             code = result["error_code"]
+            prior = state.get("judge_carrier")
+            if (
+                code == "GEMINI_INPUT_TOKEN_LIMIT"
+                and state["judge_attempt_in_round"] > 1
+                and prior is not None
+                and prior["judge_result"]["status"] in ("SUFFICIENT", "INSUFFICIENT")
+            ):
+                # The retry prompt outgrew the judge input budget after more
+                # evidence accumulated. The previous round already produced a
+                # usable verdict: degrade to it and summarize instead of
+                # failing the whole run with QA_INTERNAL_ERROR.
+                values["judge_carrier"] = prior
+                values["judge_attempt_in_round"] = state["judge_attempt_in_round"] - 1
+                events.append(await self.emit(state, "judge", "input_limit_degraded", code=code))
+                return self.update(
+                    state,
+                    "judge",
+                    **values,
+                    status="JUDGE_COMPLETED",
+                    stop_reason="search_budget_exhausted",
+                    decision="summary",
+                )
             retry = (
                 code in RETRYABLE_JUDGE_CODES
                 and carrier.telemetry.get("stage") == "provider"
