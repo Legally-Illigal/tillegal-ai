@@ -353,6 +353,12 @@ class MultiRoundNodes:
                 return {"status": "ERROR", "stop_reason": "query_error", "errors": ["QUERY_INPUT_INVALID"]}
 
         result, events = await self.run(state, "query", invoke, {"question": state["question"]})
+        if result.get("errors") == ["QUERY_ANALYSIS_INVALID_RESPONSE"]:
+            # Flash-lite intermittently hallucinates provision numbers inside the
+            # generated search objectives, which the plan guard rejects. One fresh
+            # provider attempt usually produces a valid plan, so retry before
+            # failing the whole run.
+            result, events = await self.run(state, "query", invoke, {"question": state["question"]})
         return self.update(state, "query", **result, canonical_plan=deepcopy(result.get("plan")), events=events)
 
     async def search(self, state):
