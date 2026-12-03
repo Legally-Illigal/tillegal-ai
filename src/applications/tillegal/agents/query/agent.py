@@ -22,11 +22,12 @@ class Subquery(BaseModel):
 
 class QueryPlan(BaseModel):
     original: str = Field(min_length=1, max_length=10000)
-    intent: Literal["quote_lookup", "legal_question"]
+    intent: Literal["quote_lookup", "legal_question", "off_topic"]
     domain: Literal["labour", "unknown"]
     temporal_scope: list[str]
     subqueries: list[Subquery] = Field(min_length=1, max_length=4)
     clarification: str | None
+    direct_reply: str | None = None
     analysis_method: Literal["deterministic", "llm"] = "deterministic"
     analysis_model: str | None = None
     facts: list[StatedFact] = Field(default_factory=list, max_length=12)
@@ -53,6 +54,10 @@ class QueryPlan(BaseModel):
                 index < 0 or index >= len(self.issues) for index in item.issue_indices
             ):
                 raise ValueError("Objective refers to missing issue/query")
+        if self.intent == "off_topic" and (not self.direct_reply or not self.direct_reply.strip()):
+            raise ValueError("Off-topic plan requires a direct reply")
+        if self.intent != "off_topic" and self.direct_reply is not None:
+            raise ValueError("direct_reply is reserved for off_topic plans")
         return self
 
 

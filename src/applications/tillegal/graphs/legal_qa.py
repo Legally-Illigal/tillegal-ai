@@ -27,6 +27,7 @@ class QuerySearchNodes:
             "plan": plan,
             "options": self.pipeline.options,
             "clarification": plan["clarification"],
+            "direct_reply": plan.get("direct_reply"),
             "status": "CLARIFICATION_REQUIRED" if plan["clarification"] else "QUERY_COMPLETED",
             "search_result": None,
             "handoff": None,
@@ -42,6 +43,7 @@ class QuerySearchNodes:
             "plan": plan,
             "options": self.pipeline.options,
             "clarification": plan["clarification"],
+            "direct_reply": plan.get("direct_reply"),
             "status": "CLARIFICATION_REQUIRED" if plan["clarification"] else "QUERY_COMPLETED",
             "search_result": None,
             "handoff": None,
@@ -49,7 +51,7 @@ class QuerySearchNodes:
 
     @staticmethod
     def route_query(state: LegalQAState) -> Literal["search", "end"]:
-        return "end" if state["clarification"] else "search"
+        return "end" if state["clarification"] or state.get("direct_reply") else "search"
 
     async def search(self, state: LegalQAState) -> LegalQAState:
         result = await search(

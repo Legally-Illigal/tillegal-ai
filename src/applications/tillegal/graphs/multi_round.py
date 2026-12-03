@@ -51,6 +51,7 @@ StopReason = Literal[
     "refine_error",
     "summary_error",
     "clarification_required",
+    "off_topic",
     "query_error",
     "accumulation_error",
 ]
@@ -134,7 +135,9 @@ class MultiRoundOutput(SinglePassOutput):
                 raise ValueError("Summary failure cannot complete")
         elif self.draft_version is not None:
             raise ValueError("No draft version without Summary")
-        if self.workflow_status == "COMPLETED" and (self.summary_output is None or self.judge_status == "ERROR"):
+        if self.workflow_status == "COMPLETED" and self.direct_reply is None and (
+            self.summary_output is None or self.judge_status == "ERROR"
+        ):
             raise ValueError("Completed request requires successful Summary")
         if self.counters.search_rounds_completed != len(self.search_rounds):
             raise ValueError("Round counter differs")
@@ -152,6 +155,7 @@ class MultiRoundOutput(SinglePassOutput):
                 raise ValueError("Archived rounds differ")
         if (
             self.workflow_status == "COMPLETED"
+            and self.direct_reply is None
             and self.recovery_info is None
             and (
                 self.judge_carrier is None
@@ -647,7 +651,8 @@ class MultiRoundNodes:
         remaining_time(state)
         summary, carrier = state.get("summary_result"), state.get("judge_carrier")
         clarification = state.get("clarification")
-        reason = "clarification_required" if clarification else state["stop_reason"]
+        direct_reply = state.get("direct_reply")
+        reason = "off_topic" if direct_reply else "clarification_required" if clarification else state["stop_reason"]
         limits = [] if state.get("verification_report") is not None else ["VERIFY_NOT_RUN"]
         if carrier:
             limits += carrier.adapted.judge_input["context"]["limitations"] + carrier.judge_result["missing_items"]
@@ -684,12 +689,15 @@ class MultiRoundNodes:
             verify_telemetry=deepcopy(state.get("verify_telemetry", {})),
             request_id=state["request_id"],
             run_id=state["run_id"],
-            workflow_status="CLARIFICATION_REQUIRED"
+            workflow_status="COMPLETED"
+            if direct_reply
+            else "CLARIFICATION_REQUIRED"
             if clarification
             else "ERROR"
             if state.get("status") == "ERROR"
             else "COMPLETED",
             clarification=clarification,
+            direct_reply=direct_reply,
             judge_status=carrier.judge_result["status"] if carrier else None,
             summary_output=deepcopy(summary),
             draft_version=summary["draft_version"] if summary else None,

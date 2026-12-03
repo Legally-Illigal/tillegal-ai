@@ -75,6 +75,11 @@ def verification_summary(report):
 
 
 def render_workflow_display(output):
+    direct_reply = getattr(output, "direct_reply", None)
+    if direct_reply:
+        # Out-of-scope conversational input answered at the query stage itself;
+        # no retrieval, judge, summary or verification artifacts follow.
+        return direct_reply
     summary = output.summary_output
     if not summary:
         return (
