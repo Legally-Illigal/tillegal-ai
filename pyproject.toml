@@ -34,6 +34,12 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# Utility scripts load dotenv before src imports and print long Vietnamese help lines.
+"scripts/*" = ["E402", "E501"]
+# Evaluation harnesses carry long Vietnamese scenario tables and load dotenv first.
+"tests/evaluation/*" = ["E402", "E501"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true

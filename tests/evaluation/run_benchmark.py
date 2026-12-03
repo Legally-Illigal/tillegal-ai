@@ -625,7 +625,7 @@ async def run_benchmark(
         cases = [c for c in cases if c.get("id") == id_filter]
 
     print(f"\n{'='*70}")
-    print(f"  Tillegal AI - Golden IP Benchmark Runner (Option 1: API)")
+    print("  Tillegal AI - Golden IP Benchmark Runner (Option 1: API)")
     print(f"{'='*70}")
     print(f"  Dataset       : {dataset_path.name}")
     print(f"  Cases Count   : {len(cases)}")
@@ -750,7 +750,7 @@ async def run_benchmark(
     }
 
     print(f"\n{'='*70}")
-    print(f"  BENCHMARK SUMMARY")
+    print("  BENCHMARK SUMMARY")
     print(f"{'='*70}")
     print(f"  Pass rate               : {summary['pass_rate']:.1%}  ({passed}/{total})")
     print(f"  Avg composite score     : {overall_avg}")
@@ -760,7 +760,7 @@ async def run_benchmark(
         print(f"  Avg clause recall       : {avg_clause_recall:.1%}")
     if avg_judge_score is not None:
         print(f"  Avg LLM Judge score     : {avg_judge_score} / 5.0")
-    print(f"\n  By category:")
+    print("\n  By category:")
     for cat, v in category_summary.items():
         print(f"    {cat:<25} {v['pass_rate']:.0%}  ({v['passed']}/{v['total']})  avg={v['avg_composite_score']}")
     print(f"{'='*70}\n")

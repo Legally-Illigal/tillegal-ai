@@ -5,8 +5,6 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
-import time
-from datetime import datetime
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -16,8 +14,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from src.application.services.vbpl_document_ingestion_service import SearchDocumentUrl
 from scripts.crawl_vbpl_topic import create_ingestor
+from src.application.services.vbpl_document_ingestion_service import SearchDocumentUrl
 
 MAX_ATTEMPTS = 3
 PAUSE_SECONDS = 2.0

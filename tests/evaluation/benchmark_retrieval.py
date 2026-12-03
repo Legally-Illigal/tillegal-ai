@@ -26,7 +26,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
 import re
 import sys
 import time
@@ -233,7 +232,7 @@ async def run_retrieval_benchmark(
         cases = [c for c in cases if c.get("category") == category_filter]
 
     print(f"\n{'='*75}")
-    print(f"  Tillegal AI - Retrieval Component Benchmark (IR Metrics)")
+    print("  Tillegal AI - Retrieval Component Benchmark (IR Metrics)")
     print(f"{'='*75}")
     print(f"  Dataset       : {dataset_path.name}")
     print(f"  Evaluated     : {len(cases)} cases (with expected articles)")
@@ -324,7 +323,7 @@ async def run_retrieval_benchmark(
     }
 
     print(f"\n{'='*75}")
-    print(f"  RETRIEVAL METRICS SUMMARY")
+    print("  RETRIEVAL METRICS SUMMARY")
     print(f"{'='*75}")
     print(f"  Hit@1 Rate        : {summary['hit_at_1']:.1%}")
     print(f"  Hit@3 Rate        : {summary['hit_at_3']:.1%}")
@@ -333,7 +332,7 @@ async def run_retrieval_benchmark(
     print(f"  MRR (Mean RR)     : {summary['mean_reciprocal_rank']}")
     print(f"  Avg Precision@K   : {summary['avg_precision_at_k']:.1%}")
     print(f"  Avg Latency       : {summary['avg_latency_ms']} ms")
-    print(f"\n  By Category (Hit@5 & MRR):")
+    print("\n  By Category (Hit@5 & MRR):")
     for cat, v in cat_summary.items():
         print(f"    {cat:<25} Hit@5={v['hit_at_5_rate']:.1%}  MRR={v['mrr']}  (n={v['total']})")
     print(f"{'='*75}\n")
