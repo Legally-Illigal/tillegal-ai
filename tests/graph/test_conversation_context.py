@@ -228,7 +228,9 @@ def test_standalone_rewrite_normalized_and_resolved_limit():
     assert result.status == "READY" and result.resolved_question == "Original"
     # An over-long resolved question is still rejected outright.
     resolver = ContextResolver(
-        AsyncMock(return_value=json.dumps(proposal("Long question"))), "fixture/context", limits=ContextLimits(max_resolved_chars=2)
+        AsyncMock(return_value=json.dumps(proposal("Long question"))),
+        "fixture/context",
+        limits=ContextLimits(max_resolved_chars=2),
     )
     with pytest.raises(ContextResolutionError, match="CONTEXT_OUTPUT_INVALID"):
         asyncio.run(resolver.resolve({"prompt": "Original", "history": history()}))
