@@ -531,6 +531,7 @@
               }
             ],
             "clarification": null,
+            "direct_reply": null,
             "analysis_method": "deterministic",
             "analysis_model": null,
             "facts": [],
@@ -606,6 +607,7 @@
                     }
                   ],
                   "clarification": null,
+                  "direct_reply": null,
                   "analysis_method": "deterministic",
                   "analysis_model": null,
                   "facts": [],
@@ -1409,14 +1411,14 @@
       "as_of_date": "2026-12-01",
       "summary_schema_version": "2",
       "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
-      "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+      "carrier_sha256": "12efed7f8160798ac75f80ad95db6d28ed855e01da5ef4e2134c1a27a5aa9d41",
       "policy_id": "tillegal-verify-expanded",
       "policy_version": "1",
       "codec_version": "typed-v1",
       "context_schema_version": "verify-context-v1",
-      "context_pack_sha256": "dc9e70eb24b5675fb283aea5b5bf4af3e17f3f227133e7598f2c4c8ed18f8cb9",
+      "context_pack_sha256": "590f87361b2f1a82fddd45b02c13f9b485f7d665532aa2e81ece52ccb764f5f4",
       "temporal_policy_version": "1",
-      "temporal_assessments_sha256": "cf220759638452738eebc620de52496d775fac53e13bdea7552f75a431da2e25"
+      "temporal_assessments_sha256": "54974c8e75203e9de75f6f06b79265a9f286a151c1c9fe54e619fc75583ed9cc"
     },
     "run_status": "COMPLETE",
     "overall_status": "INSUFFICIENT_EVIDENCE",
@@ -1688,7 +1690,7 @@
         "as_of_date": "2026-12-01",
         "summary_schema_version": "2",
         "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
-        "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+        "carrier_sha256": "12efed7f8160798ac75f80ad95db6d28ed855e01da5ef4e2134c1a27a5aa9d41",
         "policy_id": "tillegal-verify-strict",
         "policy_version": "1",
         "codec_version": "typed-v1"
@@ -1961,7 +1963,7 @@
         "as_of_date": "2026-12-01",
         "summary_schema_version": "2",
         "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
-        "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+        "carrier_sha256": "12efed7f8160798ac75f80ad95db6d28ed855e01da5ef4e2134c1a27a5aa9d41",
         "policy_id": "tillegal-verify-strict",
         "policy_version": "1",
         "codec_version": "typed-v1"
@@ -2036,12 +2038,12 @@
         "as_of_date": "2026-12-01",
         "summary_schema_version": "2",
         "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
-        "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+        "carrier_sha256": "12efed7f8160798ac75f80ad95db6d28ed855e01da5ef4e2134c1a27a5aa9d41",
         "policy_id": "tillegal-verify-expanded",
         "policy_version": "1",
         "codec_version": "typed-v1",
         "context_schema_version": "verify-context-v1",
-        "context_pack_sha256": "dc9e70eb24b5675fb283aea5b5bf4af3e17f3f227133e7598f2c4c8ed18f8cb9"
+        "context_pack_sha256": "590f87361b2f1a82fddd45b02c13f9b485f7d665532aa2e81ece52ccb764f5f4"
       },
       "run_status": "COMPLETE",
       "overall_status": "INSUFFICIENT_EVIDENCE",
@@ -2313,7 +2315,7 @@
           "as_of_date": "2026-12-01",
           "summary_schema_version": "2",
           "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
-          "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+          "carrier_sha256": "12efed7f8160798ac75f80ad95db6d28ed855e01da5ef4e2134c1a27a5aa9d41",
           "policy_id": "tillegal-verify-strict",
           "policy_version": "1",
           "codec_version": "typed-v1"
@@ -2586,7 +2588,7 @@
           "as_of_date": "2026-12-01",
           "summary_schema_version": "2",
           "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
-          "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+          "carrier_sha256": "12efed7f8160798ac75f80ad95db6d28ed855e01da5ef4e2134c1a27a5aa9d41",
           "policy_id": "tillegal-verify-strict",
           "policy_version": "1",
           "codec_version": "typed-v1"
@@ -2659,7 +2661,7 @@
         "target": {
           "request_id": "multi-c8c3b301c1c74dec99b06e4eaaf52f24",
           "draft_sha256": "7cdc820b475d2ba1c1f5abf1254e9f43507b02b68e42c50d2dc16dddddae398e",
-          "carrier_sha256": "79f0abedabea5c17202f3e8dc44919e5c06160fedfd9fdf0c29027ac3fca7d2c",
+          "carrier_sha256": "12efed7f8160798ac75f80ad95db6d28ed855e01da5ef4e2134c1a27a5aa9d41",
           "as_of_date": "2026-12-01",
           "claim_id": "C1",
           "citation_id": "R1",

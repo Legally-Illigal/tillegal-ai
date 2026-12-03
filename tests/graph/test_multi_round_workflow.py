@@ -244,7 +244,7 @@ def test_failed_later_round_does_not_return_stale_success():
     assert len(output.evidence_archive["search_rounds"]) == 2 and output.summary_output is None
 
 
-@pytest.mark.parametrize("code", ["GEMINI_RATE_LIMITED", "GEMINI_SERVICE_UNAVAILABLE"])
+@pytest.mark.parametrize("code", ["GEMINI_RATE_LIMITED", "GEMINI_SERVICE_UNAVAILABLE", "INVALID_OUTPUT_REFERENCE"])
 def test_allowlisted_retry_has_same_input_and_never_searches_again(code):
     judge = FixtureJudge(1, error_codes=[code])
     configured = setup(judge=judge, config={"retry_backoff_seconds": 0.0})
@@ -264,7 +264,6 @@ def test_allowlisted_retry_has_same_input_and_never_searches_again(code):
         "PROVIDER_ERROR",
         "GEMINI_PERMISSION_DENIED",
         "GEMINI_INVALID_REQUEST",
-        "INVALID_OUTPUT_REFERENCE",
         "JUDGE_INPUT_LIMIT",
     ],
 )

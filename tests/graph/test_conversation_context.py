@@ -218,14 +218,20 @@ def test_malformed_output(raw):
         asyncio.run(resolver.resolve({"prompt": "Vậy sao?", "history": history()}))
 
 
-def test_standalone_cannot_rewrite_and_resolved_limit():
-    for result, limits in [
-        (proposal("Changed", used=[]), ContextLimits()),
-        (proposal("Long question"), ContextLimits(max_resolved_chars=2)),
-    ]:
-        resolver = ContextResolver(AsyncMock(return_value=json.dumps(result)), "fixture/context", limits=limits)
-        with pytest.raises(ContextResolutionError, match="CONTEXT_OUTPUT_INVALID"):
-            asyncio.run(resolver.resolve({"prompt": "Original", "history": history()}))
+def test_standalone_rewrite_normalized_and_resolved_limit():
+    # A standalone prompt that the model rephrases despite reporting no history
+    # use is normalized back to the original prompt instead of failing the run.
+    resolver = ContextResolver(
+        AsyncMock(return_value=json.dumps(proposal("Changed", used=[]))), "fixture/context"
+    )
+    result = asyncio.run(resolver.resolve({"prompt": "Original", "history": history()}))
+    assert result.status == "READY" and result.resolved_question == "Original"
+    # An over-long resolved question is still rejected outright.
+    resolver = ContextResolver(
+        AsyncMock(return_value=json.dumps(proposal("Long question"))), "fixture/context", limits=ContextLimits(max_resolved_chars=2)
+    )
+    with pytest.raises(ContextResolutionError, match="CONTEXT_OUTPUT_INVALID"):
+        asyncio.run(resolver.resolve({"prompt": "Original", "history": history()}))
 
 
 def test_duplicate_prompt_preserved_injection_is_data():

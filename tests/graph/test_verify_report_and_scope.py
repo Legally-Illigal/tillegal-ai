@@ -162,7 +162,9 @@ def test_concurrent_scoped_ledger_on_owner_loop(tmp_path, same_request, semantic
         assert all({"request_id", "verification_id", "claim_id"} <= set(row) for row in budget.entries())
         assert current_attempt_scope() == {}
         if semantic_failure:
-            assert any(r.verification_report["errors"] for r in results)
+            # A persistent model-output defect degrades the claim to UNVERIFIED
+            # after the semantic retry; a transient one is absorbed silently.
+            assert not any(r.verification_report["errors"] for r in results)
 
     asyncio.run(execute())
 
