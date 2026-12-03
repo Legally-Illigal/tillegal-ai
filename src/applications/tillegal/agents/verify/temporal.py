@@ -207,6 +207,11 @@ def temporal_binding(base: dict, assessments: list[dict]) -> dict:
 def assess_reported_status(native: dict, as_of_date: date, *, observed_on: date | None = None) -> dict:
     """Source metadata only; never an exact-passage legal proof or historical inference."""
     raw = native.get("effect_status_reported")
+    if isinstance(raw, dict):
+        # Some upstream payloads report a structured status object; read its text field.
+        raw = raw.get("status") or raw.get("effect_status") or None
+    if raw is not None and not isinstance(raw, str):
+        raw = None
     labels = {
         "Còn hiệu lực": "ACTIVE",
         "IN_FORCE": "ACTIVE",

@@ -136,6 +136,30 @@ class RecoveryNodes(MultiRoundNodes):
         counts = self.counts(state)
         counts["revision_attempts"] += 1
         action = RecoveryAction.model_validate(state["recovery_action"])
+        # The recovery policy proposes targets by semantic labels; the reviser only
+        # accepts claims the report marks substantively affected. Keep the intersection
+        # so a policy/decision divergence degrades to a graceful stop, not a fault.
+        affected = {
+            c["claim_id"]
+            for c in state["verification_report"]["claim_reports"]
+            if c["verification_status"] in {"INVALID", "INSUFFICIENT_EVIDENCE"} or c["content_supported"] is False
+        }
+        targets = [cid for cid in action.claim_ids if cid in affected]
+        if not targets:
+            event = await self.emit(
+                state,
+                "recovery",
+                "proposed",
+                output={"action": "STOP", "reason": "NO_SUPPORTED_RECOVERY_ACTION"},
+                counters=counts,
+            )
+            return self.stop(
+                state,
+                "NO_SUPPORTED_RECOVERY_ACTION",
+                technical=False,
+                recovery_counts=counts,
+                events=[*state.get("events", []), event],
+            )
 
         async def invoke():
             return await asyncio.to_thread(
@@ -144,14 +168,14 @@ class RecoveryNodes(MultiRoundNodes):
                 deepcopy(state["summary_result"]),
                 asdict(state["judge_carrier"]),
                 deepcopy(state["verification_report"]),
-                action.claim_ids,
+                targets,
             )
 
         result, events = await self.run(
             state,
             "revision",
             invoke,
-            {"targets": action.claim_ids, "binding": state["verify_binding"], "attempt": counts["revision_attempts"]},
+            {"targets": targets, "binding": state["verify_binding"], "attempt": counts["revision_attempts"]},
         )
         if result["status"] != "READY":
             return self.stop(

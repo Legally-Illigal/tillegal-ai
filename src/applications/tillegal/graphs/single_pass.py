@@ -41,6 +41,7 @@ class SinglePassOutput(BaseModel):
     run_id: str = Field(min_length=1)
     workflow_status: Literal["COMPLETED", "CLARIFICATION_REQUIRED", "ERROR"]
     clarification: str | None = None
+    direct_reply: str | None = None
     judge_status: Literal["SUFFICIENT", "INSUFFICIENT", "ERROR"] | None = None
     summary_output: dict[str, Any] | None = None
     draft_version: int | None = None
@@ -88,8 +89,12 @@ class SinglePassOutput(BaseModel):
                 raise ValueError("Citation evidence missing")
         elif self.draft_version is not None:
             raise ValueError("No summary version without summary")
-        if self.workflow_status == "COMPLETED" and (summary is None or self.judge_status == "ERROR"):
-            raise ValueError("Completed workflow requires successful Summary")
+        if self.workflow_status == "COMPLETED" and summary is None and self.direct_reply is None:
+            raise ValueError("Completed workflow requires successful Summary or a direct reply")
+        if self.direct_reply is not None and (
+            self.clarification is not None or summary is not None or self.judge_carrier is not None
+        ):
+            raise ValueError("Direct reply excludes clarification and downstream artifacts")
         return self
 
 
@@ -123,7 +128,11 @@ class SinglePassNodes:
 
     @staticmethod
     def route_query(state):
-        return "finalize" if state.get("clarification") or state.get("status") == "ERROR" else "search"
+        return (
+            "finalize"
+            if state.get("clarification") or state.get("direct_reply") or state.get("status") == "ERROR"
+            else "search"
+        )
 
     async def search(self, state):
         result = await self.base.search(state)
@@ -201,9 +210,12 @@ class SinglePassNodes:
         summary = state.get("summary_result")
         carrier = state.get("judge_carrier")
         clarification = state.get("clarification")
+        direct_reply = state.get("direct_reply")
         reason = state.get("stop_reason")
         failed = state.get("status") == "ERROR"
-        if clarification:
+        if direct_reply:
+            reason = "off_topic"
+        elif clarification:
             reason = "clarification_required"
         elif not reason:
             failed, reason = True, "search_incomplete"
@@ -224,8 +236,15 @@ class SinglePassNodes:
         output = SinglePassOutput(
             request_id=state["request_id"],
             run_id=state["run_id"],
-            workflow_status="CLARIFICATION_REQUIRED" if clarification else "ERROR" if failed else "COMPLETED",
+            workflow_status="COMPLETED"
+            if direct_reply
+            else "CLARIFICATION_REQUIRED"
+            if clarification
+            else "ERROR"
+            if failed
+            else "COMPLETED",
             clarification=clarification,
+            direct_reply=direct_reply,
             judge_status=carrier.judge_result["status"] if carrier else None,
             summary_output=deepcopy(summary),
             draft_version=summary["draft_version"] if summary else None,
@@ -268,6 +287,7 @@ class SinglePassWorkflow:
         *,
         timeout_seconds: float = 60,
         lifecycle: ExecutionLifecycle | None = None,
+        progress=None,
     ) -> SinglePassOutput:
         if context.request_id is None:
             context = ExecutionContext(
@@ -282,6 +302,7 @@ class SinglePassWorkflow:
             self.graph,
             initial,
             context,
+            progress=progress,
             timeout_seconds=timeout_seconds,
             lifecycle=lifecycle,
         )

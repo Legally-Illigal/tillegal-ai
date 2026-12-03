@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+from pathlib import Path
 
 from src.core.config import OrchestratorSettings
 
@@ -27,8 +28,13 @@ def wire_schema(value):
 
 
 def profile_for_mode(profile, mode):
+    """Regular users take the fast lean pipeline; lawyers keep the full workflow."""
     if mode not in {"single_agent", "multi_agent"}:
         raise ValueError("QA_WORKFLOW_MODE_INVALID")
+    if mode == "single_agent":
+        from src.core.config import lean_orchestrator
+
+        return lean_orchestrator(profile)
     return profile
 
 
@@ -127,7 +133,6 @@ def build_live_workflow(
 
     if any(not env.get(name, "").strip() for name in ["GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]):
         raise ValueError("MULTI_ROUND_CONFIGURATION_REQUIRED")
-    from pathlib import Path
 
     from src.applications.tillegal.agents.query.semantic import SemanticQueryAgent
     from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion, GenerationBudget
@@ -156,12 +161,22 @@ def build_live_workflow(
         as_of_date=as_of_date,
         allowed_usage_policies=("EXPERIMENTAL_ONLY",),
     )
-    if retrieval_service is None:
+    if retrieval_service is None or profile.retrieval_mode == "hybrid":
+        dense_path = Path(profile.dense_model_path) if profile.dense_model_path else None
+        if profile.retrieval_mode == "hybrid" and dense_path is None:
+            raise ValueError("ORCHESTRATOR_HYBRID_DENSE_MODEL_REQUIRED")
+        rerank_config = None
+        if profile.rerank_enabled:
+            from src.applications.tillegal.retrieval.reranking_models import RerankConfig
+
+            rerank_config = RerankConfig(enabled=True, candidate_pool=50)
         pipeline = create_query_search(
             settings.supabase,
             options,
             query_agent=query_agent,
             timeout_seconds=profile.retrieval_timeout_seconds,
+            dense_model_path=dense_path,
+            rerank_config=rerank_config,
             connect_timeout_seconds=profile.retrieval_connect_timeout_seconds,
             read_timeout_seconds=profile.retrieval_read_timeout_seconds,
             search_timeout_seconds=profile.search_timeout_seconds,
@@ -207,6 +222,7 @@ def build_live_workflow(
             ),
             context_builder=ContextBuilder(reader),
             mode="live",
+            max_concurrency=profile.verify_max_concurrency,
         )
     search_planner = None
     if profile.repair_enabled:
@@ -225,7 +241,9 @@ def build_live_workflow(
             wire_schema(OUTPUT_SCHEMA),
         ),
         summary_provider=OwnerLoopProvider(
-            completion("summary"),
+            # The summary prompt carries the judge verdict plus accumulated
+            # evidence; flash-lite transcripts regularly exceed 8k tokens there.
+            completion("summary", inputs=16000),
             env.get("SUMMARY_GEMINI_MODEL") or query.model,
             loop,
             LLM_OUTPUT_SCHEMA,

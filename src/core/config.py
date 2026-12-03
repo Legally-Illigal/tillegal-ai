@@ -122,7 +122,8 @@ class OrchestratorSettings(StrictConfig):
     """Server-owned profile. Enabling features never authorizes live I/O."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
-    retrieval_mode: Literal["bm25"] = "bm25"
+    profile: Literal["full", "lean"] = "full"
+    retrieval_mode: Literal["bm25", "hybrid"] = "bm25"
     judge_input_token_limit: int = Field(default=10240, ge=8000, le=16000, strict=True)
     retrieval_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
     retrieval_read_timeout_seconds: float = Field(default=35.0, gt=0, le=120)
@@ -144,6 +145,9 @@ class OrchestratorSettings(StrictConfig):
     repair_enabled: bool = Field(default=True, strict=True)
     live_enabled: bool = Field(default=False, strict=True)
     max_inflight: int = Field(default=2, ge=1, le=32, strict=True)
+    verify_max_concurrency: int = Field(default=1, ge=1, le=16, strict=True)
+    dense_model_path: str | None = None
+    rerank_enabled: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def feature_dependencies(self):
@@ -157,6 +161,33 @@ class OrchestratorSettings(StrictConfig):
         if not self.verify_enabled and (self.expand_verify_context or self.check_temporal or self.repair_enabled):
             raise ValueError("ORCHESTRATOR_VERIFY_REQUIRED")
         return self
+
+
+# Lean pipeline: 3 LLM calls per turn (query -> 1 judge round -> summary).
+# Verify/repair/refine are LLM-only stages, so lean disables them outright;
+# citation grounding is still preserved because Summary only receives
+# usable_evidence_ids approved by the Judge.
+LEAN_ORCHESTRATOR_OVERRIDES: dict[str, object] = {
+    "max_search_rounds": 1,
+    "max_judge_retries": 0,
+    "max_summary_retries": 0,
+    "no_progress_patience": 1,
+    "max_draft_revisions": 0,
+    "max_post_verify_searches": 0,
+    "max_verify_retries": 0,
+    "repair_enabled": False,
+    "verify_enabled": False,
+    "expand_verify_context": False,
+    "check_temporal": False,
+}
+
+
+def lean_orchestrator(base: OrchestratorSettings) -> OrchestratorSettings:
+    """Derive a lean runtime profile from an existing one, keeping retrieval wiring."""
+    values = base.model_dump()
+    values["profile"] = "lean"
+    values.update(LEAN_ORCHESTRATOR_OVERRIDES)
+    return OrchestratorSettings.model_validate(values)
 
 
 class AppSettings(StrictConfig):
@@ -275,24 +306,32 @@ def load_settings(
     if "AI_SERVICE_TOKEN" in env:
         config["security"]["consultation_service_token"] = env["AI_SERVICE_TOKEN"]
 
-    for key, field in OrchestratorSettings.model_fields.items():
-        env_key = "ORCHESTRATOR_" + key.upper()
-        if env_key not in env:
-            continue
-        raw = env[env_key]
-        try:
-            if field.annotation is bool:
-                if raw.strip().lower() not in {"true", "false"}:
-                    raise ValueError()
-                value = raw.strip().lower() == "true"
-            elif field.annotation is int:
-                value = int(raw)
-            elif field.annotation is float:
-                value = float(raw)
-            else:
-                value = raw
-        except (ValueError, TypeError):
-            raise ConfigurationError(env_key + " has an invalid value") from None
-        config["orchestrator"][key] = value
+    orch = config["orchestrator"]
+    requested_profile = env.get("ORCHESTRATOR_PROFILE") or orch.get("profile", "full")
+    if requested_profile == "lean":
+        orch.update(LEAN_ORCHESTRATOR_OVERRIDES)
+
+    def apply_orchestrator_env():
+        for key, field in OrchestratorSettings.model_fields.items():
+            env_key = "ORCHESTRATOR_" + key.upper()
+            if env_key not in env:
+                continue
+            raw = env[env_key]
+            try:
+                if field.annotation is bool:
+                    if raw.strip().lower() not in {"true", "false"}:
+                        raise ValueError()
+                    value = raw.strip().lower() == "true"
+                elif field.annotation is int:
+                    value = int(raw)
+                elif field.annotation is float:
+                    value = float(raw)
+                else:
+                    value = raw
+            except (ValueError, TypeError):
+                raise ConfigurationError(env_key + " has an invalid value") from None
+            orch[key] = value
+
+    apply_orchestrator_env()
 
     return AppSettings.model_validate(config)

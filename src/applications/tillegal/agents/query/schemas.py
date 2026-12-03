@@ -38,13 +38,25 @@ class LegalIssue(SemanticModel):
 
 
 class SemanticAnalysis(SemanticModel):
-    intent: Literal["quote_lookup", "legal_question"]
+    intent: Literal["quote_lookup", "legal_question", "off_topic"]
     domain: Literal["labour", "unknown"]
     facts: list[StatedFact] = Field(max_length=12)
     issues: list[LegalIssue] = Field(min_length=1, max_length=4)
     missing_information: list[StrictStr] = Field(max_length=8)
     temporal_mentions: list[StrictStr] = Field(max_length=12)
     clarification: StrictStr | None = Field(max_length=1000)
+    direct_reply: StrictStr | None = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def intent_channels(self) -> Self:
+        if self.intent == "off_topic":
+            if not self.direct_reply or not self.direct_reply.strip():
+                raise ValueError("Off-topic questions require a conversational direct_reply")
+            if self.clarification is not None:
+                raise ValueError("Off-topic questions must not ask for clarification")
+        elif self.direct_reply is not None:
+            raise ValueError("direct_reply is reserved for off_topic intent")
+        return self
 
     @field_validator("missing_information", "temporal_mentions")
     @classmethod

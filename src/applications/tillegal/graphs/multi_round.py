@@ -33,7 +33,14 @@ from src.framework.graphs.factory import create_state_graph
 from src.framework.runtime.execution_context import ExecutionContext, current_execution_context
 from src.framework.runtime.executor import GraphExecutor
 
-RETRYABLE_JUDGE_CODES = frozenset({"GEMINI_RATE_LIMITED", "GEMINI_SERVICE_UNAVAILABLE"})
+RETRYABLE_JUDGE_CODES = frozenset(
+    {
+        "GEMINI_RATE_LIMITED",
+        "GEMINI_SERVICE_UNAVAILABLE",
+        "INVALID_OUTPUT_REFERENCE",
+        "SUMMARY_INVALID_OUTPUT_REFERENCE",
+    }
+)
 StopReason = Literal[
     "judge_sufficient",
     "search_budget_exhausted",
@@ -44,6 +51,7 @@ StopReason = Literal[
     "refine_error",
     "summary_error",
     "clarification_required",
+    "off_topic",
     "query_error",
     "accumulation_error",
 ]
@@ -127,7 +135,9 @@ class MultiRoundOutput(SinglePassOutput):
                 raise ValueError("Summary failure cannot complete")
         elif self.draft_version is not None:
             raise ValueError("No draft version without Summary")
-        if self.workflow_status == "COMPLETED" and (self.summary_output is None or self.judge_status == "ERROR"):
+        if self.workflow_status == "COMPLETED" and self.direct_reply is None and (
+            self.summary_output is None or self.judge_status == "ERROR"
+        ):
             raise ValueError("Completed request requires successful Summary")
         if self.counters.search_rounds_completed != len(self.search_rounds):
             raise ValueError("Round counter differs")
@@ -145,6 +155,7 @@ class MultiRoundOutput(SinglePassOutput):
                 raise ValueError("Archived rounds differ")
         if (
             self.workflow_status == "COMPLETED"
+            and self.direct_reply is None
             and self.recovery_info is None
             and (
                 self.judge_carrier is None
@@ -346,6 +357,12 @@ class MultiRoundNodes:
                 return {"status": "ERROR", "stop_reason": "query_error", "errors": ["QUERY_INPUT_INVALID"]}
 
         result, events = await self.run(state, "query", invoke, {"question": state["question"]})
+        if result.get("errors") == ["QUERY_ANALYSIS_INVALID_RESPONSE"]:
+            # Flash-lite intermittently hallucinates provision numbers inside the
+            # generated search objectives, which the plan guard rejects. One fresh
+            # provider attempt usually produces a valid plan, so retry before
+            # failing the whole run.
+            result, events = await self.run(state, "query", invoke, {"question": state["question"]})
         return self.update(state, "query", **result, canonical_plan=deepcopy(result.get("plan")), events=events)
 
     async def search(self, state):
@@ -453,6 +470,27 @@ class MultiRoundNodes:
         }
         if result["status"] == "ERROR":
             code = result["error_code"]
+            prior = state.get("judge_carrier")
+            prior_result = getattr(prior, "judge_result", None) or {}
+            if (
+                code == "GEMINI_INPUT_TOKEN_LIMIT"
+                and prior_result.get("status") in ("SUFFICIENT", "INSUFFICIENT")
+            ):
+                # The judge prompt outgrew its input budget as evidence
+                # accumulated across rounds. A previous round already produced
+                # a usable verdict: degrade to it and summarize instead of
+                # failing the whole run with an upstream error.
+                values["judge_carrier"] = prior
+                values["judge_attempt_in_round"] = state["judge_attempt_in_round"] - 1
+                events.append(await self.emit(state, "judge", "input_limit_degraded", code=code))
+                return self.update(
+                    state,
+                    "judge",
+                    **values,
+                    status="JUDGE_COMPLETED",
+                    stop_reason="search_budget_exhausted",
+                    decision="summary",
+                )
             retry = (
                 code in RETRYABLE_JUDGE_CODES
                 and carrier.telemetry.get("stage") == "provider"
@@ -573,7 +611,11 @@ class MultiRoundNodes:
             and (
                 (result["error"]["code"] in RETRYABLE_JUDGE_CODES and data["telemetry"].get("stage") == "provider")
                 or (
-                    result["error"]["code"] == "SUMMARY_INVALID_OUTPUT_REFERENCE"
+                    result["error"]["code"]
+                    in {
+                        "SUMMARY_INVALID_OUTPUT_REFERENCE",
+                        "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
+                    }
                     and data["telemetry"].get("stage") == "output"
                 )
             )
@@ -609,7 +651,8 @@ class MultiRoundNodes:
         remaining_time(state)
         summary, carrier = state.get("summary_result"), state.get("judge_carrier")
         clarification = state.get("clarification")
-        reason = "clarification_required" if clarification else state["stop_reason"]
+        direct_reply = state.get("direct_reply")
+        reason = "off_topic" if direct_reply else "clarification_required" if clarification else state["stop_reason"]
         limits = [] if state.get("verification_report") is not None else ["VERIFY_NOT_RUN"]
         if carrier:
             limits += carrier.adapted.judge_input["context"]["limitations"] + carrier.judge_result["missing_items"]
@@ -646,12 +689,15 @@ class MultiRoundNodes:
             verify_telemetry=deepcopy(state.get("verify_telemetry", {})),
             request_id=state["request_id"],
             run_id=state["run_id"],
-            workflow_status="CLARIFICATION_REQUIRED"
+            workflow_status="COMPLETED"
+            if direct_reply
+            else "CLARIFICATION_REQUIRED"
             if clarification
             else "ERROR"
             if state.get("status") == "ERROR"
             else "COMPLETED",
             clarification=clarification,
+            direct_reply=direct_reply,
             judge_status=carrier.judge_result["status"] if carrier else None,
             summary_output=deepcopy(summary),
             draft_version=summary["draft_version"] if summary else None,
@@ -809,7 +855,7 @@ class MultiRoundWorkflow:
         self.executor = GraphExecutor()
 
     async def execute(
-        self, question: str, context: ExecutionContext, *, timeout_seconds: float = 120, lifecycle=None
+        self, question: str, context: ExecutionContext, *, timeout_seconds: float = 120, lifecycle=None, progress=None
     ) -> MultiRoundOutput:
         if (
             isinstance(timeout_seconds, bool)
@@ -851,6 +897,7 @@ class MultiRoundWorkflow:
                 context,
                 timeout_seconds=timeout_seconds,
                 lifecycle=lifecycle,
+                progress=progress,
                 config={
                     "recursion_limit": 8
                     + 6 * self.config.max_search_rounds

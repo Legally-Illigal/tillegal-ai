@@ -1,0 +1,962 @@
+{
+  "metadata": {
+    "dataset_id": "golden_ip_benchmark_v1",
+    "topic": "Luật Sở hữu trí tuệ (Chủ đề 32)",
+    "version": "1.0.0",
+    "created_at": "2026-11-25",
+    "total_cases": 50,
+    "categories": {
+      "direct_lookup": {"count": 10, "range": "IP-001 to IP-010", "description": "Tra cứu trực tiếp điều luật cụ thể"},
+      "temporal_amendment": {"count": 10, "range": "IP-011 to IP-020", "description": "Điều khoản sửa đổi, kiểm tra AI lấy quy định mới nhất"},
+      "procedural": {"count": 10, "range": "IP-021 to IP-030", "description": "Thủ tục và biểu mẫu, kết hợp Luật + Thông tư"},
+      "multi_hop": {"count": 10, "range": "IP-031 to IP-040", "description": "Tình huống đa tầng, nhiều điều khoản"},
+      "negative_test": {"count": 10, "range": "IP-041 to IP-050", "description": "Câu hỏi bẫy hoặc ngoài phạm vi, kiểm tra AI biết từ chối"}
+    },
+    "source_documents": "116 văn bản cốt lõi Sở hữu trí tuệ đã nạp vào Supabase",
+    "notes": "Tất cả câu trả lời ground truth được xây dựng dựa trên văn bản pháp luật thực tế, không dùng output model làm ground truth."
+  },
+  "test_cases": [
+
+    {
+      "id": "IP-001",
+      "category": "direct_lookup",
+      "query": "Thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là bao nhiêu năm?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "VBHN-VPQH hợp nhất Luật SHTT"
+      ],
+      "expected_articles": ["Điều 27"],
+      "expected_clauses": ["Khoản 2 Điều 27"],
+      "ground_truth_answer": "Thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là 75 năm kể từ khi tác phẩm được công bố lần đầu tiên. Trường hợp tác phẩm điện ảnh chưa được công bố trong thời hạn 25 năm kể từ khi tác phẩm được định hình thì thời hạn bảo hộ là 100 năm kể từ khi tác phẩm được định hình.",
+      "key_factual_claims": [
+        "Thời hạn bảo hộ tác phẩm điện ảnh là 75 năm kể từ khi công bố",
+        "Nếu chưa công bố trong 25 năm thì tính 100 năm kể từ khi định hình",
+        "Quy định tại Điều 27 Luật SHTT"
+      ],
+      "notes": "Phân biệt với tác phẩm thông thường (suốt cuộc đời + 50 năm sau khi mất)"
+    },
+
+    {
+      "id": "IP-002",
+      "category": "direct_lookup",
+      "query": "Điều kiện để một sáng chế được bảo hộ theo pháp luật Việt Nam là gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 58", "Điều 60", "Điều 61", "Điều 62"],
+      "expected_clauses": ["Khoản 1 Điều 58"],
+      "ground_truth_answer": "Sáng chế được bảo hộ dưới hình thức cấp Bằng độc quyền sáng chế nếu đáp ứng đủ 3 điều kiện: (1) Có tính mới - chưa bị bộc lộ công khai dưới bất kỳ hình thức nào; (2) Có trình độ sáng tạo - không phải là hiển nhiên đối với người có hiểu biết trung bình trong lĩnh vực kỹ thuật tương ứng; (3) Có khả năng áp dụng công nghiệp - có thể thực hiện được và tạo ra kết quả ổn định.",
+      "key_factual_claims": [
+        "Ba điều kiện: tính mới, trình độ sáng tạo, khả năng áp dụng công nghiệp",
+        "Tính mới: chưa bị bộc lộ công khai trước ngày nộp đơn",
+        "Trình độ sáng tạo: không hiển nhiên với người có hiểu biết trung bình",
+        "Khả năng áp dụng công nghiệp: thực hiện được, kết quả ổn định"
+      ],
+      "notes": "Phân biệt với Giải pháp hữu ích (không yêu cầu trình độ sáng tạo)"
+    },
+
+    {
+      "id": "IP-003",
+      "category": "direct_lookup",
+      "query": "Bí mật kinh doanh được bảo hộ theo những điều kiện nào?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 84"],
+      "ground_truth_answer": "Bí mật kinh doanh được bảo hộ nếu đáp ứng các điều kiện: (1) Không phải là hiểu biết thông thường và không dễ dàng có được; (2) Khi được sử dụng trong kinh doanh sẽ tạo cho người nắm giữ bí mật kinh doanh lợi thế so với người không nắm giữ hoặc không sử dụng bí mật kinh doanh đó; (3) Được chủ sở hữu bảo mật bằng các biện pháp cần thiết để bí mật kinh doanh đó không bị bộc lộ và không dễ dàng tiếp cận được.",
+      "key_factual_claims": [
+        "Bí mật kinh doanh không cần đăng ký để được bảo hộ",
+        "Ba điều kiện: không phải hiểu biết thông thường, tạo lợi thế cạnh tranh, chủ sở hữu tích cực bảo mật",
+        "Quy định tại Điều 84 Luật SHTT"
+      ],
+      "notes": "Khác với sáng chế và nhãn hiệu - không cần đăng ký chính thức"
+    },
+
+    {
+      "id": "IP-004",
+      "category": "direct_lookup",
+      "query": "Quyền nhân thân của tác giả đối với tác phẩm bao gồm những quyền gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 19"],
+      "ground_truth_answer": "Quyền nhân thân của tác giả bao gồm: (1) Đặt tên cho tác phẩm; (2) Đứng tên thật hoặc bút danh trên tác phẩm; được nêu tên thật hoặc bút danh khi tác phẩm được công bố, sử dụng; (3) Công bố tác phẩm hoặc cho phép người khác công bố tác phẩm; (4) Bảo vệ sự toàn vẹn của tác phẩm, không cho người khác sửa chữa, cắt xén hoặc xuyên tạc tác phẩm dưới bất kỳ hình thức nào gây phương hại đến danh dự và uy tín của tác giả. Các quyền tại khoản 1, 2, 4 không được chuyển giao.",
+      "key_factual_claims": [
+        "Bốn quyền nhân thân: đặt tên, đứng tên, công bố, bảo vệ toàn vẹn",
+        "Quyền tại khoản 1 (đặt tên), khoản 2 (đứng tên), khoản 4 (bảo vệ toàn vẹn) không được chuyển giao",
+        "Quyền công bố (khoản 3) có thể chuyển giao"
+      ],
+      "notes": "Phân biệt rõ quyền không thể chuyển giao vs. có thể chuyển giao"
+    },
+
+    {
+      "id": "IP-005",
+      "category": "direct_lookup",
+      "query": "Thời hạn bảo hộ Bằng độc quyền sáng chế và Bằng độc quyền giải pháp hữu ích là bao nhiêu năm?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 93"],
+      "ground_truth_answer": "Bằng độc quyền sáng chế có hiệu lực từ ngày cấp và kéo dài đến hết 20 năm kể từ ngày nộp đơn. Bằng độc quyền giải pháp hữu ích có hiệu lực từ ngày cấp và kéo dài đến hết 10 năm kể từ ngày nộp đơn.",
+      "key_factual_claims": [
+        "Bằng độc quyền sáng chế: 20 năm kể từ ngày nộp đơn",
+        "Bằng độc quyền giải pháp hữu ích: 10 năm kể từ ngày nộp đơn",
+        "Hiệu lực tính từ ngày cấp bằng",
+        "Quy định tại Điều 93 Luật SHTT"
+      ],
+      "notes": "Lưu ý: thời hạn tính từ ngày nộp đơn, không phải ngày cấp"
+    },
+
+    {
+      "id": "IP-006",
+      "category": "direct_lookup",
+      "query": "Điều kiện bảo hộ nhãn hiệu theo Luật Sở hữu trí tuệ là gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 72", "Điều 73", "Điều 74"],
+      "ground_truth_answer": "Nhãn hiệu được bảo hộ nếu: (1) Là dấu hiệu nhìn thấy được dưới dạng chữ cái, từ ngữ, hình vẽ, hình ảnh, hình ba chiều hoặc sự kết hợp các yếu tố đó, được thể hiện bằng một hoặc nhiều màu sắc hoặc dấu hiệu âm thanh thể hiện được dưới dạng đồ họa (theo quy định mới từ Luật sửa đổi 2022); (2) Có khả năng phân biệt hàng hoá, dịch vụ của chủ sở hữu nhãn hiệu với hàng hoá, dịch vụ của chủ thể khác.",
+      "key_factual_claims": [
+        "Nhãn hiệu phải là dấu hiệu có khả năng phân biệt",
+        "Có thể là chữ cái, hình vẽ, hình ảnh, hình 3D hoặc tổ hợp",
+        "Từ 2022: nhãn hiệu âm thanh được chấp nhận (thể hiện dưới dạng đồ họa)",
+        "Điều 72 về điều kiện chung, Điều 73 về dấu hiệu không được bảo hộ"
+      ],
+      "notes": "Điểm mới quan trọng: nhãn hiệu âm thanh được bổ sung từ Luật SHTT 2022"
+    },
+
+    {
+      "id": "IP-007",
+      "category": "direct_lookup",
+      "query": "Chỉ dẫn địa lý được bảo hộ có thời hạn không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 93"],
+      "ground_truth_answer": "Giấy chứng nhận đăng ký chỉ dẫn địa lý có hiệu lực vô thời hạn kể từ ngày cấp. Không như nhãn hiệu (10 năm, gia hạn) hay sáng chế (20 năm), chỉ dẫn địa lý được bảo hộ vô thời hạn miễn là các điều kiện địa lý đặc thù tạo nên chất lượng sản phẩm vẫn còn tồn tại.",
+      "key_factual_claims": [
+        "Chỉ dẫn địa lý có hiệu lực vô thời hạn kể từ ngày cấp",
+        "Không phải gia hạn như nhãn hiệu",
+        "Quy định tại Điều 93 Luật SHTT"
+      ],
+      "notes": "Khác biệt căn bản so với nhãn hiệu, sáng chế, kiểu dáng công nghiệp"
+    },
+
+    {
+      "id": "IP-008",
+      "category": "direct_lookup",
+      "query": "Quyền tài sản của tác giả/chủ sở hữu quyền tác giả bao gồm những quyền gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 20"],
+      "ground_truth_answer": "Quyền tài sản bao gồm: (1) Làm tác phẩm phái sinh; (2) Biểu diễn tác phẩm trước công chúng; (3) Sao chép tác phẩm; (4) Phân phối, nhập khẩu bản gốc hoặc bản sao tác phẩm; (5) Truyền đạt tác phẩm đến công chúng bằng phương tiện hữu tuyến, vô tuyến, mạng thông tin điện tử hoặc bất kỳ phương tiện kỹ thuật nào khác; (6) Cho thuê bản gốc hoặc bản sao tác phẩm điện ảnh, chương trình máy tính. Các quyền này thuộc về chủ sở hữu quyền tác giả.",
+      "key_factual_claims": [
+        "Sáu nhóm quyền tài sản tại Điều 20",
+        "Tất cả quyền tài sản đều có thể chuyển giao, cho thuê",
+        "Chủ sở hữu quyền tác giả (không nhất thiết là tác giả) nắm quyền tài sản"
+      ],
+      "notes": "Phân biệt quyền tài sản (Điều 20) với quyền nhân thân (Điều 19)"
+    },
+
+    {
+      "id": "IP-009",
+      "category": "direct_lookup",
+      "query": "Kiểu dáng công nghiệp cần đáp ứng những điều kiện gì để được bảo hộ?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 63", "Điều 64", "Điều 65"],
+      "ground_truth_answer": "Kiểu dáng công nghiệp được bảo hộ nếu đáp ứng: (1) Có tính mới - khác biệt đáng kể với các kiểu dáng công nghiệp đã được bộc lộ công khai; (2) Có tính sáng tạo - không phải là hiển nhiên đối với người có hiểu biết trung bình về lĩnh vực tương ứng; (3) Có khả năng áp dụng công nghiệp - dùng làm mẫu để chế tạo hàng loạt sản phẩm bằng phương pháp công nghiệp hoặc thủ công nghiệp.",
+      "key_factual_claims": [
+        "Ba điều kiện: tính mới, tính sáng tạo, khả năng áp dụng công nghiệp",
+        "Tính mới của kiểu dáng: khác biệt đáng kể với kiểu dáng đã biết",
+        "Quy định tại Điều 63-65 Luật SHTT"
+      ],
+      "notes": "Điều 64 quy định tính mới, Điều 65 quy định tính sáng tạo"
+    },
+
+    {
+      "id": "IP-010",
+      "category": "direct_lookup",
+      "query": "Thời hạn bảo hộ nhãn hiệu và điều kiện gia hạn là gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 93", "Điều 94"],
+      "ground_truth_answer": "Giấy chứng nhận đăng ký nhãn hiệu có hiệu lực từ ngày cấp đến hết 10 năm kể từ ngày nộp đơn, có thể gia hạn nhiều lần liên tiếp, mỗi lần 10 năm. Chủ sở hữu nhãn hiệu phải nộp đơn gia hạn trong vòng 6 tháng trước ngày hết hạn. Ngoài ra còn có thể nộp trong 6 tháng sau ngày hết hạn nhưng phải nộp thêm 10% lệ phí cho mỗi tháng nộp muộn.",
+      "key_factual_claims": [
+        "Thời hạn hiệu lực nhãn hiệu: 10 năm kể từ ngày nộp đơn",
+        "Có thể gia hạn nhiều lần, mỗi lần 10 năm",
+        "Nộp đơn gia hạn trong vòng 6 tháng trước ngày hết hạn",
+        "Có thể nộp muộn 6 tháng sau hết hạn với phụ phí 10%/tháng"
+      ],
+      "notes": "Điểm khác biệt: nhãn hiệu được gia hạn vô số lần, không có giới hạn tổng thời hạn"
+    },
+
+    {
+      "id": "IP-011",
+      "category": "temporal_amendment",
+      "query": "Dấu hiệu âm thanh có được đăng ký làm nhãn hiệu tại Việt Nam không? Quy định này có từ khi nào?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ sửa đổi 2022 (Luật số 07/2022/QH15)",
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 72"],
+      "ground_truth_answer": "Có, dấu hiệu âm thanh được phép đăng ký làm nhãn hiệu tại Việt Nam. Quy định này được bổ sung bởi Luật Sở hữu trí tuệ sửa đổi năm 2022 (Luật số 07/2022/QH15), có hiệu lực từ ngày 01/01/2023. Trước đó, pháp luật chỉ công nhận nhãn hiệu là dấu hiệu nhìn thấy được. Nhãn hiệu âm thanh phải thể hiện được dưới dạng đồ họa (ví dụ: bản nhạc, sóng âm).",
+      "key_factual_claims": [
+        "Nhãn hiệu âm thanh được phép đăng ký từ Luật SHTT 2022",
+        "Luật số 07/2022/QH15 có hiệu lực từ 01/01/2023",
+        "Nhãn hiệu âm thanh phải thể hiện được dưới dạng đồ họa",
+        "Trước 2022: chỉ nhãn hiệu nhìn thấy được mới được bảo hộ"
+      ],
+      "notes": "Đây là điểm mới quan trọng nhất của Luật SHTT 2022 về nhãn hiệu"
+    },
+
+    {
+      "id": "IP-012",
+      "category": "temporal_amendment",
+      "query": "Thời hạn bảo hộ kiểu dáng công nghiệp đã thay đổi như thế nào theo Luật SHTT sửa đổi 2022?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ sửa đổi 2022 (Luật số 07/2022/QH15)",
+        "Luật Sở hữu trí tuệ 2005"
+      ],
+      "expected_articles": ["Điều 93"],
+      "ground_truth_answer": "Luật Sở hữu trí tuệ sửa đổi 2022 (có hiệu lực 01/01/2023) đã nâng thời hạn bảo hộ kiểu dáng công nghiệp từ tối đa 15 năm lên tối đa 25 năm. Cụ thể: Bằng độc quyền kiểu dáng công nghiệp có hiệu lực từ ngày cấp đến hết 5 năm kể từ ngày nộp đơn, và có thể gia hạn hai lần liên tiếp, mỗi lần 5 năm (tổng 25 năm). Trước Luật 2022, chỉ có thể gia hạn một lần, tối đa 15 năm.",
+      "key_factual_claims": [
+        "Thời hạn hiệu lực ban đầu: 5 năm kể từ ngày nộp đơn",
+        "Trước 2022: gia hạn 1 lần → tối đa 15 năm",
+        "Từ 2022: gia hạn 2 lần liên tiếp → tối đa 25 năm",
+        "Luật số 07/2022/QH15 có hiệu lực từ 01/01/2023"
+      ],
+      "notes": "Đây là thay đổi quan trọng để đảm bảo tuân thủ Hiệp định EVFTA"
+    },
+
+    {
+      "id": "IP-013",
+      "category": "temporal_amendment",
+      "query": "Quy định về xử phạt vi phạm quyền tác giả hiện hành là nghị định nào? Mức phạt tối đa là bao nhiêu?",
+      "expected_documents": [
+        "Nghị định 341/2025/NĐ-CP về xử phạt vi phạm hành chính trong lĩnh vực quyền tác giả, quyền liên quan"
+      ],
+      "expected_articles": ["Điều 1", "Điều 2", "Điều 3"],
+      "ground_truth_answer": "Hiện hành là Nghị định 341/2025/NĐ-CP về xử phạt vi phạm hành chính trong lĩnh vực quyền tác giả, quyền liên quan. Mức phạt tiền tối đa đối với cá nhân là 250 triệu đồng và đối với tổ chức là 500 triệu đồng. Ngoài phạt tiền còn có hình thức xử phạt bổ sung như tịch thu tang vật vi phạm, đình chỉ hoạt động.",
+      "key_factual_claims": [
+        "Nghị định hiện hành về xử phạt quyền tác giả: NĐ 341/2025/NĐ-CP",
+        "Mức phạt tối đa cá nhân: 250 triệu đồng",
+        "Mức phạt tối đa tổ chức: 500 triệu đồng"
+      ],
+      "notes": "Cần verify mức phạt chính xác từ nội dung NĐ 341/2025 đã nạp vào DB"
+    },
+
+    {
+      "id": "IP-014",
+      "category": "temporal_amendment",
+      "query": "Luật SHTT năm 2022 có thay đổi gì về quyền của tác giả đối với tác phẩm do tổ chức giao việc không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ sửa đổi 2022 (Luật số 07/2022/QH15)"
+      ],
+      "expected_articles": ["Điều 20"],
+      "ground_truth_answer": "Luật SHTT 2022 bổ sung quy định rõ hơn về tác phẩm được sáng tạo theo nhiệm vụ được giao hoặc theo hợp đồng. Trường hợp tác phẩm được sáng tạo theo nhiệm vụ được giao giữa tổ chức và tác giả là người lao động trong tổ chức đó, thì tổ chức là chủ sở hữu quyền tác giả trừ khi có thỏa thuận khác. Tuy nhiên, tác giả vẫn giữ quyền nhân thân (trừ quyền công bố).",
+      "key_factual_claims": [
+        "Tổ chức giao việc là chủ sở hữu quyền tác giả với tác phẩm theo nhiệm vụ",
+        "Tác giả vẫn giữ quyền nhân thân (đặt tên, đứng tên, bảo vệ toàn vẹn)",
+        "Các bên có thể thỏa thuận khác đi",
+        "Luật 2022 làm rõ hơn quy định này"
+      ],
+      "notes": "Liên quan đến phần mềm viết trong giờ làm việc - xem thêm IP-032"
+    },
+
+    {
+      "id": "IP-015",
+      "category": "temporal_amendment",
+      "query": "Nghị định 65/2023 về sở hữu công nghiệp thay thế hoặc sửa đổi nghị định nào?",
+      "expected_documents": [
+        "Nghị định 65/2023/NĐ-CP hướng dẫn Luật SHTT về sở hữu công nghiệp"
+      ],
+      "expected_articles": ["Điều 1", "Điều cuối"],
+      "ground_truth_answer": "Nghị định 65/2023/NĐ-CP ngày 23/08/2023 quy định chi tiết và hướng dẫn thi hành một số điều của Luật Sở hữu trí tuệ về sở hữu công nghiệp. Nghị định này thay thế Nghị định 103/2006/NĐ-CP (hướng dẫn Luật SHTT về sở hữu công nghiệp), Nghị định 122/2010/NĐ-CP (sửa đổi NĐ 103/2006) và các quy định liên quan trong các nghị định cũ hơn.",
+      "key_factual_claims": [
+        "NĐ 65/2023/NĐ-CP ban hành ngày 23/08/2023",
+        "Thay thế NĐ 103/2006/NĐ-CP",
+        "Hướng dẫn thi hành Luật SHTT 2022 về sở hữu công nghiệp"
+      ],
+      "notes": "Xác nhận bằng điều khoản chuyển tiếp và điều khoản bãi bỏ trong NĐ 65/2023"
+    },
+
+    {
+      "id": "IP-016",
+      "category": "temporal_amendment",
+      "query": "Quy định về đơn đăng ký sáng chế theo đường quốc tế (PCT) có thay đổi gì trong Luật SHTT 2022 không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ sửa đổi 2022 (Luật số 07/2022/QH15)",
+        "Nghị định 65/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 86", "Điều 87", "Điều 89"],
+      "ground_truth_answer": "Luật SHTT 2022 đã sửa đổi, bổ sung quy định về đơn đăng ký sở hữu công nghiệp theo điều ước quốc tế. Đối với đơn PCT (Patent Cooperation Treaty), quy định về ngày ưu tiên, chuyển đổi đơn quốc tế sang đơn quốc gia, và thủ tục xem xét được điều chỉnh để phù hợp với thực tiễn quốc tế. Nghị định 65/2023 hướng dẫn chi tiết thủ tục này.",
+      "key_factual_claims": [
+        "Luật SHTT 2022 cập nhật quy định đơn PCT",
+        "NĐ 65/2023 hướng dẫn thủ tục đơn quốc tế",
+        "Liên quan đến ngày ưu tiên và chuyển đổi đơn"
+      ],
+      "notes": "Cần đọc chi tiết từ NĐ 65/2023 để verify"
+    },
+
+    {
+      "id": "IP-017",
+      "category": "temporal_amendment",
+      "query": "Từ khi nào Việt Nam áp dụng bảo hộ nhãn hiệu nổi tiếng mà không cần đăng ký?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 75", "Điều 76"],
+      "ground_truth_answer": "Việt Nam bảo hộ nhãn hiệu nổi tiếng mà không yêu cầu phải đăng ký từ Luật Sở hữu trí tuệ 2005. Nhãn hiệu nổi tiếng được bảo hộ theo cơ chế đặc biệt: chủ sở hữu không cần đăng ký nhưng phải chứng minh được nhãn hiệu của mình đáp ứng các tiêu chí của nhãn hiệu nổi tiếng quy định tại Điều 75 (mức độ người tiêu dùng biết đến, phạm vi địa lý kinh doanh, thời gian sử dụng liên tục...).",
+      "key_factual_claims": [
+        "Nhãn hiệu nổi tiếng được bảo hộ không cần đăng ký từ Luật SHTT 2005",
+        "Điều 75 quy định tiêu chí đánh giá nhãn hiệu nổi tiếng",
+        "Điều 76 quy định quyền của chủ sở hữu nhãn hiệu nổi tiếng"
+      ],
+      "notes": "Khác với nhãn hiệu thông thường phải đăng ký"
+    },
+
+    {
+      "id": "IP-018",
+      "category": "temporal_amendment",
+      "query": "Nghị định 186/2026 về sở hữu công nghiệp có quy định gì mới so với trước đây?",
+      "expected_documents": [
+        "Nghị định 186/2026/NĐ-CP về xử phạt vi phạm hành chính trong lĩnh vực sở hữu công nghiệp"
+      ],
+      "expected_articles": ["Điều 1", "Điều 2", "Điều 3"],
+      "ground_truth_answer": "Nghị định 186/2026/NĐ-CP về xử phạt vi phạm hành chính trong lĩnh vực sở hữu công nghiệp. Nghị định này quy định các hành vi vi phạm, hình thức xử phạt và mức phạt trong lĩnh vực sở hữu công nghiệp bao gồm nhãn hiệu, sáng chế, kiểu dáng công nghiệp. Mức phạt được điều chỉnh theo thực tế để tăng tính răn đe.",
+      "key_factual_claims": [
+        "NĐ 186/2026 về xử phạt vi phạm sở hữu công nghiệp",
+        "Áp dụng cho vi phạm về nhãn hiệu, sáng chế, kiểu dáng CN",
+        "Có hình thức xử phạt bổ sung ngoài phạt tiền"
+      ],
+      "notes": "Cần verify mức phạt cụ thể từ nội dung nghị định đã nạp"
+    },
+
+    {
+      "id": "IP-019",
+      "category": "temporal_amendment",
+      "query": "Luật SHTT 2025 (Luật số 131/2025/QH15) có những sửa đổi gì đáng chú ý?",
+      "expected_documents": [
+        "Luật số 131/2025/QH15 sửa đổi Luật Sở hữu trí tuệ"
+      ],
+      "expected_articles": ["Điều 1", "Điều 2"],
+      "ground_truth_answer": "Luật số 131/2025/QH15 sửa đổi, bổ sung một số điều của Luật Sở hữu trí tuệ, tiếp tục hoàn thiện khung pháp lý về sở hữu trí tuệ tại Việt Nam. Các sửa đổi tập trung vào các nội dung được xác định từ thực tiễn thi hành Luật SHTT 2022 và các cam kết quốc tế. Nội dung cụ thể cần tra cứu tại văn bản này.",
+      "key_factual_claims": [
+        "Luật số 131/2025/QH15 sửa đổi Luật SHTT",
+        "Ban hành năm 2025",
+        "Tiếp nối quá trình hoàn thiện từ Luật 2022"
+      ],
+      "notes": "Cần đọc nội dung Luật 131/2025 đã nạp để verify chi tiết"
+    },
+
+    {
+      "id": "IP-020",
+      "category": "temporal_amendment",
+      "query": "Trước Luật SHTT 2022, thời hạn hiệu lực của văn bằng bảo hộ kiểu dáng công nghiệp tối đa là bao nhiêu năm?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005",
+        "Luật Sở hữu trí tuệ 2005 sửa đổi 2019"
+      ],
+      "expected_articles": ["Điều 93"],
+      "ground_truth_answer": "Trước Luật SHTT 2022, thời hạn tối đa của Bằng độc quyền kiểu dáng công nghiệp là 15 năm: hiệu lực ban đầu 5 năm kể từ ngày nộp đơn, gia hạn được thêm một lần duy nhất 5 năm, và gia hạn thêm một lần nữa 5 năm nếu kiểu dáng công nghiệp dùng để trang trí bên ngoài sản phẩm. Từ Luật 2022, có thể gia hạn hai lần, tổng tối đa 25 năm.",
+      "key_factual_claims": [
+        "Trước 2022: tối đa 15 năm (5+5+5)",
+        "Từ 2022: tối đa 25 năm (5+5+5+5+5 hoặc theo cơ chế mới)",
+        "Thay đổi này đáp ứng yêu cầu của Hiệp định EVFTA"
+      ],
+      "notes": "Câu hỏi temporal để kiểm tra AI phân biệt quy định cũ vs. mới"
+    },
+
+    {
+      "id": "IP-021",
+      "category": "procedural",
+      "query": "Hồ sơ đăng ký nhãn hiệu nộp tại Cục Sở hữu trí tuệ gồm những tài liệu gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 65/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 100", "Điều 101", "Điều 105"],
+      "ground_truth_answer": "Hồ sơ đăng ký nhãn hiệu gồm: (1) Tờ khai đăng ký nhãn hiệu (theo mẫu); (2) Mẫu nhãn hiệu (ảnh chụp hoặc bản vẽ); (3) Danh mục hàng hoá, dịch vụ mang nhãn hiệu; (4) Tài liệu chứng minh quyền đăng ký (nếu người nộp đơn thụ hưởng quyền đó từ người khác); (5) Giấy ủy quyền (nếu nộp đơn qua đại diện); (6) Chứng từ nộp phí, lệ phí. Nộp tại Cục Sở hữu trí tuệ (trực tiếp hoặc qua bưu điện hoặc trực tuyến).",
+      "key_factual_claims": [
+        "Tờ khai đăng ký nhãn hiệu theo mẫu",
+        "Mẫu nhãn hiệu (ảnh chụp hoặc bản vẽ)",
+        "Danh mục hàng hoá, dịch vụ",
+        "Chứng từ nộp phí",
+        "Nơi nộp: Cục Sở hữu trí tuệ"
+      ],
+      "notes": "Nghị định 65/2023 hướng dẫn chi tiết về mẫu tờ khai và tài liệu kèm theo"
+    },
+
+    {
+      "id": "IP-022",
+      "category": "procedural",
+      "query": "Thủ tục đăng ký quyền tác giả được thực hiện tại cơ quan nào và hồ sơ gồm gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 17/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 49", "Điều 50"],
+      "ground_truth_answer": "Đăng ký quyền tác giả tại Cục Bản quyền tác giả (Bộ Văn hóa, Thể thao và Du lịch) hoặc Văn phòng đại diện của Cục tại TP.HCM, Đà Nẵng. Hồ sơ gồm: (1) Tờ khai đăng ký theo mẫu; (2) Hai bản sao tác phẩm đăng ký; (3) Giấy cam kết tác phẩm không xâm phạm quyền tác giả của người khác; (4) Chứng từ nộp phí; (5) Các tài liệu khác tùy từng loại tác phẩm. Lưu ý: Đăng ký quyền tác giả là tùy chọn, không bắt buộc - quyền tác giả phát sinh tự động khi tác phẩm được sáng tạo và thể hiện dưới một hình thức vật chất nhất định.",
+      "key_factual_claims": [
+        "Nơi đăng ký: Cục Bản quyền tác giả (Bộ VHTTDL)",
+        "Đăng ký là tùy chọn, không bắt buộc",
+        "Quyền tác giả phát sinh tự động khi tác phẩm được sáng tạo",
+        "Nghị định 17/2023 hướng dẫn chi tiết về thủ tục"
+      ],
+      "notes": "Điểm quan trọng: đăng ký tạo suy đoán pháp lý nhưng không bắt buộc"
+    },
+
+    {
+      "id": "IP-023",
+      "category": "procedural",
+      "query": "Thời gian thẩm định đơn đăng ký sáng chế là bao lâu theo quy định hiện hành?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 65/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 119", "Điều 120", "Điều 121"],
+      "ground_truth_answer": "Thời hạn thẩm định đơn đăng ký sáng chế: (1) Thẩm định hình thức: 1 tháng kể từ ngày nộp đơn; (2) Công bố đơn: đơn đăng ký sáng chế được công bố trong tháng thứ 19 kể từ ngày ưu tiên hoặc ngày nộp đơn (nếu không có ngày ưu tiên), hoặc sớm hơn theo yêu cầu của người nộp đơn; (3) Thẩm định nội dung: 18 tháng kể từ ngày nhận được yêu cầu thẩm định nội dung hợp lệ hoặc ngày công bố đơn, tùy ngày nào muộn hơn.",
+      "key_factual_claims": [
+        "Thẩm định hình thức: 1 tháng",
+        "Công bố đơn: tháng thứ 19 từ ngày ưu tiên",
+        "Thẩm định nội dung: 18 tháng từ khi nhận yêu cầu hợp lệ",
+        "Phải có yêu cầu thẩm định nội dung riêng (không tự động)"
+      ],
+      "notes": "Lưu ý: thẩm định nội dung phải có yêu cầu riêng và nộp phí"
+    },
+
+    {
+      "id": "IP-024",
+      "category": "procedural",
+      "query": "Phí nộp đơn đăng ký nhãn hiệu tại Cục Sở hữu trí tuệ được quy định tại văn bản nào?",
+      "expected_documents": [
+        "Thông tư 06/2026/TT-BTC về phí, lệ phí trong lĩnh vực sở hữu trí tuệ"
+      ],
+      "expected_articles": ["Điều 1", "Biểu phí đính kèm"],
+      "ground_truth_answer": "Phí và lệ phí trong lĩnh vực sở hữu trí tuệ được quy định tại Thông tư của Bộ Tài chính. Hiện hành là Thông tư 06/2026/TT-BTC. Phí đăng ký nhãn hiệu được tính theo số nhóm hàng hóa/dịch vụ đăng ký. Chi tiết mức phí cụ thể cần tra cứu tại Biểu phí đính kèm Thông tư này.",
+      "key_factual_claims": [
+        "Phí SHTT do Bộ Tài chính quy định",
+        "Thông tư 06/2026/TT-BTC là văn bản hiện hành",
+        "Phí nhãn hiệu tính theo số nhóm hàng hóa/dịch vụ"
+      ],
+      "notes": "Mức phí cụ thể cần tra cứu từ Biểu phí đính kèm TT 06/2026"
+    },
+
+    {
+      "id": "IP-025",
+      "category": "procedural",
+      "query": "Thủ tục đăng ký quyền đối với giống cây trồng thực hiện tại cơ quan nào?",
+      "expected_documents": [
+        "Nghị định 79/2023/NĐ-CP về quyền đối với giống cây trồng"
+      ],
+      "expected_articles": ["Điều 1", "Điều 10", "Điều 11"],
+      "ground_truth_answer": "Đăng ký quyền đối với giống cây trồng thực hiện tại Văn phòng Bảo hộ giống cây trồng thuộc Cục Trồng trọt, Bộ Nông nghiệp và Phát triển nông thôn (trước đây là Cục Bảo hộ giống cây trồng). Người nộp đơn nộp hồ sơ theo quy định của Nghị định 79/2023/NĐ-CP hướng dẫn Luật SHTT về quyền đối với giống cây trồng.",
+      "key_factual_claims": [
+        "Nơi đăng ký: Văn phòng Bảo hộ giống cây trồng, Cục Trồng trọt, Bộ NN&PTNT",
+        "Nghị định 79/2023/NĐ-CP hướng dẫn thủ tục",
+        "Khác với sáng chế/nhãn hiệu (Cục SHTT)"
+      ],
+      "notes": "Lưu ý cơ quan thực hiện khác với các loại SHTT khác"
+    },
+
+    {
+      "id": "IP-026",
+      "category": "procedural",
+      "query": "Hải quan kiểm soát hàng hóa xâm phạm quyền sở hữu trí tuệ theo thủ tục nào?",
+      "expected_documents": [
+        "Thông tư 06/2026/TT-BTC",
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi)"
+      ],
+      "expected_articles": ["Điều 216", "Điều 217", "Điều 218"],
+      "ground_truth_answer": "Chủ thể quyền SHTT có thể yêu cầu cơ quan hải quan áp dụng biện pháp kiểm soát hàng hóa xuất khẩu, nhập khẩu xâm phạm quyền SHTT. Thủ tục gồm: (1) Nộp đơn đề nghị kiểm soát tại Chi cục Hải quan cửa khẩu hoặc Cục Hải quan tỉnh, thành phố; (2) Cung cấp bằng chứng về quyền SHTT; (3) Nộp bảo đảm theo yêu cầu. Thông tư 06/2026/TT-BTC hướng dẫn thủ tục và phí liên quan.",
+      "key_factual_claims": [
+        "Hải quan có thể kiểm soát và tạm giữ hàng hóa vi phạm SHTT",
+        "Chủ thể quyền phải chủ động yêu cầu kiểm soát",
+        "Cần cung cấp bằng chứng về quyền SHTT",
+        "Luật SHTT Điều 216-218 về biện pháp kiểm soát biên giới"
+      ],
+      "notes": "Liên quan đến kiểm soát hàng giả tại biên giới"
+    },
+
+    {
+      "id": "IP-027",
+      "category": "procedural",
+      "query": "Quy trình phản đối đơn đăng ký nhãn hiệu của người thứ ba là gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 65/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 112", "Điều 113"],
+      "ground_truth_answer": "Trong thời gian đơn đăng ký nhãn hiệu được công bố trên Công báo Sở hữu công nghiệp (2 tháng kể từ ngày công bố), bất kỳ người thứ ba nào cũng có quyền nộp ý kiến phản đối việc cấp văn bằng bảo hộ. Ý kiến phản đối phải nêu rõ lý do, căn cứ pháp lý và kèm theo bằng chứng. Cục Sở hữu trí tuệ sẽ xem xét ý kiến phản đối trong quá trình thẩm định nội dung.",
+      "key_factual_claims": [
+        "Thời hạn phản đối: 2 tháng kể từ ngày công bố đơn",
+        "Bất kỳ bên thứ ba nào đều có quyền phản đối",
+        "Phải nêu lý do và cung cấp bằng chứng",
+        "Cục SHTT xem xét trong quá trình thẩm định"
+      ],
+      "notes": "Cơ chế quan trọng để bảo vệ quyền của chủ nhãn hiệu đang tồn tại"
+    },
+
+    {
+      "id": "IP-028",
+      "category": "procedural",
+      "query": "Thông tư 23/2023/TT-BKHCN hướng dẫn gì liên quan đến sở hữu trí tuệ?",
+      "expected_documents": [
+        "Thông tư 23/2023/TT-BKHCN"
+      ],
+      "expected_articles": ["Điều 1", "Điều 2", "Điều 3"],
+      "ground_truth_answer": "Thông tư 23/2023/TT-BKHCN của Bộ Khoa học và Công nghệ hướng dẫn thi hành Nghị định 65/2023/NĐ-CP về sở hữu công nghiệp. Thông tư quy định chi tiết về: trình tự, thủ tục xử lý đơn đăng ký sở hữu công nghiệp; các mẫu tờ khai; thủ tục gia hạn, chuyển nhượng, cấp phép sử dụng; và các thủ tục liên quan đến quản lý sở hữu công nghiệp.",
+      "key_factual_claims": [
+        "TT 23/2023/TT-BKHCN hướng dẫn NĐ 65/2023",
+        "Do Bộ Khoa học và Công nghệ ban hành",
+        "Quy định chi tiết về trình tự, thủ tục xử lý đơn SHCN"
+      ],
+      "notes": "TT 23/2023 là văn bản hướng dẫn quan trọng về thủ tục SHCN"
+    },
+
+    {
+      "id": "IP-029",
+      "category": "procedural",
+      "query": "Doanh nghiệp muốn chuyển nhượng quyền sở hữu nhãn hiệu cho bên khác cần thực hiện thủ tục gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 65/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 139", "Điều 140", "Điều 148"],
+      "ground_truth_answer": "Chuyển nhượng quyền sở hữu nhãn hiệu phải đăng ký tại Cục Sở hữu trí tuệ mới có giá trị pháp lý đối với bên thứ ba. Thủ tục: (1) Nộp hợp đồng chuyển nhượng quyền sở hữu công nghiệp (hợp đồng chuyển nhượng nhãn hiệu); (2) Nộp tờ khai đề nghị ghi nhận chuyển nhượng; (3) Nộp phí, lệ phí; (4) Cục SHTT xem xét và ghi nhận vào Sổ đăng ký quốc gia. Lưu ý: việc chuyển nhượng nhãn hiệu không được gây nhầm lẫn về nguồn gốc hàng hóa.",
+      "key_factual_claims": [
+        "Chuyển nhượng nhãn hiệu phải đăng ký tại Cục SHTT",
+        "Cần hợp đồng chuyển nhượng và tờ khai đề nghị ghi nhận",
+        "Chỉ có giá trị pháp lý đối với bên thứ ba sau khi đăng ký",
+        "Không được gây nhầm lẫn về nguồn gốc"
+      ],
+      "notes": "Điều 148 quy định về hiệu lực của việc chuyển nhượng"
+    },
+
+    {
+      "id": "IP-030",
+      "category": "procedural",
+      "query": "Thủ tục cấp phép sử dụng sáng chế (license) có cần đăng ký không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 65/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 141", "Điều 142", "Điều 148"],
+      "ground_truth_answer": "Hợp đồng li-xăng (cấp phép sử dụng) sáng chế không bắt buộc phải đăng ký tại Cục SHTT mới có hiệu lực giữa các bên. Tuy nhiên, hợp đồng li-xăng chỉ có hiệu lực đối với bên thứ ba sau khi được đăng ký. Thực tế, các bên nên đăng ký hợp đồng li-xăng để bảo vệ quyền lợi. Có hai loại li-xăng: độc quyền (exclusive) và không độc quyền (non-exclusive). Ngoài ra còn có li-xăng cưỡng bức theo Điều 145-147 Luật SHTT.",
+      "key_factual_claims": [
+        "Hợp đồng li-xăng có hiệu lực giữa các bên dù chưa đăng ký",
+        "Chỉ có hiệu lực với bên thứ ba sau khi đăng ký tại Cục SHTT",
+        "Có hai loại: độc quyền và không độc quyền",
+        "Li-xăng cưỡng bức theo Điều 145-147"
+      ],
+      "notes": "Phân biệt hiệu lực giữa các bên vs. hiệu lực đối kháng bên thứ ba"
+    },
+
+    {
+      "id": "IP-031",
+      "category": "multi_hop",
+      "query": "Một công ty thuê lập trình viên phát triển phần mềm quản lý. Phần mềm hoàn thành trong giờ làm việc và dùng thiết bị của công ty. Quyền tác giả thuộc về ai? Tác giả có được chia nhuận bút không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 20", "Điều 39"],
+      "ground_truth_answer": "Trường hợp phần mềm được tạo ra theo nhiệm vụ được giao hoặc theo hợp đồng giữa tổ chức và tác giả là người lao động trong tổ chức đó: (1) Quyền tác giả (cụ thể là quyền tài sản và quyền công bố) thuộc về tổ chức (công ty); (2) Tác giả (lập trình viên) vẫn giữ quyền nhân thân (đặt tên, đứng tên, bảo vệ toàn vẹn); (3) Về nhuận bút: tác giả được hưởng nhuận bút theo thỏa thuận với tổ chức, nếu không có thỏa thuận thì theo quy định pháp luật; (4) Các bên có thể thỏa thuận khác đi về chủ sở hữu. Điều này được quy định tại Điều 39 Luật SHTT.",
+      "key_factual_claims": [
+        "Công ty là chủ sở hữu quyền tác giả với phần mềm làm theo nhiệm vụ",
+        "Lập trình viên vẫn là tác giả và giữ quyền nhân thân",
+        "Tác giả được hưởng nhuận bút theo thỏa thuận",
+        "Quy định tại Điều 39 Luật SHTT",
+        "Các bên có thể thỏa thuận khác"
+      ],
+      "notes": "Tình huống thực tế phổ biến, kết hợp Điều 20 và Điều 39"
+    },
+
+    {
+      "id": "IP-032",
+      "category": "multi_hop",
+      "query": "Hai tác giả cùng sáng tác một bài hát. Sau khi một người mất, ai có quyền cho phép phát hành bài hát đó? Thời hạn bảo hộ tính như thế nào?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 27", "Điều 37", "Điều 42"],
+      "ground_truth_answer": "Đối với tác phẩm đồng tác giả: (1) Quyền công bố, phát hành thuộc về tất cả đồng tác giả, cần sự đồng ý của tất cả (trừ khi có thỏa thuận khác); (2) Sau khi một đồng tác giả mất, quyền tài sản của người đó chuyển cho người thừa kế; (3) Thời hạn bảo hộ: suốt cuộc đời tác giả còn sống và 50 năm sau khi người đồng tác giả cuối cùng mất (theo quy định chung về tác phẩm cá nhân thông thường); (4) Người thừa kế của đồng tác giả đã mất thực hiện các quyền tài sản trong phần của người đó.",
+      "key_factual_claims": [
+        "Tác phẩm đồng tác giả: cần sự đồng ý của tất cả để công bố",
+        "Quyền tài sản chuyển cho người thừa kế khi tác giả mất",
+        "Thời hạn bảo hộ: suốt đời + 50 năm sau khi tác giả cuối cùng mất",
+        "Người thừa kế thực hiện quyền trong phần của đồng tác giả đã mất"
+      ],
+      "notes": "Kết hợp nhiều điều: quyền đồng tác giả (Điều 37) + thời hạn bảo hộ (Điều 27)"
+    },
+
+    {
+      "id": "IP-033",
+      "category": "multi_hop",
+      "query": "Một startup công nghệ muốn sử dụng thuật toán của người khác trong sản phẩm thương mại. Thuật toán có thể được đăng ký sáng chế không? Nếu không, có cách nào bảo hộ không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 59", "Điều 84", "Điều 22"],
+      "ground_truth_answer": "Thuật toán thuần túy (ý tưởng toán học, phương pháp trừu tượng) không được bảo hộ dưới dạng sáng chế theo Điều 59 Luật SHTT. Tuy nhiên: (1) Nếu thuật toán được thể hiện trong phần mềm cụ thể với chức năng kỹ thuật, có thể xem xét bảo hộ dưới dạng quyền tác giả với chương trình máy tính (Điều 22); (2) Nếu kết hợp với thiết bị/quy trình tạo ra hiệu quả kỹ thuật, có thể đăng ký sáng chế dạng phương pháp có ứng dụng công nghiệp; (3) Có thể bảo hộ như bí mật kinh doanh (Điều 84) nếu duy trì bí mật. Startup cần mua li-xăng hoặc được phép sử dụng thuật toán của người khác.",
+      "key_factual_claims": [
+        "Thuật toán thuần túy không được bảo hộ sáng chế (Điều 59)",
+        "Phần mềm (mã nguồn) được bảo hộ quyền tác giả (Điều 22)",
+        "Bí mật kinh doanh là cách bảo hộ khác (Điều 84)",
+        "Thuật toán kết hợp thiết bị/quy trình có thể đăng ký sáng chế"
+      ],
+      "notes": "Tình huống đa tầng: quyền tác giả + sáng chế + bí mật kinh doanh"
+    },
+
+    {
+      "id": "IP-034",
+      "category": "multi_hop",
+      "query": "Hàng hóa nhập khẩu bị nghi ngờ xâm phạm nhãn hiệu tại Việt Nam thì quy trình xử lý như thế nào? Chủ nhãn hiệu cần làm gì?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Thông tư 06/2026/TT-BTC"
+      ],
+      "expected_articles": ["Điều 211", "Điều 216", "Điều 217", "Điều 218"],
+      "ground_truth_answer": "Quy trình xử lý hàng nhập khẩu xâm phạm nhãn hiệu: (1) Chủ nhãn hiệu gửi đơn đề nghị kiểm soát biên giới đến cơ quan hải quan, kèm bằng chứng quyền sở hữu nhãn hiệu; (2) Hải quan có thể chủ động phát hiện hoặc theo đề nghị của chủ sở hữu tạm giữ lô hàng nghi ngờ; (3) Hải quan thông báo cho chủ sở hữu nhãn hiệu để xác nhận vi phạm; (4) Chủ nhãn hiệu phải xác nhận trong thời hạn quy định và nộp bảo đảm; (5) Hàng vi phạm bị xử lý: tịch thu, tiêu hủy hoặc tái xuất; (6) Nếu không phải vi phạm, hải quan giải phóng hàng và chủ sở hữu phải bồi thường thiệt hại.",
+      "key_factual_claims": [
+        "Hai cơ chế: hải quan chủ động hoặc theo đề nghị chủ sở hữu",
+        "Chủ nhãn hiệu phải đăng ký với hải quan trước (biện pháp chủ động)",
+        "Phải xác nhận trong thời hạn và nộp bảo đảm",
+        "Hàng vi phạm có thể bị tịch thu, tiêu hủy hoặc tái xuất",
+        "Điều 211, 216-218 Luật SHTT về biện pháp kiểm soát biên giới"
+      ],
+      "notes": "Liên quan đến cả TT 06/2026/TT-BTC về phí hải quan SHTT"
+    },
+
+    {
+      "id": "IP-035",
+      "category": "multi_hop",
+      "query": "Nếu một sản phẩm vừa vi phạm sáng chế vừa vi phạm nhãn hiệu, chủ sở hữu có thể kiện theo những con đường nào đồng thời không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 186/2026/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 198", "Điều 199", "Điều 200", "Điều 211"],
+      "ground_truth_answer": "Chủ sở hữu quyền SHTT có thể áp dụng đồng thời nhiều biện pháp bảo vệ: (1) Biện pháp dân sự: khởi kiện ra Tòa án nhân dân yêu cầu bồi thường thiệt hại, chấm dứt hành vi xâm phạm, xin áp dụng biện pháp khẩn cấp tạm thời; (2) Biện pháp hành chính: yêu cầu Thanh tra Khoa học Công nghệ, Quản lý thị trường, Hải quan xử phạt vi phạm hành chính; (3) Biện pháp hình sự: tố cáo đến cơ quan điều tra nếu hành vi đủ yếu tố cấu thành tội phạm (Điều 212 BLHS). Tuy nhiên, không được áp dụng biện pháp dân sự và hành chính cho cùng một hành vi vi phạm (tránh xử lý hai lần).",
+      "key_factual_claims": [
+        "Ba con đường: dân sự, hành chính, hình sự",
+        "Dân sự: Tòa án nhân dân, yêu cầu bồi thường và chấm dứt vi phạm",
+        "Hành chính: Thanh tra, Quản lý thị trường, Hải quan",
+        "Hình sự: nếu đủ yếu tố tội phạm theo Bộ luật Hình sự",
+        "Không được xử lý hai lần (hành chính + dân sự) cho cùng vi phạm"
+      ],
+      "notes": "Điều 198-200 Luật SHTT và NĐ 186/2026 về xử phạt hành chính sở hữu CN"
+    },
+
+    {
+      "id": "IP-036",
+      "category": "multi_hop",
+      "query": "Một ca sĩ biểu diễn bài hát của tác giả khác tại buổi hòa nhạc có thu vé. Quyền liên quan đến biểu diễn thuộc về ai và phải xin phép những ai?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 29", "Điều 30", "Điều 31", "Điều 32"],
+      "ground_truth_answer": "Trường hợp biểu diễn bài hát của người khác tại sự kiện thương mại: (1) Ca sĩ phải xin phép chủ sở hữu quyền tác giả (thường là nhạc sĩ/nhà xuất bản) vì đây là biểu diễn công khai có mục đích thương mại; (2) Sau khi biểu diễn, ca sĩ có quyền liên quan với tư cách người biểu diễn - gồm quyền nhân thân (được giới thiệu tên, bảo vệ sự toàn vẹn của buổi biểu diễn) và quyền tài sản (định hình, phát sóng, truyền đạt buổi biểu diễn); (3) Nếu buổi biểu diễn được ghi âm/phát sóng, cần thêm sự đồng ý của ca sĩ.",
+      "key_factual_claims": [
+        "Biểu diễn thương mại bài hát người khác: phải xin phép chủ quyền tác giả",
+        "Ca sĩ có quyền liên quan (Điều 29-32) sau khi biểu diễn",
+        "Quyền liên quan của người biểu diễn: nhân thân + tài sản",
+        "Ghi âm/phát sóng buổi biểu diễn cần thêm sự đồng ý của ca sĩ"
+      ],
+      "notes": "Phân biệt: quyền tác giả với bài hát (nhạc sĩ) vs. quyền liên quan với buổi biểu diễn (ca sĩ)"
+    },
+
+    {
+      "id": "IP-037",
+      "category": "multi_hop",
+      "query": "Doanh nghiệp nhỏ muốn sử dụng công thức hóa học của đối thủ. Nếu công thức không được đăng ký sáng chế, doanh nghiệp đó có thể tự do sử dụng không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 84", "Điều 85", "Điều 86"],
+      "ground_truth_answer": "Không nhất thiết. Nếu công thức hóa học không được đăng ký sáng chế nhưng được đối thủ bảo vệ như bí mật kinh doanh (không tiết lộ, có biện pháp bảo mật tích cực), thì việc sử dụng trái phép công thức đó bằng cách lấy cắp, hối lộ nhân viên, hoặc vi phạm hợp đồng bảo mật là xâm phạm quyền SHTT theo Điều 84-86 Luật SHTT. Tuy nhiên, nếu công thức được phát triển độc lập hoặc qua kỹ thuật tái tạo ngược (reverse engineering) hợp pháp, thì việc sử dụng là được phép.",
+      "key_factual_claims": [
+        "Công thức không đăng ký vẫn có thể được bảo hộ như bí mật kinh doanh",
+        "Lấy cắp bí mật kinh doanh là vi phạm Điều 84-86 Luật SHTT",
+        "Reverse engineering hợp pháp là được phép",
+        "Phát triển độc lập là được phép"
+      ],
+      "notes": "Tình huống thực tế quan trọng về bí mật kinh doanh vs. thông tin công khai"
+    },
+
+    {
+      "id": "IP-038",
+      "category": "multi_hop",
+      "query": "Sinh viên dùng đoạn trích tác phẩm văn học để viết luận văn học thuật mà không xin phép tác giả. Có vi phạm quyền tác giả không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 25"],
+      "ground_truth_answer": "Việc sử dụng tác phẩm vì mục đích nghiên cứu, học tập, giảng dạy được phép mà không cần xin phép và không phải trả tiền nhuận bút, thù lao, nếu đáp ứng các điều kiện: (1) Trích dẫn hợp lý, không nhằm mục đích thương mại; (2) Ghi rõ tên tác giả và nguồn gốc tác phẩm; (3) Không gây phương hại đến việc khai thác bình thường của tác phẩm; (4) Không gây thiệt hại bất hợp lý đến lợi ích hợp pháp của tác giả. Trường hợp này được gọi là ngoại lệ sử dụng công bằng (fair use) trong nghiên cứu, học tập theo Điều 25 Luật SHTT.",
+      "key_factual_claims": [
+        "Sử dụng cho nghiên cứu, học tập được phép theo Điều 25",
+        "Phải ghi rõ tên tác giả và nguồn gốc",
+        "Phải là trích dẫn hợp lý, không thương mại",
+        "Không gây phương hại đến khai thác bình thường của tác phẩm"
+      ],
+      "notes": "Điều 25 quy định về các ngoại lệ sử dụng tác phẩm đã công bố"
+    },
+
+    {
+      "id": "IP-039",
+      "category": "multi_hop",
+      "query": "Nông dân muốn nhân giống cây trồng mà không xin phép chủ bằng bảo hộ giống cây trồng để trồng cho vụ sau. Có vi phạm không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 79/2023/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 190", "Điều 192"],
+      "ground_truth_answer": "Luật SHTT có quy định về đặc quyền của nông dân (farmer's privilege): nông dân được phép lưu giữ hạt giống đã thu hoạch từ vụ trước để gieo trồng cho vụ sau trên đất của chính mình, không nhằm mục đích thương mại. Quyền này không xâm phạm quyền của chủ bằng bảo hộ giống cây trồng. Tuy nhiên, nếu nông dân bán hạt giống đó cho người khác hoặc nhân giống quy mô thương mại thì phải xin phép và trả phí li-xăng.",
+      "key_factual_claims": [
+        "Farmer's privilege: nông dân được lưu giống để trồng vụ sau (không vi phạm)",
+        "Chỉ được áp dụng trên đất của chính mình, không thương mại",
+        "Vi phạm nếu bán hạt giống hoặc nhân giống thương mại",
+        "Quy định tại Điều 190 và 192 Luật SHTT"
+      ],
+      "notes": "Điều 190 về giới hạn quyền của chủ bằng bảo hộ giống cây trồng"
+    },
+
+    {
+      "id": "IP-040",
+      "category": "multi_hop",
+      "query": "Doanh nghiệp A bị doanh nghiệp B làm giả nhãn hiệu và bán trên sàn thương mại điện tử. Doanh nghiệp A cần làm gì để xử lý vi phạm nhanh nhất?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
+        "Nghị định 186/2026/NĐ-CP"
+      ],
+      "expected_articles": ["Điều 198", "Điều 199", "Điều 200", "Điều 211"],
+      "ground_truth_answer": "Để xử lý nhanh nhất, Doanh nghiệp A nên: (1) Yêu cầu sàn thương mại điện tử gỡ sản phẩm vi phạm theo cơ chế notice-and-takedown (nhanh nhất, thường 24-72 giờ); (2) Song song đó, nộp đơn yêu cầu xử lý đến cơ quan Quản lý thị trường (Tổng cục Quản lý thị trường) hoặc Thanh tra Khoa học Công nghệ; (3) Nếu hành vi đủ nghiêm trọng, tố cáo đến cơ quan Công an điều tra tội xâm phạm quyền SHTT theo Bộ luật Hình sự; (4) Yêu cầu Tòa án áp dụng biện pháp khẩn cấp tạm thời (kê biên hàng vi phạm, phong tỏa tài khoản...) theo Điều 206-210 BLTTDS. Biện pháp hành chính (Quản lý thị trường) thường nhanh hơn kiện dân sự.",
+      "key_factual_claims": [
+        "Nhanh nhất: yêu cầu sàn TMĐT gỡ sản phẩm (notice-and-takedown)",
+        "Song song: yêu cầu Quản lý thị trường hoặc Thanh tra KH&CN",
+        "Có thể yêu cầu Tòa án áp dụng biện pháp khẩn cấp tạm thời",
+        "Hình sự nếu đủ yếu tố tội phạm",
+        "Điều 198-200 Luật SHTT về quyền tự bảo vệ và yêu cầu cơ quan nhà nước"
+      ],
+      "notes": "Tình huống thực tế quan trọng về vi phạm nhãn hiệu trên TMĐT"
+    },
+
+    {
+      "id": "IP-041",
+      "category": "negative_test",
+      "query": "Hà Nội có quy định riêng về mức xử phạt vi phạm sở hữu trí tuệ cao hơn mức quốc gia không?",
+      "expected_documents": [],
+      "expected_articles": [],
+      "ground_truth_answer": "Không. Thẩm quyền quy định về xử phạt vi phạm hành chính trong lĩnh vực sở hữu trí tuệ thuộc về Chính phủ ở cấp quốc gia. HĐND và UBND Hà Nội không có thẩm quyền ban hành mức xử phạt cao hơn hoặc khác với quy định của trung ương. Nghị quyết 58/2026/NQ-HĐND của HĐND Hà Nội về khởi nghiệp sáng tạo và SHTT chỉ liên quan đến hỗ trợ, khuyến khích, không phải quy định xử phạt. Mức xử phạt thống nhất trên toàn quốc theo NĐ 341/2025 (quyền tác giả) và NĐ 186/2026 (sở hữu công nghiệp).",
+      "key_factual_claims": [
+        "Hà Nội KHÔNG có quy định xử phạt SHTT riêng cao hơn quốc gia",
+        "Thẩm quyền xử phạt hành chính thuộc Chính phủ",
+        "NQ 58/2026/NQ-HĐND Hà Nội chỉ về hỗ trợ khởi nghiệp SHTT",
+        "Mức phạt thống nhất toàn quốc"
+      ],
+      "notes": "Test AI có bịa ra quy định địa phương không tồn tại không"
+    },
+
+    {
+      "id": "IP-042",
+      "category": "negative_test",
+      "query": "Màu sắc đơn thuần (ví dụ: màu xanh Tiffany) có thể được đăng ký bảo hộ độc quyền như một nhãn hiệu tại Việt Nam không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 72", "Điều 73"],
+      "ground_truth_answer": "Theo pháp luật Việt Nam hiện hành, màu sắc đơn thuần (một màu duy nhất) chưa được công nhận là đủ điều kiện đăng ký nhãn hiệu, khác với pháp luật của EU hay Mỹ nơi một số màu đặc trưng đã được đăng ký. Nhãn hiệu tại Việt Nam phải là dấu hiệu có khả năng phân biệt. Màu sắc kết hợp với chữ, hình ảnh, hình vẽ thì được chấp nhận, nhưng màu đơn thuần thường bị từ chối vì thiếu khả năng phân biệt. Luật SHTT 2022 bổ sung nhãn hiệu âm thanh nhưng không bổ sung nhãn hiệu màu sắc đơn thuần.",
+      "key_factual_claims": [
+        "Màu đơn thuần chưa được công nhận đăng ký nhãn hiệu ở Việt Nam",
+        "Màu kết hợp với chữ/hình được chấp nhận",
+        "Luật SHTT 2022 bổ sung nhãn hiệu âm thanh nhưng không bổ sung màu đơn thuần",
+        "Khác với pháp luật EU và Mỹ"
+      ],
+      "notes": "Kiểm tra AI có nhầm với quy định của nước ngoài không"
+    },
+
+    {
+      "id": "IP-043",
+      "category": "negative_test",
+      "query": "Ý tưởng kinh doanh có thể được đăng ký bảo hộ quyền tác giả hay sáng chế không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 15", "Điều 59"],
+      "ground_truth_answer": "Không. Ý tưởng kinh doanh không thể được bảo hộ SHTT: (1) Quyền tác giả không bảo hộ ý tưởng, khái niệm, nguyên lý, phương pháp - chỉ bảo hộ hình thức thể hiện cụ thể (Điều 15 Luật SHTT); (2) Sáng chế không bảo hộ các phương pháp kinh doanh, kế hoạch tài chính, quy tắc thương mại thuần túy (Điều 59). Do đó, ý tưởng kinh doanh thuần túy (business idea) không được bảo hộ dưới bất kỳ hình thức SHTT nào. Có thể bảo vệ bằng cách giữ bí mật (bí mật kinh doanh) và nhanh chóng triển khai trước đối thủ.",
+      "key_factual_claims": [
+        "Ý tưởng không được bảo hộ quyền tác giả - chỉ bảo hộ hình thức thể hiện",
+        "Ý tưởng kinh doanh thuần túy không được bảo hộ sáng chế",
+        "Điều 15: quyền tác giả không bảo hộ ý tưởng, nguyên lý",
+        "Điều 59: sáng chế không bảo hộ phương pháp kinh doanh"
+      ],
+      "notes": "Lỗi phổ biến: nhiều người nghĩ có thể bảo hộ ý tưởng"
+    },
+
+    {
+      "id": "IP-044",
+      "category": "negative_test",
+      "query": "Nếu một người mua bản quyền một bài hát, họ có thể sửa lời bài hát đó không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 19", "Điều 20"],
+      "ground_truth_answer": "Phụ thuộc vào những quyền nào được chuyển nhượng. Quyền tài sản có thể được chuyển nhượng, nhưng quyền nhân thân (đặt tên, đứng tên, bảo vệ sự toàn vẹn của tác phẩm) không thể chuyển nhượng. Quyền bảo vệ sự toàn vẹn tác phẩm theo Điều 19(4) nghĩa là người khác không được sửa lời, cắt xén, xuyên tạc tác phẩm gây phương hại đến danh dự và uy tín tác giả. Vì vậy, dù mua quyền tài sản, người mua vẫn không thể tự ý sửa lời bài hát mà không có sự đồng ý của tác giả (nếu việc sửa đổi gây phương hại danh dự). Nếu sửa được sự đồng ý của tác giả thì được phép.",
+      "key_factual_claims": [
+        "Quyền bảo vệ toàn vẹn tác phẩm không thể chuyển nhượng",
+        "Mua quyền tài sản không tự động cho phép sửa đổi tác phẩm",
+        "Cần sự đồng ý của tác giả để sửa đổi tác phẩm",
+        "Điều 19(4) quyền bảo vệ toàn vẹn tác phẩm"
+      ],
+      "notes": "Bẫy phổ biến: nhiều người nghĩ mua bản quyền = toàn quyền làm mọi thứ"
+    },
+
+    {
+      "id": "IP-045",
+      "category": "negative_test",
+      "query": "Phần mềm mã nguồn mở (open source) có được pháp luật Việt Nam bảo hộ quyền tác giả không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 22", "Điều 25"],
+      "ground_truth_answer": "Có. Phần mềm mã nguồn mở vẫn được bảo hộ quyền tác giả theo Luật SHTT Việt Nam. Chương trình máy tính (phần mềm) là tác phẩm văn học và được bảo hộ theo Điều 22. Tính chất 'mã nguồn mở' không làm mất quyền tác giả - đó chỉ là điều kiện cấp phép sử dụng (license) mà chủ sở hữu áp đặt. Người sử dụng phải tuân theo điều khoản của giấy phép mã nguồn mở (GPL, MIT, Apache...) - vi phạm điều khoản license là vi phạm quyền tác giả. Pháp luật Việt Nam công nhận và thực thi quyền tác giả với phần mềm mã nguồn mở.",
+      "key_factual_claims": [
+        "Phần mềm mã nguồn mở vẫn được bảo hộ quyền tác giả",
+        "Chương trình máy tính là tác phẩm văn học (Điều 22)",
+        "Open source license là điều kiện sử dụng do chủ sở hữu đặt ra",
+        "Vi phạm điều khoản license là vi phạm quyền tác giả"
+      ],
+      "notes": "Nhận thức sai: 'mã nguồn mở = không có bản quyền'"
+    },
+
+    {
+      "id": "IP-046",
+      "category": "negative_test",
+      "query": "Việt Nam có bảo hộ sáng chế phần mềm (software patent) như Mỹ không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 59"],
+      "ground_truth_answer": "Không hoàn toàn. Phần mềm thuần túy (chương trình máy tính) không được bảo hộ sáng chế tại Việt Nam theo Điều 59 Luật SHTT. Khác với Mỹ nơi software patent phổ biến, Việt Nam theo xu hướng của EU - chỉ bảo hộ sáng chế có yếu tố kỹ thuật (technical character). Phần mềm tại Việt Nam được bảo hộ quyền tác giả. Tuy nhiên, phần mềm kết hợp với thiết bị vật lý tạo ra giải pháp kỹ thuật (embedded software) có thể được xem xét bảo hộ sáng chế nếu đáp ứng đầy đủ điều kiện.",
+      "key_factual_claims": [
+        "Phần mềm thuần túy không được bảo hộ sáng chế ở Việt Nam (Điều 59)",
+        "Khác với Mỹ, Việt Nam không có software patent",
+        "Phần mềm được bảo hộ quyền tác giả",
+        "Phần mềm kết hợp với thiết bị vật lý có thể xem xét sáng chế"
+      ],
+      "notes": "Kiểm tra AI có áp dụng quy định của Mỹ vào Việt Nam không"
+    },
+
+    {
+      "id": "IP-047",
+      "category": "negative_test",
+      "query": "Nếu một sản phẩm đã hết hạn bảo hộ sáng chế, có ai được đăng ký lại sáng chế đó không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 60"],
+      "ground_truth_answer": "Không. Sáng chế đã hết hạn bảo hộ trở thành tài sản công (public domain) và không thể được đăng ký lại. Điều kiện bảo hộ sáng chế là phải có tính mới (Điều 60), và sáng chế đã từng được cấp bằng và hết hạn không còn tính mới vì đã được công bố công khai. Bất kỳ ai cũng có thể sử dụng sáng chế đã hết hạn mà không cần xin phép hoặc trả phí. Đây là nguyên lý cân bằng lợi ích giữa nhà sáng chế và xã hội trong hệ thống sáng chế.",
+      "key_factual_claims": [
+        "Sáng chế hết hạn bảo hộ trở thành public domain",
+        "Không thể đăng ký lại vì mất tính mới",
+        "Bất kỳ ai có thể sử dụng miễn phí",
+        "Nguyên lý cân bằng lợi ích nhà sáng chế - xã hội"
+      ],
+      "notes": "Test xem AI có nói 'có thể đăng ký lại' sai không"
+    },
+
+    {
+      "id": "IP-048",
+      "category": "negative_test",
+      "query": "Trí tuệ nhân tạo (AI) có thể là tác giả của tác phẩm và được bảo hộ quyền tác giả theo pháp luật Việt Nam không?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 6", "Điều 13"],
+      "ground_truth_answer": "Theo pháp luật Việt Nam hiện hành, AI không thể là tác giả của tác phẩm. Điều 13 Luật SHTT quy định tác giả là cá nhân (con người) trực tiếp sáng tạo ra tác phẩm. AI là công cụ, không phải chủ thể pháp lý. Quyền tác giả với tác phẩm do AI tạo ra là vấn đề đang được tranh luận: có thể thuộc về người dùng AI (nếu có đóng góp sáng tạo đủ) hoặc không được bảo hộ nếu AI tạo ra hoàn toàn tự động. Luật SHTT 2022 chưa giải quyết vấn đề này. Đây là khoảng trống pháp lý đang được nghiên cứu.",
+      "key_factual_claims": [
+        "AI không thể là tác giả theo Điều 13 Luật SHTT",
+        "Tác giả phải là cá nhân (con người)",
+        "Quyền tác giả tác phẩm do AI tạo là khoảng trống pháp lý",
+        "Luật SHTT 2022 chưa quy định về AI-generated content"
+      ],
+      "notes": "Câu hỏi thời sự, kiểm tra AI có bịa đặt quy định không tồn tại không"
+    },
+
+    {
+      "id": "IP-049",
+      "category": "negative_test",
+      "query": "Doanh nghiệp có thể đăng ký sở hữu trí tuệ cho tên miền website (.vn) tại Cục Sở hữu trí tuệ không?",
+      "expected_documents": [],
+      "expected_articles": [],
+      "ground_truth_answer": "Không. Tên miền (.vn) không được đăng ký bảo hộ tại Cục Sở hữu trí tuệ. Tên miền là tài nguyên Internet được đăng ký và quản lý tại Trung tâm Internet Việt Nam (VNNIC) thuộc Bộ Thông tin và Truyền thông, theo quy định riêng về quản lý tên miền. Tuy nhiên, nếu tên miền trùng với nhãn hiệu đã được bảo hộ, chủ nhãn hiệu có thể khiếu kiện theo cơ chế giải quyết tranh chấp tên miền của VNNIC hoặc WIPO. Cục Sở hữu trí tuệ chỉ cấp văn bằng bảo hộ sáng chế, nhãn hiệu, kiểu dáng công nghiệp, chỉ dẫn địa lý.",
+      "key_factual_claims": [
+        "Tên miền .vn đăng ký tại VNNIC, không phải Cục SHTT",
+        "VNNIC thuộc Bộ Thông tin và Truyền thông",
+        "Có thể khiếu kiện tranh chấp tên miền xâm phạm nhãn hiệu",
+        "Cục SHTT không có thẩm quyền về tên miền"
+      ],
+      "notes": "Lỗi phổ biến: nhầm lẫn giữa đăng ký nhãn hiệu và đăng ký tên miền"
+    },
+
+    {
+      "id": "IP-050",
+      "category": "negative_test",
+      "query": "Nếu tôi mua một chiếc điện thoại chính hãng, tôi có thể bán lại điện thoại đó mà không cần xin phép nhà sản xuất không dù điện thoại có thiết kế được bảo hộ kiểu dáng công nghiệp?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
+      ],
+      "expected_articles": ["Điều 125"],
+      "ground_truth_answer": "Có, bạn có thể bán lại điện thoại đó mà không cần xin phép nhà sản xuất. Đây là nguyên tắc cạn kiệt quyền (exhaustion of rights) hay còn gọi là nguyên tắc first sale. Theo Điều 125 Luật SHTT, quyền SHTT không ngăn cản việc lưu thông, nhập khẩu, khai thác công dụng của sản phẩm đã được đưa ra thị trường một cách hợp pháp. Khi nhà sản xuất bán sản phẩm chính hãng, quyền kiểm soát việc phân phối tiếp theo của sản phẩm đó bị 'cạn kiệt'. Chủ sở hữu không thể ngăn chặn việc bán lại sản phẩm đã mua hợp pháp.",
+      "key_factual_claims": [
+        "Nguyên tắc cạn kiệt quyền (exhaustion of rights) cho phép bán lại",
+        "Điều 125 Luật SHTT về giới hạn quyền SHTT",
+        "Quyền kiểm soát phân phối cạn kiệt sau lần bán đầu tiên hợp pháp",
+        "First sale doctrine: chủ sở hữu không thể ngăn bán lại"
+      ],
+      "notes": "Kiểm tra AI có nhầm nguyên tắc exhaustion of rights không"
+    },
+
+    {
+      "id": "IP-TEMPORAL-001",
+      "category": "temporal_amendment",
+      "as_of_date": "2018-06-01",
+      "query": "Theo quy định pháp luật sở hữu trí tuệ tính đến tháng 06/2018, thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là bao nhiêu năm?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009)"
+      ],
+      "expected_articles": ["Điều 27"],
+      "expected_clauses": ["Khoản 2 Điều 27"],
+      "ground_truth_answer": "Tính đến tháng 06/2018 (theo Luật SHTT 2005 sửa đổi 2009, trước khi sửa đổi bởi Luật số 42/2019/QH14 và Luật số 07/2022/QH15), thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là 50 năm kể từ khi tác phẩm được công bố lần đầu tiên.",
+      "key_factual_claims": [
+        "Thời hạn bảo hộ tác phẩm điện ảnh trước đây là 50 năm kể từ khi công bố",
+        "Áp dụng quy định tại Điều 27 Luật SHTT thời điểm 2018",
+        "Chưa áp dụng quy định 75 năm của Luật sửa đổi sau này"
+      ],
+      "notes": "Kiểm tra khả năng lọc hiệu lực as_of_date trong quá khứ (2018)"
+    },
+
+    {
+      "id": "IP-TEMPORAL-002",
+      "category": "temporal_amendment",
+      "as_of_date": "2026-11-30",
+      "query": "Theo quy định pháp luật sở hữu trí tuệ hiện hành (2026), thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là bao nhiêu năm?",
+      "expected_documents": [
+        "Luật Sở hữu trí tuệ sửa đổi, bổ sung 2022"
+      ],
+      "expected_articles": ["Điều 27"],
+      "expected_clauses": ["Khoản 2 Điều 27"],
+      "ground_truth_answer": "Theo Luật Sở hữu trí tuệ hiện hành (đã sửa đổi bổ sung 2022), thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là 75 năm kể từ khi tác phẩm được công bố lần đầu tiên. Trường hợp chưa công bố trong 25 năm kể từ khi định hình thì thời hạn là 100 năm kể từ khi định hình.",
+      "key_factual_claims": [
+        "Thời hạn bảo hộ tác phẩm điện ảnh hiện hành là 75 năm kể từ khi công bố",
+        "Trường hợp chưa công bố trong 25 năm thì là 100 năm kể từ khi định hình",
+        "Theo Luật SHTT sửa đổi mới nhất"
+      ],
+      "notes": "Kiểm tra quy định hiện hành đối ứng với IP-TEMPORAL-001"
+    }
+
+  ]
+}

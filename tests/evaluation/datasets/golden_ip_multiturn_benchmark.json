@@ -1,0 +1,174 @@
+{
+  "metadata": {
+    "dataset_id": "golden_ip_multiturn_benchmark_v1",
+    "topic": "Luật Sở hữu trí tuệ - Kịch bản tư vấn đa lượt (Multi-turn Session)",
+    "version": "1.0.0",
+    "created_at": "2026-11-30",
+    "total_sessions": 5,
+    "description": "Bộ benchmark đánh giá khả năng duy trì ngữ cảnh hội thoại, giải quyết đại từ thay thế và tư vấn đa bước trong cùng một phiên hội thoại."
+  },
+  "test_cases": [
+    {
+      "id": "SESSION-IP-001",
+      "category": "multi_turn_copyright",
+      "description": "Tư vấn bản quyền tác phẩm điện ảnh, quyền của các bên liên quan và thủ tục đăng ký",
+      "turns": [
+        {
+          "turn_index": 1,
+          "query": "Thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh theo pháp luật Việt Nam là bao lâu?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 27"],
+          "ground_truth_answer": "Thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là 75 năm kể từ khi tác phẩm được công bố lần đầu tiên. Trường hợp chưa công bố trong thời hạn 25 năm kể từ khi tác phẩm được định hình thì thời hạn là 100 năm kể từ khi định hình.",
+          "key_factual_claims": [
+            "Thời hạn bảo hộ tác phẩm điện ảnh là 75 năm kể từ khi công bố",
+            "Nếu chưa công bố trong 25 năm thì tính 100 năm kể từ khi định hình",
+            "Quy định tại Điều 27 Luật Sở hữu trí tuệ"
+          ]
+        },
+        {
+          "turn_index": 2,
+          "query": "Nếu công ty tôi đầu tư tài chính thuê đạo diễn và biên kịch làm phim này thì quyền nhân thân và quyền tài sản thuộc về ai?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 21", "Điều 39"],
+          "ground_truth_answer": "Tổ chức đầu tư tài chính và cơ sở vật chất là chủ sở hữu quyền tác giả (Điều 39, Điều 21). Công ty được hưởng các quyền tài sản và quyền nhân thân công bố tác phẩm. Đạo diễn, biên kịch được hưởng các quyền nhân thân không thể chuyển giao (đứng tên, đặt tên, bảo vệ sự toàn vẹn) và quyền hưởng nhuận bút theo hợp đồng.",
+          "key_factual_claims": [
+            "Công ty đầu tư là chủ sở hữu quyền tác giả theo Điều 39 và Điều 21",
+            "Công ty nắm quyền tài sản và quyền công bố tác phẩm",
+            "Đạo diễn biên kịch giữ quyền nhân thân gắn liền tác giả và hưởng thù lao nhuận bút"
+          ]
+        },
+        {
+          "turn_index": 3,
+          "query": "Vậy thủ tục nộp đơn đăng ký quyền tác giả cho bộ phim này tại Cục Bản quyền tác giả cần những giấy tờ gì?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 50"],
+          "ground_truth_answer": "Hồ sơ đăng ký quyền tác giả bao gồm: Tờ khai đăng ký; 02 bản sao tác phẩm (hoặc bản định hình phim); Giấy ủy quyền nếu nộp qua đại diện; Tài liệu chứng minh quyền nộp đơn (hợp đồng thuê, thỏa thuận giao nhiệm vụ); Văn bản đồng ý của các đồng tác giả (nếu có). Quy định tại Điều 50 Luật SHTT.",
+          "key_factual_claims": [
+            "Tờ khai đăng ký quyền tác giả theo mẫu",
+            "Hai bản sao tác phẩm hoặc bản lưu định hình",
+            "Hợp đồng thuê hoặc văn bản giao việc chứng minh quyền nộp đơn",
+            "Căn cứ Điều 50 Luật Sở hữu trí tuệ"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SESSION-IP-002",
+      "category": "multi_turn_trademark",
+      "description": "Tư vấn đăng ký nhãn hiệu, xử lý từ chối và khiếu nại nhãn hiệu đối chứng",
+      "turns": [
+        {
+          "turn_index": 1,
+          "query": "Điều kiện để một dấu hiệu được bảo hộ là nhãn hiệu theo Luật Sở hữu trí tuệ Việt Nam là gì?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 72", "Điều 74"],
+          "ground_truth_answer": "Nhãn hiệu được bảo hộ nếu đáp ứng 2 điều kiện: (1) Là dấu hiệu nhìn thấy được dưới dạng chữ cái, từ ngữ, hình vẽ, hình ảnh, hình ba chiều hoặc sự kết hợp các yếu tố đó, được thể hiện bằng một hoặc nhiều màu sắc hoặc dấu hiệu âm thanh; (2) Có khả năng phân biệt hàng hóa, dịch vụ của chủ sở hữu nhãn hiệu với hàng hóa, dịch vụ của chủ thể khác (Điều 72).",
+          "key_factual_claims": [
+            "Dấu hiệu nhìn thấy được hoặc dấu hiệu âm thanh",
+            "Có khả năng phân biệt hàng hóa dịch vụ theo Điều 72 và 74"
+          ]
+        },
+        {
+          "turn_index": 2,
+          "query": "Nếu Cục Sở hữu trí tuệ ra thông báo từ chối vì trùng hoặc tương tự gây nhầm lẫn với nhãn hiệu đối chứng thì tôi có những hướng xử lý nào?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 95", "Điều 117", "Điều 119"],
+          "ground_truth_answer": "Người nộp đơn có các hướng xử lý: (1) Nộp văn bản phản biện chứng minh nhãn hiệu không tương tự gây nhầm lẫn (khác biệt phát âm, ý nghĩa, hình thức hoặc phạm vi sản phẩm/dịch vụ); (2) Đàm phán xin Thư chấp thuận (Letter of Consent) từ chủ sở hữu nhãn hiệu đối chứng; (3) Nộp đơn yêu cầu chấm dứt hiệu lực nhãn hiệu đối chứng nếu nhãn hiệu đó không được sử dụng liên tục từ 5 năm trở lên (Điều 95); (4) Giới hạn hoặc sửa đổi danh mục hàng hóa/dịch vụ.",
+          "key_factual_claims": [
+            "Làm văn bản phản biện chứng minh khả năng phân biệt",
+            "Yêu cầu chấm dứt hiệu lực nếu nhãn hiệu đối chứng không dùng 5 năm liên tục theo Điều 95",
+            "Đàm phán thư đồng ý chấp thuận hoặc giới hạn nhóm sản phẩm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SESSION-IP-003",
+      "category": "multi_turn_patent",
+      "description": "Tư vấn điều kiện cấp bằng độc quyền sáng chế và chuyển nhượng quyền sở hữu",
+      "turns": [
+        {
+          "turn_index": 1,
+          "query": "Sáng chế muốn được cấp Bằng độc quyền sáng chế tại Việt Nam cần đáp ứng những điều kiện nào?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 58"],
+          "ground_truth_answer": "Sáng chế được cấp Bằng độc quyền sáng chế nếu đáp ứng đủ 3 điều kiện: (1) Có tính mới; (2) Có trình độ sáng tạo; (3) Có khả năng áp dụng công nghiệp theo quy định tại Điều 58 Luật SHTT.",
+          "key_factual_claims": [
+            "Có tính mới trên phạm vi thế giới",
+            "Có trình độ sáng tạo không hiển nhiên",
+            "Có khả năng áp dụng công nghiệp theo Điều 58"
+          ]
+        },
+        {
+          "turn_index": 2,
+          "query": "Nếu sau khi được cấp bằng, tôi muốn bán đứt quyền sở hữu sáng chế này cho một doanh nghiệp khác thì hợp đồng cần tuân thủ điều kiện gì và có bắt buộc đăng ký không?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 138", "Điều 140", "Điều 148"],
+          "ground_truth_answer": "Hợp đồng chuyển nhượng quyền sở hữu công nghiệp phải được lập thành văn bản (Điều 140). Theo Điều 148 Luật SHTT, hợp đồng chuyển nhượng quyền sở hữu công nghiệp chỉ có hiệu lực khi đã được đăng ký tại cơ quan quản lý nhà nước về quyền sở hữu công nghiệp (Cục Sở hữu trí tuệ).",
+          "key_factual_claims": [
+            "Hợp đồng phải lập thành văn bản theo Điều 140",
+            "Bắt buộc phải đăng ký tại Cục Sở hữu trí tuệ mới có hiệu lực theo Điều 148",
+            "Quy định chuyển nhượng quyền sở hữu tại Điều 138"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SESSION-IP-004",
+      "category": "multi_turn_infringement",
+      "description": "Xử lý hành vi xâm phạm nhãn hiệu và các biện pháp bảo vệ",
+      "turns": [
+        {
+          "turn_index": 1,
+          "query": "Hành vi nào cấu thành xâm phạm quyền đối với nhãn hiệu được bảo hộ?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 129"],
+          "ground_truth_answer": "Căn cứ Điều 129 Luật SHTT, các hành vi xâm phạm bao gồm: (1) Sử dụng dấu hiệu trùng với nhãn hiệu được bảo hộ cho hàng hóa, dịch vụ trùng; (2) Sử dụng dấu hiệu trùng cho hàng hóa tương tự hoặc tương tự gây nhầm lẫn; (3) Sử dụng dấu hiệu tương tự cho hàng hóa, dịch vụ trùng hoặc tương tự gây nhầm lẫn; (4) Sử dụng dấu hiệu trùng/tương tự với nhãn hiệu nổi tiếng.",
+          "key_factual_claims": [
+            "Sử dụng dấu hiệu trùng hoặc tương tự gây nhầm lẫn mà không được phép",
+            "Căn cứ quy định tại Điều 129 Luật Sở hữu trí tuệ"
+          ]
+        },
+        {
+          "turn_index": 2,
+          "query": "Để yêu cầu bên vi phạm chấm dứt và bồi thường thiệt hại thì chủ sở hữu có thể áp dụng những biện pháp xử lý nào theo luật?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 198", "Điều 199", "Điều 202"],
+          "ground_truth_answer": "Chủ sở hữu có thể áp dụng các biện pháp: (1) Tự bảo vệ (gửi thư cảnh cáo yêu cầu chấm dứt); (2) Biện pháp hành chính (yêu cầu Quản lý thị trường, Thanh tra KH&CN xử phạt vi phạm và tịch thu tiêu hủy); (3) Biện pháp dân sự (khởi kiện ra Tòa án yêu cầu chấm dứt hành vi, xin lỗi công khai và bồi thường thiệt hại theo Điều 202); (4) Biện pháp hình sự nếu quy mô thương mại.",
+          "key_factual_claims": [
+            "Biện pháp dân sự khởi kiện ra Tòa án đòi bồi thường thiệt hại theo Điều 202",
+            "Biện pháp hành chính xử phạt qua Quản lý thị trường hoặc Thanh tra",
+            "Biện pháp tự bảo vệ theo Điều 198 và Điều 199"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SESSION-IP-005",
+      "category": "multi_turn_ambiguity_clarification",
+      "description": "Kiểm tra cơ chế làm rõ câu hỏi mơ hồ và trả lời sau khi được bổ sung ngữ cảnh",
+      "turns": [
+        {
+          "turn_index": 1,
+          "query": "Tôi muốn đăng ký bản quyền thì cần làm gì?",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": [],
+          "ground_truth_answer": "Hệ thống cần yêu cầu làm rõ loại hình tác phẩm hoặc đối tượng (quyền tác giả như phần mềm, âm nhạc, văn học, hội họa hay quyền sở hữu công nghiệp như nhãn hiệu, sáng chế, kiểu dáng công nghiệp).",
+          "key_factual_claims": []
+        },
+        {
+          "turn_index": 2,
+          "query": "Ý tôi là tôi vừa viết xong một phần mềm máy tính (code backend) và muốn đăng ký bảo hộ quyền tác giả cho phần mềm này.",
+          "expected_documents": ["Luật Sở hữu trí tuệ"],
+          "expected_articles": ["Điều 22", "Điều 50"],
+          "ground_truth_answer": "Chương trình máy tính được bảo hộ như tác phẩm văn học theo Điều 22 Luật SHTT. Hồ sơ nộp tại Cục Bản quyền tác giả gồm: Tờ khai, 02 bản đĩa CD/USB chứa code nguồn và bản in mã nguồn (trang đầu, giữa, cuối), hợp đồng giao việc/thuê viết (nếu có).",
+          "key_factual_claims": [
+            "Phần mềm máy tính được bảo hộ như tác phẩm văn học theo Điều 22",
+            "Hồ sơ đăng ký nộp tại Cục Bản quyền tác giả theo Điều 50",
+            "Cần đĩa lưu code và bản in mã nguồn"
+          ]
+        }
+      ]
+    }
+  ]
+}

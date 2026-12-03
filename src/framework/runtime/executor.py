@@ -1,7 +1,7 @@
 """Execute asynchronous graph workflows with cancellation and timeout handling."""
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Protocol, TypeVar
 
 from src.framework.runtime.cancellation import ExecutionCancelledError
@@ -22,6 +22,10 @@ class AsyncGraph(Protocol[InputT, OutputT]):
     ) -> OutputT: ...
 
 
+ProgressSink = Callable[[str, Mapping[str, object]], Awaitable[None]]
+"""Async callable receiving (node_name, state_delta) per completed graph node."""
+
+
 class GraphExecutor:
     """Run a graph while propagating context and enforcing cancellation/deadlines."""
 
@@ -34,6 +38,7 @@ class GraphExecutor:
         config: Mapping[str, object] | None = None,
         timeout_seconds: float | None = None,
         lifecycle: ExecutionLifecycle | None = None,
+        progress: ProgressSink | None = None,
     ) -> OutputT:
         """Invoke a graph and update lifecycle on success, failure, or cancellation."""
         if timeout_seconds is not None and timeout_seconds <= 0:
@@ -41,7 +46,7 @@ class GraphExecutor:
         context.cancellation_token.raise_if_cancelled()
         execution_lifecycle = lifecycle or ExecutionLifecycle()
         execution_lifecycle.start()
-        invocation = asyncio.create_task(self._invoke(graph, graph_input, context, config))
+        invocation = asyncio.create_task(self._invoke(graph, graph_input, context, config, progress))
         cancellation = asyncio.create_task(context.cancellation_token.wait_cancelled())
         try:
             done, _ = await asyncio.wait(
@@ -89,7 +94,18 @@ class GraphExecutor:
         graph_input: InputT,
         context: ExecutionContext,
         config: Mapping[str, object] | None,
+        progress: ProgressSink | None,
     ) -> OutputT:
+        if progress is not None and hasattr(graph, "astream"):
+            final_state: OutputT | None = None
+            with bind_execution_context(context):
+                async for mode, chunk in graph.astream(graph_input, config=config, stream_mode=["updates", "values"]):
+                    if mode == "updates":
+                        for node_name, delta in chunk.items():
+                            await progress(node_name, delta)
+                    else:
+                        final_state = chunk
+            return final_state
         with bind_execution_context(context):
             return await graph.ainvoke(graph_input, config=config)
 

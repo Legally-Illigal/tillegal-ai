@@ -100,4 +100,5 @@ class LegalQAState(WorkflowState, total=False):
     options: SearchOptions
     search_result: SearchState | None
     clarification: str | None
+    direct_reply: str | None
     handoff: JudgeHandoff | None

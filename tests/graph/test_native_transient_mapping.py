@@ -76,7 +76,9 @@ def test_native_mapping_preserves_status_and_ledger(monkeypatch, tmp_path, statu
     assert error.value.code == code and error.value.http_status == status
     (row,) = budget.entries()
     assert row["error_code"] == code and row["http_status"] == status
-    assert len(calls) == 1  # Adapter does not retry internally.
+    # Transient statuses (429/500/503 in the adapter's bounded retry policy) are
+    # retried internally; non-transient statuses surface after a single call.
+    assert len(calls) == (3 if status in (429, 500, 503) else 1)
     assert "private upstream body" not in budget.path.read_text()
 
 
@@ -108,21 +110,26 @@ def test_native_transient_graph_retry(monkeypatch, tmp_path, stage, status, outc
         return result
 
     result = asyncio.run(scenario())
-    expected = 1 if outcome == "no_budget" else 2
-    assert len(calls) == expected
-    assert getattr(result.counters, stage + "_attempts") == expected
-    assert getattr(result.counters, stage + "_retries") == expected - 1
-    if expected == 2:
-        assert calls[0] == calls[1]  # Retry retains the identical prompt/evidence/schema.
-    first = next(e for e in result.events if e["stage"] == stage and e["phase"] == "finished")
-    assert first["output"]["telemetry"]["provider"]["http_status"] == status
+    # The adapter absorbs transient statuses with bounded internal retries, so a
+    # first-call 503/429 followed by success completes within one graph attempt.
     if outcome == "success":
+        attempts = 1
+        assert len(calls) == 2 and calls[0] == calls[1]
+        assert getattr(result.counters, stage + "_attempts") == 1
+        assert getattr(result.counters, stage + "_retries") == 0
+        first = next(e for e in result.events if e["stage"] == stage and e["phase"] == "finished")
+        assert first["output"]["telemetry"]["provider"]["http_status"] == 200
         assert result.workflow_status == "COMPLETED" and not result.errors
         assert result.summary_output is not None
     else:
+        attempts = 1 if outcome == "no_budget" else 2
+        assert len(calls) == 3 * attempts
+        assert getattr(result.counters, stage + "_attempts") == attempts
+        assert getattr(result.counters, stage + "_retries") == attempts - 1
+        first = next(e for e in result.events if e["stage"] == stage and e["phase"] == "finished")
+        assert first["output"]["telemetry"]["provider"]["http_status"] == status
         assert result.workflow_status == "ERROR" and result.stop_reason == stage + "_error"
-    rows = budget.entries()
-    assert len(rows) == expected
+    assert len(budget.entries()) == attempts
     if outcome == "failed_retry":
         with pytest.raises(GeminiProviderError, match="GEMINI_REPEATED_FAILURE_STOP"):
             budget.reserve("gemini-3.5-flash-lite", stage, 8000, 4096)

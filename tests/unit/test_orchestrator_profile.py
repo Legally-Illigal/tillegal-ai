@@ -22,7 +22,12 @@ def test_defaults_and_shared_modes():
     assert (p.retrieval_mode, p.top_k, p.max_search_rounds, p.timeout_seconds) == ("bm25", 10, 5, 240)
     assert p.verify_enabled and p.expand_verify_context and p.check_temporal and p.repair_enabled
     assert not p.live_enabled
-    assert profile_for_mode(p, "single_agent") == profile_for_mode(p, "multi_agent")
+    # Regular users (single_agent) take the fast lean pipeline; lawyers (multi_agent) keep full.
+    lean = profile_for_mode(p, "single_agent")
+    assert lean.profile == "lean" and not lean.verify_enabled and not lean.repair_enabled
+    assert lean.max_search_rounds == 1
+    full = profile_for_mode(p, "multi_agent")
+    assert full == p and full.max_search_rounds == 5 and full.verify_enabled
     with pytest.raises(ValueError):
         profile_for_mode(p, "invented")
 

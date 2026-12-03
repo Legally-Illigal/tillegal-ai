@@ -136,41 +136,25 @@ class VbplDocumentIngestionService:
                     downloaded_count += 1
 
                 pdf_file = _stored_file_for_extension(stored_files, ".pdf")
-                html_file = _stored_file_for_extension(stored_files, (".html", ".htm"))
                 if pdf_file is not None:
                     raw_file_ref = _optional_string(pdf_file, "storage_ref")
                     raw_file_sha256 = _optional_string(pdf_file, "sha256")
-                if html_file is not None:
-                    raw_content_ref = _optional_string(html_file, "storage_ref")
-                    raw_content_sha256 = _optional_string(html_file, "sha256")
             else:
                 if raw_file_ref is None:
                     pdf_file = _stored_file_for_extension(stored_files, ".pdf")
                     if pdf_file is not None:
                         raw_file_ref = _optional_string(pdf_file, "storage_ref")
                         raw_file_sha256 = _optional_string(pdf_file, "sha256")
-                if raw_content_ref is None:
-                    html_file = _stored_file_for_extension(stored_files, (".html", ".htm"))
-                    if html_file is not None:
-                        raw_content_ref = _optional_string(html_file, "storage_ref")
-                        raw_content_sha256 = _optional_string(html_file, "sha256")
 
             if source_attachment is not None and not _has_markdown(stored_files):
                 source_file = _stored_file_for_name(stored_files, source_attachment.file_name)
                 source_ref = _optional_string(source_file, "storage_ref")
                 source_sha256 = _optional_string(source_file, "sha256")
-                if source_ref is None and source_attachment == html_attachment and raw_content_ref is not None:
-                    source_ref = raw_content_ref
-                    source_sha256 = raw_content_sha256
-                    stored_files.append(
-                        {
-                            "file_name": source_attachment.file_name,
-                            "storage_ref": source_ref,
-                            "sha256": source_sha256,
-                            "size": source_attachment.size,
-                            "content_type": _content_type(source_attachment),
-                        }
-                    )
+                if source_ref is None and source_attachment == html_attachment:
+                    html_entry = _stored_file_for_extension(stored_files, (".html", ".htm"))
+                    if html_entry is not None:
+                        source_ref = _optional_string(html_entry, "storage_ref")
+                        source_sha256 = _optional_string(html_entry, "sha256")
 
                 source_content = downloaded_contents.get(source_attachment.file_name)
                 if source_content is None and source_ref is not None:
@@ -208,9 +192,6 @@ class VbplDocumentIngestionService:
                         },
                     )
                     downloaded_count += 1
-                    if source_attachment == html_attachment:
-                        raw_content_ref = source_ref
-                        raw_content_sha256 = source_sha256
 
                 progress["stage"] = "convert_html" if source_attachment == html_attachment else "convert_word"
                 try:
@@ -254,6 +235,14 @@ class VbplDocumentIngestionService:
                         },
                     )
                     markdown_created = True
+
+            # raw_content_ref points to the parsed normalized Markdown (post-parser),
+            # not the pre-parser raw HTML/Word source. HTML/Word files stay in stored_files.
+            final_markdown = _stored_file_for_role(stored_files, "normalized_markdown")
+            final_markdown_ref = _optional_string(final_markdown, "storage_ref")
+            if final_markdown_ref is not None:
+                raw_content_ref = final_markdown_ref
+                raw_content_sha256 = _optional_string(final_markdown, "sha256")
 
             metadata: dict[str, object] = {
                 **previous_metadata,

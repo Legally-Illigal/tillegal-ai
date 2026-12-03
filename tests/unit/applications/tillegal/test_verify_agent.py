@@ -81,6 +81,12 @@ def test_failure_is_explicit_no_disappearing_claim(kind):
     report = VerifyAgent(provider, mode=mode, limits=VerifyLimits(max_calls=0 if kind == "budget" else 10)).verify(s, c)
     if kind == "intake":
         assert report["run_status"] == "ERROR" and report["overall_status"] is None
+    elif kind == "badoutput":
+        # Model-output defects degrade the claim to UNVERIFIED; the run still completes.
+        assert report["run_status"] == "COMPLETE" and report["overall_status"] == "UNVERIFIED"
+        assert not report["errors"]
+        assert report["claim_reports"][0]["verification_status"] == "UNVERIFIED"
+        assert report["claim_reports"][0]["execution"]["reason_code"] == "VERIFY_SEMANTIC_PAIR_COVERAGE"
     else:
         assert report["run_status"] == "PARTIAL" and report["overall_status"] == "UNVERIFIED"
         assert len(report["claim_reports"]) == len(s["claims"]) and report["errors"]

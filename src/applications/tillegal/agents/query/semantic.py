@@ -65,7 +65,7 @@ class SemanticQueryAgent:
         # Exact lookup has already returned above. Constrain the provider to the
         # only intent this semantic call can accept, rather than asking it to guess.
         schema = SemanticAnalysis.model_json_schema()
-        schema["properties"]["intent"] = {"type": "string", "enum": ["legal_question"]}
+        schema["properties"]["intent"] = {"type": "string", "enum": ["legal_question", "off_topic"]}
         try:
             async with asyncio.timeout(self.timeout_seconds):
                 raw = await self.complete(
@@ -106,6 +106,26 @@ class SemanticQueryAgent:
                     planning_warnings.append("NEGATED_TEMPORAL_REFERENCE_IGNORED")
                 else:
                     model_times.append(mention)
+            if analysis.intent == "off_topic":
+                # Out-of-scope or conversational input: stop after this single
+                # provider call with a friendly reply instead of burning the
+                # retrieval/judge/summary stages on an unanswerable run.
+                return QueryPlan(
+                    **{
+                        **base,
+                        "intent": "off_topic",
+                        "domain": "unknown",
+                        "clarification": None,
+                        "direct_reply": analysis.direct_reply,
+                        "subqueries": [Subquery(text=text, purpose="topic")],
+                        "issues": [],
+                        "facts": [],
+                        "missing_information": [],
+                        "analysis_method": "llm",
+                        "analysis_model": self.model,
+                        "planning_warnings": ["OFF_TOPIC_SHORT_CIRCUIT"],
+                    }
+                ).model_dump()
             if analysis.intent != "legal_question":
                 raise ValueError("Model cannot promote an ordinary question to exact lookup")
             generated = " ".join(

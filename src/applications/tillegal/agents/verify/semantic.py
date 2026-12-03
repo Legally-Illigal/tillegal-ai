@@ -200,6 +200,36 @@ class GeminiSemanticVerifier:
         expanded = claim.get("assessment_scope") == "ACCUMULATED_EXPANDED_CONTEXT"
         if expanded:
             projection["assessment_scope"] = claim["assessment_scope"]
+        # Model output inconsistencies (invalid semantics, unresolvable quotes) are
+        # retried once with a fresh provider call; the second failure is reported as-is.
+        raw = self._invoke(projection, citations, expanded)
+        for attempt in range(2):
+            try:
+                pairs, joint = guard_reply(raw, citations, contexts)
+                return (
+                    pairs,
+                    joint,
+                    {
+                        "provider_mode": "live",
+                        "requested_model": self.model,
+                        "attempt_count": attempt + 1,
+                        "prompt_version": PROMPT_VERSION,
+                        **deepcopy(getattr(raw, "metadata", {})),
+                    },
+                )
+            except VerifyError as exc:
+                if exc.code not in {
+                    "VERIFY_INVALID_SEMANTIC_OUTPUT",
+                    "VERIFY_SEMANTIC_SHAPE",
+                    "VERIFY_SEMANTIC_PAIR_COVERAGE",
+                    "VERIFY_QUOTE_NOT_FOUND",
+                    "VERIFY_QUOTE_AMBIGUOUS",
+                    "VERIFY_QUOTE_WRONG_CONTEXT",
+                } or attempt == 1:
+                    raise
+                raw = self._invoke(projection, citations, expanded)
+
+    def _invoke(self, projection, citations, expanded):
         try:
             request = self.completion(
                 model=self.model,
@@ -215,32 +245,19 @@ class GeminiSemanticVerifier:
                 schema=output_schema(citations),
             )
             if self.loop is None:
-                raw = asyncio.run(request)
-            else:
-                try:
-                    current = asyncio.get_running_loop()
-                except RuntimeError:
-                    current = None
-                if current is self.loop or not self.loop.is_running():
-                    request.close()
-                    raise VerifyError("VERIFY_OWNER_LOOP_REQUIRED")
-                future = asyncio.run_coroutine_threadsafe(request, self.loop)
-                try:
-                    raw = future.result(timeout=self.timeout_seconds + 1)
-                except TimeoutError:
-                    future.cancel()
-                    raise
+                return asyncio.run(request)
+            try:
+                current = asyncio.get_running_loop()
+            except RuntimeError:
+                current = None
+            if current is self.loop or not self.loop.is_running():
+                request.close()
+                raise VerifyError("VERIFY_OWNER_LOOP_REQUIRED")
+            future = asyncio.run_coroutine_threadsafe(request, self.loop)
+            try:
+                return future.result(timeout=self.timeout_seconds + 1)
+            except TimeoutError:
+                future.cancel()
+                raise
         except GeminiProviderError as exc:
             raise VerifyError(exc.code) from None
-        pairs, joint = guard_reply(raw, citations, contexts)
-        return (
-            pairs,
-            joint,
-            {
-                "provider_mode": "live",
-                "requested_model": self.model,
-                "attempt_count": 1,
-                "prompt_version": PROMPT_VERSION,
-                **deepcopy(getattr(raw, "metadata", {})),
-            },
-        )

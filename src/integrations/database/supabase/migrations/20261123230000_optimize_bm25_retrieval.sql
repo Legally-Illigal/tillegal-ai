@@ -1,4 +1,4 @@
--- Versioned shared DB contract; do not auto-deploy. Candidate cap occurs BEFORE eligibility.
+﻿-- Versioned shared DB contract; do not auto-deploy. Candidate cap occurs BEFORE eligibility.
 CREATE OR REPLACE FUNCTION public.search_sparse_legal_chunks(p_terms text[], p_sparse_index_name text, p_top_k integer, p_as_of_date date, p_usage_policies text[])
  RETURNS TABLE(retrieval_chunk_id uuid, score double precision)
  LANGUAGE sql
@@ -84,3 +84,7 @@ $function$
 ;
 REVOKE ALL ON FUNCTION public.search_sparse_legal_chunks(TEXT[],TEXT,INTEGER,DATE,TEXT[]) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.search_sparse_legal_chunks(TEXT[],TEXT,INTEGER,DATE,TEXT[]) TO service_role;
+
+-- Lowercase term index for BM25 matching (performance, from optimize branch).
+CREATE INDEX IF NOT EXISTS idx_sparse_postings_lower_term
+ON public.sparse_postings (sparse_index_id, lower(term));

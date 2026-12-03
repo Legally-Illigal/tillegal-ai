@@ -83,6 +83,7 @@ def test_contract_and_regressions():
         "temporal_scope",
         "subqueries",
         "clarification",
+        "direct_reply",
         "analysis_method",
         "analysis_model",
         "facts",

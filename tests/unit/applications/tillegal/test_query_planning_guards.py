@@ -31,9 +31,13 @@ def run(question, data):
 
 def test_semantic_provider_schema_excludes_intent_that_runtime_already_rejects():
     plan, completion = run("Hợp đồng dân sự có hiệu lực khi nào?", model_output())
-    assert completion.call_args.kwargs["schema"]["properties"]["intent"]["enum"] == ["legal_question"]
+    assert completion.call_args.kwargs["schema"]["properties"]["intent"]["enum"] == ["legal_question", "off_topic"]
     # Public compatibility schema stays unchanged, including exact lookup.
-    assert SemanticAnalysis.model_json_schema()["properties"]["intent"]["enum"] == ["quote_lookup", "legal_question"]
+    assert SemanticAnalysis.model_json_schema()["properties"]["intent"]["enum"] == [
+        "quote_lookup",
+        "legal_question",
+        "off_topic",
+    ]
     assert plan["intent"] == "legal_question"
 
 
