@@ -1,4 +1,4 @@
-"""Report possible duplicate VBPL records; never link or change them.
+"""Report unresolved possible duplicate VBPL records; never change them.
 
 Run: uv run python -m scripts.audit_vbpl_metadata
 """
@@ -26,8 +26,13 @@ def audit(rows):
         if number:
             by_number[number].append(row)
     groups = []
+    resolved_groups = 0
     for number, records in sorted(by_number.items()):
         if len(records) < 2:
+            continue
+        links = {record["canonical_document_id"] for record in records}
+        if len(links) == 1 and None not in links:
+            resolved_groups += 1
             continue
         identities = {(normalize(r["issuing_authority"]), r["issued_on"]) for r in records}
         authority, issued_on = next(iter(identities))
@@ -38,7 +43,12 @@ def audit(rows):
             "different_fields": [f for f in fields if len({r[f] for r in records}) > 1],
             "records": records,
         })
-    return {"scanned": len(rows), "candidate_groups": len(groups), "groups": groups}
+    return {
+        "scanned": len(rows),
+        "candidate_groups": len(groups),
+        "resolved_groups": resolved_groups,
+        "groups": groups,
+    }
 
 
 def main():
@@ -48,7 +58,7 @@ def main():
         rows = db.execute("""
             SELECT source_record_id, source_url, title, document_number, document_type,
                    issuing_authority, issued_on, effective_from, effective_to,
-                   effect_status_reported, raw_content_sha256
+                   effect_status_reported, raw_content_sha256, canonical_document_id
             FROM public.source_documents WHERE source_id = 'vbpl'
             ORDER BY source_record_id
         """).fetchall()
