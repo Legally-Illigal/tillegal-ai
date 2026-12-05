@@ -33,7 +33,7 @@ def select_source(sources, target, request):
         start, end = (date.fromisoformat(str(s[k])) if s.get(k) else None for k in ("effective_from", "effective_to"))
         if start and end and start > end:
             raise ExactLookupError("EXACT_LOOKUP_VERSION_UNRESOLVED")
-        if (start is None or start <= request.as_of_date) and (end is None or request.as_of_date <= end):
+        if (start is None or start <= request.as_of_date) and (end is None or request.as_of_date < end):
             current.append(s)
     if not current:
         raise ExactLookupError("EXACT_LOOKUP_TEMPORAL_EXCLUDED")

@@ -169,6 +169,7 @@ CANONICAL_RETRIEVAL_DEFINITIONS = {
     "get_source_document": "a7876aa64c0e6f905d68a1faac2189842f38cb63508ad86192435d0cabd70e92",
     "search_sparse_legal_chunks": "e13388f188afa6aa822abb8edc8e4312da2f3194f0777e003c95a25f38a03e87",
 }
+EXCLUSIVE_END_BM25_SHA256 = "e539e141d3001b430e82983486ff27b376cb5e9fc94767652e86826187f8de4e"
 
 
 def audit_retrieval_functions(dsn: SecretStr) -> dict:
@@ -203,7 +204,7 @@ def audit_retrieval_functions(dsn: SecretStr) -> dict:
                 if name in CANONICAL_RETRIEVAL_DEFINITIONS:
                     reviewed.add(CANONICAL_RETRIEVAL_DEFINITIONS[name])
                 if name == "search_sparse_legal_chunks":
-                    reviewed.add(REVIEWED_BM25_COMPATIBILITY_SHA256)
+                    reviewed.update({REVIEWED_BM25_COMPATIBILITY_SHA256, EXCLUSIVE_END_BM25_SHA256})
                 if (
                     row["provolatile"] != "s"
                     or row["prosecdef"]
