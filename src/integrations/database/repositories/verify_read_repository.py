@@ -56,7 +56,7 @@ class VerifyReadRepository:
                     "source_by_id",
                     """SELECT id,document_number,title,issuing_authority,source_url,
                     source_snapshot_id,issued_on,effective_from,effective_to,effect_status_reported
-                    FROM public.source_documents WHERE id=%s LIMIT 1""",
+                    FROM public.resolved_source_documents WHERE id=%s LIMIT 1""",
                     (doc_id,),
                 )
                 chunks = query(
@@ -165,6 +165,12 @@ APPROVED_RETRIEVAL_DEFINITIONS = {
     "search_sparse_legal_chunks": "e375ebce7d77e70b7ec5e40f71f44e3d7d01569f8946fb685e5c437bc122841e",
 }
 
+CANONICAL_RETRIEVAL_DEFINITIONS = {
+    "get_source_document": "a7876aa64c0e6f905d68a1faac2189842f38cb63508ad86192435d0cabd70e92",
+    "search_sparse_legal_chunks": "e13388f188afa6aa822abb8edc8e4312da2f3194f0777e003c95a25f38a03e87",
+}
+EXCLUSIVE_END_BM25_SHA256 = "e539e141d3001b430e82983486ff27b376cb5e9fc94767652e86826187f8de4e"
+
 
 def audit_retrieval_functions(dsn: SecretStr) -> dict:
     """Fail closed if the previously reviewed read RPC bodies have changed."""
@@ -193,15 +199,16 @@ def audit_retrieval_functions(dsn: SecretStr) -> dict:
                 raise VerifyError("VERIFY_RPC_REVIEW_REQUIRED")
             for row in rows:
                 h = sha256(row["definition"].encode()).hexdigest()
+                name = row["proname"]
+                reviewed = {APPROVED_RETRIEVAL_DEFINITIONS[name]}
+                if name in CANONICAL_RETRIEVAL_DEFINITIONS:
+                    reviewed.add(CANONICAL_RETRIEVAL_DEFINITIONS[name])
+                if name == "search_sparse_legal_chunks":
+                    reviewed.update({REVIEWED_BM25_COMPATIBILITY_SHA256, EXCLUSIVE_END_BM25_SHA256})
                 if (
                     row["provolatile"] != "s"
                     or row["prosecdef"]
-                    or h
-                    not in (
-                        {APPROVED_RETRIEVAL_DEFINITIONS[row["proname"]], REVIEWED_BM25_COMPATIBILITY_SHA256}
-                        if row["proname"] == "search_sparse_legal_chunks"
-                        else {APPROVED_RETRIEVAL_DEFINITIONS[row["proname"]]}
-                    )
+                    or h not in reviewed
                 ):
                     raise VerifyError("VERIFY_RPC_REVIEW_REQUIRED")
                 audit["functions"].append({"name": row["proname"], "sha256": h, "definition_reviewed": True})

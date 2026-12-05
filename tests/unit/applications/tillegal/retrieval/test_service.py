@@ -281,13 +281,18 @@ def test_duplicate_hits_block_hydration():
     assert chunks.calls == sources.calls == []
 
 
-def test_dates_are_inclusive_and_nullable():
+def test_start_is_inclusive_and_dates_are_nullable():
     for dates in (
-        {"effective_from": "2026-11-10", "effective_to": "2026-11-10"},
+        {"effective_from": "2026-11-10", "effective_to": "2026-11-11"},
         {"effective_from": None, "effective_to": None},
     ):
         svc, _, _ = hydrated_service(source=source_row(**dates))
         assert asyncio.run(svc.search(request())).status == "OK"
+
+
+def test_end_is_exclusive():
+    svc, _, _ = hydrated_service(source=source_row(effective_to="2026-11-10"))
+    assert asyncio.run(svc.search(request())).error.code == "ELIGIBILITY_CHANGED"
 
 
 def test_postflight_change_discards_hydrated_results():
