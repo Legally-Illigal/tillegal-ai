@@ -1,0 +1,59 @@
+"""Report possible duplicate VBPL records; never link or change them.
+
+Run: uv run python -m scripts.audit_vbpl_metadata
+"""
+
+import json
+import os
+import re
+import unicodedata
+from collections import defaultdict
+
+import psycopg
+from dotenv import load_dotenv
+from psycopg.rows import dict_row
+
+
+def normalize(value):
+    text = unicodedata.normalize("NFKC", value or "").casefold()
+    return re.sub(r"\s+", "", text).translate(str.maketrans("–—‑", "---"))
+
+
+def audit(rows):
+    by_number = defaultdict(list)
+    for row in rows:
+        number = normalize(row["document_number"])
+        if number:
+            by_number[number].append(row)
+    groups = []
+    for number, records in sorted(by_number.items()):
+        if len(records) < 2:
+            continue
+        identities = {(normalize(r["issuing_authority"]), r["issued_on"]) for r in records}
+        authority, issued_on = next(iter(identities))
+        fields = ("title", "document_type", "effective_from", "effective_to", "effect_status_reported")
+        groups.append({
+            "number": number,
+            "same_authority_and_issue_date": bool(len(identities) == 1 and authority and issued_on),
+            "different_fields": [f for f in fields if len({r[f] for r in records}) > 1],
+            "records": records,
+        })
+    return {"scanned": len(rows), "candidate_groups": len(groups), "groups": groups}
+
+
+def main():
+    load_dotenv()
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as db:
+        db.execute("SET TRANSACTION READ ONLY")
+        rows = db.execute("""
+            SELECT source_record_id, source_url, title, document_number, document_type,
+                   issuing_authority, issued_on, effective_from, effective_to,
+                   effect_status_reported, raw_content_sha256
+            FROM public.source_documents WHERE source_id = 'vbpl'
+            ORDER BY source_record_id
+        """).fetchall()
+    print(json.dumps(audit(rows), default=str, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

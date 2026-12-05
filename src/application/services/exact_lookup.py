@@ -38,7 +38,10 @@ def select_source(sources, target, request):
     if not current:
         raise ExactLookupError("EXACT_LOOKUP_TEMPORAL_EXCLUDED")
     if len(current) != 1:
-        raise ExactLookupError("EXACT_LOOKUP_SOURCE_AMBIGUOUS")
+        group = current[0].get("canonical_document_id")
+        if not group or any(s.get("canonical_document_id") != group for s in current):
+            raise ExactLookupError("EXACT_LOOKUP_SOURCE_AMBIGUOUS")
+        return min(current, key=lambda s: str(s["id"]))
     return current[0]
 
 

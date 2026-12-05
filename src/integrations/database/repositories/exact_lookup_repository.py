@@ -21,10 +21,10 @@ class ExactLookupRepository:
             ) as db:
                 db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
                 sources = db.execute(
-                    """SELECT id,document_number,document_type,issuing_authority,title,usage_policy,
+                    """SELECT id,canonical_document_id,document_number,document_type,issuing_authority,title,usage_policy,
                       source_id,source_record_id,source_snapshot_id,source_url,language,issued_on,
                       effective_from,effective_to,effect_status_reported,raw_metadata
-                      FROM public.source_documents WHERE lower(document_number)=lower(%s) LIMIT 51""",
+                      FROM public.resolved_source_documents WHERE lower(document_number)=lower(%s) LIMIT 51""",
                     (target.number,),
                 ).fetchall()
                 if len(sources) > 50:
