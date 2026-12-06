@@ -81,14 +81,41 @@ def adapt_judge(result: NativeJudgeResult, *, stop_reason="single_pass_completed
 def select_context(value, projected):
     allowed = set(value["carrier"]["judge_result"]["usable_evidence_ids"])
     selected = [deepcopy(e) for e in projected["evidence"] if e["evidence_id"] in allowed]
+    gaps = []
+    for e in selected:
+        if "DOCUMENT_DESCRIPTION_ONLY" in e.get("warnings", []):
+            eid = e["evidence_id"]
+            issue_ids = list(
+                dict.fromkeys(
+                    i
+                    for link in projected["context"]["native_search"]["links"]
+                    if link["evidence_id"] == eid
+                    for i in link["issue_ids"]
+                )
+            )
+            gaps.append(
+                {
+                    "gap_id": "gap:" + eid,
+                    "group_id": "group:" + eid,
+                    "kind": "OMITTED_CHUNKS",
+                    "issue_ids": issue_ids,
+                    "evidence_ids": [eid],
+                    "related_evidence_ids": [],
+                    "omitted_chunk_ids": [],
+                    "non_usable_evidence_ids": [],
+                    "seed_chunk_id": e["chunk_id"],
+                    "scope_status": "MAPPED" if issue_ids else "GROUP_ONLY_UNKNOWN_ISSUES",
+                    "statement_policy": "SOURCE_STATEMENTS_ONLY_SEMANTIC_EFFECT_UNKNOWN",
+                }
+            )
     # Query associations are intent only; claim validation uses Judge issue_checks.
     context = {
         "representation": "retrieval_chunk_content",
-        "context_gaps": [],
+        "context_gaps": gaps,
         "limitations": deepcopy(projected["context"]["limitations"]),
         "warnings": deepcopy(projected["context"]["native_search"]["warnings"]),
     }
-    return selected, context, []
+    return selected, context, gaps
 
 
 def collect_limitations(value, selected):
@@ -101,12 +128,25 @@ def collect_limitations(value, selected):
     ]
     if judge["status"] == "INSUFFICIENT":
         limits.append("JUDGE_INSUFFICIENT")
-    limits += judge["missing_items"]
+    description_scope = any(
+        e["native"].get("document_binding") for e in value["carrier"]["adapted"]["evidence_map"].values()
+    )
+    if description_scope and judge["missing_items"]:
+        limits.append("Còn khoảng trống chứng cứ; chưa đủ căn cứ trả lời đầy đủ các mục tiêu.")
+    elif not description_scope:
+        limits += judge["missing_items"]
     limits += value["carrier"]["adapted"]["judge_input"]["context"]["native_search"]["warnings"]
     for check in judge["issue_checks"]:
         if check["coverage"] != "full":
             limits.append(check["issue_id"] + ": Chưa đủ căn cứ để trả lời toàn bộ vấn đề.")
     for item in selected:
+        scope = item.get("document_scope")
+        if scope:
+            limits.append(
+                f"Chỉ đọc {scope['included_chunks']}/{scope['total_chunks']} đoạn theo độ liên quan; "
+                "các đoạn khác và lịch sử hiệu lực chưa được kiểm chứng. "
+                "Chỉ mô tả nguồn, không kết luận nghĩa vụ hiện hành."
+            )
         limits.extend(item.get("warnings", []))
         limits.append("USAGE_POLICY:" + item.get("usage_policy", "UNKNOWN"))
         if item.get("temporal_status") == "UNKNOWN":

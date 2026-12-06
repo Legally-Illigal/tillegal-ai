@@ -95,6 +95,32 @@ for _key in (
     EVIDENCE_PROPERTIES[_key] = text(nullable=True)
 EVIDENCE_PROPERTIES.update(
     {
+        "evidence_role": text(),
+        "document_scope": {
+            **obj(
+                {
+                    **{
+                        key: text(nullable=True)
+                        for key in (
+                            "source_document_id",
+                            "document_number",
+                            "document_type",
+                            "authority",
+                            "observed_at",
+                            "database_snapshot",
+                            "provenance",
+                            "legal_validity",
+                            "role",
+                            "selection",
+                            "omissions",
+                        )
+                    },
+                    "total_chunks": {"type": "integer", "minimum": 1},
+                    "included_chunks": {"type": "integer", "minimum": 1},
+                }
+            ),
+            "type": ["object", "null"],
+        },
         "temporal_status": text(nullable=True),
         "effective_from": DATE,
         "effective_to": DATE,

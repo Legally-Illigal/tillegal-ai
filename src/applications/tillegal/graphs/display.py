@@ -98,6 +98,12 @@ def render_workflow_display(output):
     ):
         lines.append("Lưu ý: bản nháp còn nội dung chưa được nguồn hỗ trợ đầy đủ hoặc có lỗi kiểm chứng.")
     lines += ["Câu trả lời", summary.get("answer_draft") or "Chưa có đủ căn cứ để tạo câu trả lời."]
+    if any(c.get("source_metadata", {}).get("document_lookup_scope") for c in summary.get("citations", [])):
+        lines.insert(
+            0,
+            "Phần trích văn bản được hỏi chỉ mô tả nội dung nguồn; "
+            "chưa xác minh pháp lý và không phải kết luận nghĩa vụ hiện hành.",
+        )
     if summary.get("citations"):
         lines += ["", "Nguồn tham khảo"]
         for citation in summary["citations"]:

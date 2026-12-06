@@ -56,6 +56,8 @@ class SemanticQueryAgent:
 
     async def understand(self, question: str) -> dict:
         base = understand(question)  # deterministic input/date validation always runs
+        if any(q["purpose"] == "document_lookup" for q in base["subqueries"]):
+            return base
         if base["intent"] == "quote_lookup" and any(ref["kind"] == "document" for ref in base["citations"]):
             return base
         if base["clarification"] or base["intent"] == "quote_lookup":

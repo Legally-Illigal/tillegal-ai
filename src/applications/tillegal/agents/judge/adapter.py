@@ -108,6 +108,14 @@ def adapt_search(state, *, request_id, options, search_rounds_completed, query_h
         evidence.append(
             {
                 "evidence_id": eid,
+                **(
+                    {
+                        "evidence_role": item.evidence_role,
+                        "document_scope": item.source_metadata.get("document_lookup_scope"),
+                    }
+                    if item.evidence_role != "CURRENT_ADVICE_CANDIDATE"
+                    else {}
+                ),
                 "content": item.content,
                 "document_id": str(item.source_document_id),
                 "chunk_id": str(item.retrieval_chunk_id),
@@ -122,7 +130,16 @@ def adapt_search(state, *, request_id, options, search_rounds_completed, query_h
                 "quote_representation": "retrieval_chunk_content",
                 "exact_citation_verified": None,
                 "temporal_status": "UNKNOWN",
-                "warnings": ["NATIVE_CHUNK_NOT_VERIFIED_QUOTE"],
+                "warnings": [
+                    "NATIVE_CHUNK_NOT_VERIFIED_QUOTE",
+                    *(
+                        ["DOCUMENT_DESCRIPTION_ONLY"]
+                        if item.document_binding
+                        else ["RELATION_NOT_PROVEN"]
+                        if item.evidence_role == "RELATED_DOCUMENT_CANDIDATE"
+                        else []
+                    ),
+                ],
             }
         )
     value = validate_input(
