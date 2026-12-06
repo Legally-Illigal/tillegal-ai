@@ -7,6 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 
+from src.applications.tillegal.ingestion.crawler.parsers.html_to_markdown import clean_legal_markdown
 from src.applications.tillegal.ingestion.crawler.parsers.legal_markdown import parse_legal_markdown
 from src.applications.tillegal.ingestion.crawler.parsers.word_to_markdown import (
     LegacyDocConverterUnavailableError,
@@ -111,6 +112,24 @@ def test_converts_legacy_doc_using_antiword(monkeypatch) -> None:
     assert observed["command"][:2] == ["antiword", "-t"]
     assert observed["content"] == bytes.fromhex("D0CF11E0A1B11AE1") + b"word data"
     assert observed["options"] == (False, True, 12)
+
+
+@pytest.mark.parametrize("appendix", ["", "\n\nPHỤ LỤC I\n\n| Nơi nhận: | Người ký |"])
+def test_legacy_masthead_and_footer_do_not_enter_body(monkeypatch, appendix):
+    raw = (
+        "BỘ TÀI CHÍNH\nSố: 22/2009/TT-BTC |CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM\n"
+        "Độc lập - Tự do - Hạnh phúc\n\nTHÔNG TƯ\nQuy định mức thu phí\n-------------------\n\n"
+        "Căn cứ Nghị định số 57/2002/NĐ-CP;\n\nI. QUY ĐỊNH CHUNG\n\n1. Nội dung./.\n\n"
+        "|Nơi nhận: |KT. BỘ TRƯỞNG|\n|- Lưu: VT |Người ký|" + appendix
+    )
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(a, 0, raw.encode()))
+    markdown = clean_legal_markdown(convert_word_to_markdown(bytes.fromhex("D0CF11E0A1B11AE1"), "test.doc"))
+    assert markdown.startswith("THÔNG TƯ")
+    assert "Quy định mức thu phí" in markdown and "Căn cứ Nghị định" in markdown
+    assert "1. Nội dung./." in markdown
+    assert "--------" not in markdown and "Lưu: VT" not in markdown
+    if appendix:
+        assert appendix.strip() in markdown
 
 
 def test_legacy_doc_reports_missing_antiword(monkeypatch) -> None:
