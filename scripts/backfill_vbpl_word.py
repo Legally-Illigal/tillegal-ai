@@ -97,8 +97,11 @@ async def process(db, entry, preview_dir, settings, storage, indexer, *, use_pre
                 markdown = clean_legal_markdown(converted)
                 data = markdown.encode("utf-8")
                 number = re.sub(r"\s+", "", row["document_number"] or "").casefold()
+                # VBPL sometimes stores Cyrillic С in place of Latin C in document numbers.
+                number = number.replace("\u0441", "c")
                 # The administrative header can contain the only occurrence of the number.
-                if not number or number not in re.sub(r"\s+", "", word_text).casefold():
+                source_text = re.sub(r"\s+", "", word_text).casefold().replace("\u0441", "c")
+                if not number or number not in source_text:
                     print(f"{record_id}: WARNING: document number not found in Word text")
             if not markdown.removeprefix("\ufeff").strip():
                 raise ValueError("Empty normalized Markdown")
