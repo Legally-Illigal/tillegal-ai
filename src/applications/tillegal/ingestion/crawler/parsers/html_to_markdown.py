@@ -43,7 +43,9 @@ def clean_legal_markdown(markdown: str) -> str:
         first_line = value.splitlines()[0] if value else ""
         if (
             re.fullmatch(r"PHỤ LỤC(?:\s+(?:[IVXLCDM]+|\d+[a-z]?))?(?:\s*[.:–—-]\s*\S.*)?", first_line, re.IGNORECASE)
-            or re.fullmatch(r"Mẫu số\s+\d+[a-zA-Z]?(?:[/.-][\w-]+)*(?:\s*[:.–-]\s*.*)?", first_line, re.IGNORECASE)
+            or re.fullmatch(
+                r"Mẫu(?:\s+số)?\s+\d+[a-zA-Z]?(?:[/.-][\w-]+)*(?:\s*[:.–-]\s*.*)?", first_line, re.IGNORECASE
+            )
             or (not group.lstrip().startswith("|") and fee_schedule.match(first_line))
         ):
             in_appendix = True

@@ -187,7 +187,11 @@ def _normalize_legacy_layout(text: str) -> str:
     end = len(lines)
     while end and (not lines[end - 1].strip() or lines[end - 1].strip().startswith("|")):
         end -= 1
-    if re.search(r"^\s*\|?\s*(?:PHỤ LỤC|Mẫu số)\b", "\n".join(lines), re.I | re.M):
+    if re.search(
+        r"^\s*\|?\s*(?:PHỤ LỤC\b|Mẫu số\b|Mẫu\s+\d+[a-z]?(?:[/.-][\w-]+)*\s*$)",
+        "\n".join(lines),
+        re.I | re.M,
+    ):
         return "\n".join(lines)
     tail = [line.strip() for line in lines[end:] if line.strip()]
     if tail and all(re.match(r"^\|\s*\|", line) for line in tail) and any(

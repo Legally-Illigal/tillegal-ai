@@ -119,7 +119,10 @@ def test_converts_legacy_doc_using_antiword(monkeypatch) -> None:
     assert observed["options"] == (False, True, 12)
 
 
-@pytest.mark.parametrize("appendix", ["", "\n\nPHỤ LỤC I\n\n| Nơi nhận: | Người ký |"])
+@pytest.mark.parametrize(
+    "appendix",
+    ["", "\n\nPHỤ LỤC I\n\n| Nơi nhận: | Người ký |", "\n\nMẫu 06-SHTT\n\n| Nơi nhận: | Người ký |"],
+)
 def test_legacy_masthead_and_footer_do_not_enter_body(monkeypatch, appendix):
     raw = (
         "BỘ TÀI CHÍNH\nSố: 22/2009/TT-BTC |CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM\n"

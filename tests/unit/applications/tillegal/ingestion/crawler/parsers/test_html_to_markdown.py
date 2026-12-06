@@ -100,6 +100,14 @@ def test_cleanup_preserves_fee_schedule_without_appendix_label_after_signature()
     assert clean_legal_markdown(cleaned) == cleaned
 
 
+def test_cleanup_preserves_form_heading_without_so_after_signature() -> None:
+    body = "Điều 1. Thực hiện theo Mẫu 06-SHTT."
+    signature = "Nơi nhận: Mẫu 06-SHTT dùng nội bộ"
+    form = "Mẫu 06-SHTT\n\nTHÔNG BÁO\n\nNơi nhận: Người nộp đơn\n\nHọ tên, chữ ký"
+
+    assert clean_legal_markdown(f"{body}\n\n{signature}\n\n{form}") == f"{body}\n\n{form}\n"
+
+
 def test_converts_vbpl_document_body_to_markdown() -> None:
     html = """
     <!doctype html>
