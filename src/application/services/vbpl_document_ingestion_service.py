@@ -254,7 +254,10 @@ class VbplDocumentIngestionService:
                 metadata.update(sitemap_lastmod=document_url.lastmod.isoformat(), sitemap_url=document_url.sitemap_url)
             else:
                 metadata.update(discovery_method="issued_date_search", search_job_id=document_url.search_job_id)
-            if markdown_skipped_reason is not None:
+            if final_markdown_ref is not None and "markdown_skipped_reason" in metadata:
+                # The upsert merges JSON; omitting the key would preserve the stale reason.
+                metadata["markdown_skipped_reason"] = None
+            elif markdown_skipped_reason is not None:
                 metadata["markdown_skipped_reason"] = markdown_skipped_reason
             if existing is None or needs_file_backfill or "stored_files" in previous_metadata or markdown_created:
                 metadata["stored_files"] = stored_files
