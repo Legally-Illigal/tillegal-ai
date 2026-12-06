@@ -92,6 +92,38 @@ def _page() -> VbplDocumentPage:
     )
 
 
+def test_manual_only_preserves_verified_markdown(monkeypatch):
+    from hashlib import sha256
+    import pytest
+
+    monkeypatch.setattr(
+        "src.application.services.vbpl_document_ingestion_service.fetch_vbpl_document_page",
+        lambda url: _page(),
+    )
+    key = "vbpl/175384/verified/origin.md"
+    content = b"Verified Markdown"
+    storage = FakeStorage()
+    storage.objects[(VBPL_STORAGE_BUCKET, key)] = content
+    documents = FakeDocuments({
+        "id": "existing-id",
+        "raw_metadata": {"content_update_policy": "manual_only"},
+        "raw_content_ref": f"{VBPL_STORAGE_BUCKET}/{key}",
+        "raw_content_sha256": sha256(content).hexdigest(),
+    })
+
+    async def unexpected_index(*args):
+        pytest.fail("Manual-only content must not be indexed again")
+
+    service = VbplDocumentIngestionService(documents, storage, markdown_indexer=unexpected_index)
+    url = SearchDocumentUrl("https://vbpl.vn/van-ban/chi-tiet/175384", "job")
+    assert asyncio.run(service.ingest(url))["action"] == "skipped_manual_only"
+    storage.objects[(VBPL_STORAGE_BUCKET, key)] = b"Unexpected content"
+    with pytest.raises(RuntimeError, match="SHA-256"):
+        asyncio.run(service.ingest(url))
+    assert documents.saved is None
+    assert not storage.uploads
+
+
 def _page_without_html() -> VbplDocumentPage:
     return VbplDocumentPage(
         document_id="175384",

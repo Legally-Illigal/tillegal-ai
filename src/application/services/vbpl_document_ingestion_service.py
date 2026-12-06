@@ -78,6 +78,25 @@ class VbplDocumentIngestionService:
             progress["stage"] = "source_lookup"
             existing = await self._documents.get_by_source_record_id(SOURCE_ID, page.document_id)
             previous_metadata = _mapping(existing.get("raw_metadata")) if existing is not None else {}
+            if existing is not None and previous_metadata.get("content_update_policy") == "manual_only":
+                markdown_ref = _optional_string(existing, "raw_content_ref")
+                if not markdown_ref:
+                    raise RuntimeError("Manual-only VBPL document has no Markdown reference")
+                bucket, key = _storage_location(markdown_ref, self._bucket)
+                content = await asyncio.to_thread(self._storage.download, bucket, key)
+                if hashlib.sha256(content).hexdigest() != existing.get("raw_content_sha256"):
+                    raise RuntimeError("Manual-only VBPL Markdown failed SHA-256 verification")
+                return {
+                    "source_document_id": existing.get("id"),
+                    "source_record_id": page.document_id,
+                    "action": "skipped_manual_only",
+                    "attachment_count": len(page.attachments),
+                    "downloaded_attachment_count": 0,
+                    "markdown_created": False,
+                    "markdown_source_file": None,
+                    "markdown_skipped_reason": None,
+                    "markdown_indexing": None,
+                }
             previous_stored_files = _stored_files(previous_metadata)
             stored_files = previous_stored_files
             raw_file_ref = _optional_string(existing, "raw_file_ref")
