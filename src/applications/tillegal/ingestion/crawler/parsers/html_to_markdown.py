@@ -24,6 +24,7 @@ def clean_legal_markdown(markdown: str) -> str:
         r"BỘ TRƯỞNG$|THỨ TRƯỞNG$|THỦ TƯỚNG$|PHÓ THỦ TƯỚNG$|CHỦ TỊCH QUỐC HỘI$)",
         re.IGNORECASE,
     )
+    fee_schedule = re.compile(r"^BIỂU\s+MỨC\s+THU\b", re.IGNORECASE)
     texts = [plain(group) for group in groups]
     # Only trim a leading administrative region when a standalone document title exists.
     first_title = next((i for i, value in enumerate(texts) if title.fullmatch(value)), None)
@@ -40,9 +41,11 @@ def clean_legal_markdown(markdown: str) -> str:
     for index in range(start, len(groups)):
         group, value = groups[index], texts[index]
         first_line = value.splitlines()[0] if value else ""
-        if re.fullmatch(
-            r"PHỤ LỤC(?:\s+(?:[IVXLCDM]+|\d+[a-z]?))?(?:\s*[.:–—-]\s*\S.*)?", first_line, re.IGNORECASE
-        ) or re.fullmatch(r"Mẫu số\s+\d+[a-zA-Z]?(?:[/.-][\w-]+)*(?:\s*[:.–-]\s*.*)?", first_line, re.IGNORECASE):
+        if (
+            re.fullmatch(r"PHỤ LỤC(?:\s+(?:[IVXLCDM]+|\d+[a-z]?))?(?:\s*[.:–—-]\s*\S.*)?", first_line, re.IGNORECASE)
+            or re.fullmatch(r"Mẫu số\s+\d+[a-zA-Z]?(?:[/.-][\w-]+)*(?:\s*[:.–-]\s*.*)?", first_line, re.IGNORECASE)
+            or (not group.lstrip().startswith("|") and fee_schedule.match(first_line))
+        ):
             in_appendix = True
         # Signature/recipient fields and mastheads are part of a reusable form.
         # Preserve the appendix verbatim rather than applying main-document footer rules.

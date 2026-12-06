@@ -86,6 +86,20 @@ def test_cleanup_preserves_complete_appendix_forms_after_main_signature() -> Non
     assert clean_legal_markdown(cleaned) == cleaned
 
 
+def test_cleanup_preserves_fee_schedule_without_appendix_label_after_signature() -> None:
+    body = "Điều 1. Mức thu quy định tại biểu kèm theo."
+    signature = "|  | **KT.BỘ TRƯỞNG**<br>THỨ TRƯỞNG<br>(Đã ký) |\n| --- | --- |"
+    schedule = (
+        "**BIỂU MỨC THU PHÍ, LỆ PHÍ SỞ HỮU CÔNG NGHIỆP**\n\n"
+        "(Ban hành kèm theo Thông tư)\n\n"
+        "| Danh mục | Mức thu (nghìn đồng) |\n| --- | --- |\n| Lệ phí nộp đơn | 150 |"
+    )
+    cleaned = clean_legal_markdown(f"{body}\n\n{signature}\n\n{schedule}")
+
+    assert cleaned == f"{body}\n\n{schedule}\n"
+    assert clean_legal_markdown(cleaned) == cleaned
+
+
 def test_converts_vbpl_document_body_to_markdown() -> None:
     html = """
     <!doctype html>
