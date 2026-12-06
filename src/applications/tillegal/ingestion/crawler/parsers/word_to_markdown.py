@@ -23,11 +23,18 @@ class LegacyDocConverterUnavailableError(RuntimeError):
 
 def convert_word_to_markdown(content: bytes, file_name: str, timeout_seconds: float = 60) -> str:
     """Convert a DOCX package or legacy DOC file into UTF-8 Markdown."""
+    markdown, _ = convert_word_with_source_text(content, file_name, timeout_seconds)
+    return markdown
+
+
+def convert_word_with_source_text(content: bytes, file_name: str, timeout_seconds: float = 60) -> tuple[str, str]:
+    """Return Markdown and extracted text before removing administrative headers."""
     extension = Path(file_name).suffix.lower()
     if extension == ".docx":
-        markdown = _convert_docx(content)
+        markdown = source_text = _convert_docx(content)
     elif extension == ".doc":
-        markdown = _normalize_legacy_layout(_convert_legacy_doc(content, file_name, timeout_seconds))
+        source_text = _convert_legacy_doc(content, file_name, timeout_seconds)
+        markdown = _normalize_legacy_layout(source_text)
     else:
         raise ValueError(f"Unsupported VBPL Word attachment format: {extension or '(no extension)'}")
     markdown = re.sub(
@@ -37,7 +44,7 @@ def convert_word_to_markdown(content: bytes, file_name: str, timeout_seconds: fl
     ).strip()
     if not markdown:
         raise ValueError(f"VBPL Word attachment produced empty Markdown: {file_name}")
-    return f"{markdown}\n"
+    return f"{markdown}\n", source_text
 
 
 def _convert_docx(content: bytes) -> str:
