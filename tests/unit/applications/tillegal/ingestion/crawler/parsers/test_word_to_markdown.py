@@ -40,6 +40,11 @@ def test_preserves_text_across_unformatted_runs(parts: tuple[str, ...]) -> None:
     assert convert_word_to_markdown(_docx_with_body(f"<w:p>{runs}</w:p>"), "source.docx") == "".join(parts) + "\n"
 
 
+def test_merges_adjacent_bold_runs_in_appendix_heading() -> None:
+    runs = "".join(f"<w:r><w:rPr><w:b/></w:rPr><w:t>{text}</w:t></w:r>" for text in ("P", "hụ lục"))
+    assert convert_word_to_markdown(_docx_with_body(f"<w:p>{runs}</w:p>"), "source.docx") == "**Phụ lục**\n"
+
+
 def test_split_bold_article_heading_keeps_clauses_in_the_correct_article() -> None:
     body = "<w:p><w:r><w:t>Chương II. Công việc</w:t></w:r></w:p>"
     for number in (7, 8):

@@ -76,7 +76,7 @@ def _render_docx_block(element: ET.Element) -> str:
 
 
 def _render_docx_paragraph(paragraph: ET.Element) -> str:
-    parts: list[str] = []
+    runs: list[tuple[bool, bool, list[str]]] = []
     for run in paragraph.iter(f"{_W}r"):
         run_properties = run.find(f"{_W}rPr")
         text_parts: list[str] = []
@@ -88,15 +88,27 @@ def _render_docx_paragraph(paragraph: ET.Element) -> str:
             elif child.tag in {f"{_W}br", f"{_W}cr"}:
                 text_parts.append("\n")
         text = "".join(text_parts)
-        if run_properties is not None and text.strip():
+        if not text:
+            continue
+        bold = run_properties is not None and _has_enabled_property(run_properties, _BOLD)
+        italic = run_properties is not None and _has_enabled_property(run_properties, _ITALIC)
+        if runs and runs[-1][:2] == (bold, italic):
+            runs[-1][2].append(text)
+        else:
+            runs.append((bold, italic, [text]))
+
+    parts: list[str] = []
+    for bold, italic, fragments in runs:
+        text = "".join(fragments)
+        if (bold or italic) and text.strip():
             # Run boundaries are formatting boundaries, not word boundaries.
             # Keep whitespace outside emphasis markers so Markdown remains valid.
             leading = text[: len(text) - len(text.lstrip())]
             trailing = text[len(text.rstrip()) :]
             core = text.strip()
-            if _has_enabled_property(run_properties, _BOLD):
+            if bold:
                 core = f"**{core}**"
-            if _has_enabled_property(run_properties, _ITALIC):
+            if italic:
                 core = f"*{core}*"
             text = f"{leading}{core}{trailing}"
         parts.append(text)
