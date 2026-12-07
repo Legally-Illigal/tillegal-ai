@@ -124,7 +124,7 @@ class OrchestratorSettings(StrictConfig):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
     profile: Literal["full", "lean"] = "full"
     retrieval_mode: Literal["bm25", "hybrid"] = "bm25"
-    judge_input_token_limit: int = Field(default=10240, ge=8000, le=16000, strict=True)
+    judge_input_token_limit: int = Field(default=15000, ge=8000, le=16000, strict=True)
     judge_batch_max_overlap_tokens: int = Field(default=2000, ge=0, le=8000, strict=True)
     judge_batch_max_cross_checks: int = Field(default=8, ge=1, le=16, strict=True)
     judge_batch_max_cross_requests: int = Field(default=4, ge=0, le=8, strict=True)
@@ -137,7 +137,7 @@ class OrchestratorSettings(StrictConfig):
     retrieval_read_timeout_seconds: float = Field(default=35.0, gt=0, le=120)
     retrieval_timeout_seconds: float = Field(default=50.0, gt=0, le=180)
     search_timeout_seconds: float = Field(default=55.0, gt=0, le=200)
-    top_k: int = Field(default=10, ge=1, le=50, strict=True)
+    top_k: int = Field(default=5, ge=1, le=50, strict=True)
     max_search_rounds: int = Field(default=5, ge=1, le=16, strict=True)
     max_judge_searches: int = Field(default=2, ge=0, le=15, strict=True)
     max_judge_retries: int = Field(default=1, ge=0, le=3, strict=True)
