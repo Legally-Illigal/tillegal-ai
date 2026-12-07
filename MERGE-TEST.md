@@ -6,6 +6,13 @@
 - Bản gộp không có xung đột Git. Repo nguồn giữ nguyên; không push.
 - `.env` được sao chép riêng từ repo nguồn, vẫn được Git ignore.
 
+## Kết quả kiểm tra
+
+- `pytest tests/unit tests/graph tests/integration -q`: **1747 passed**, 415,42 giây.
+- Workflow fixture hoàn thành 2 vòng Search/Judge, Summary thành công, không có lỗi.
+- Đối chiếu SHA-256: đủ 36 file local, không file nào bị thay đổi nội dung sau khi gộp.
+- Script PowerShell hợp lệ về cú pháp. Chưa chạy API server hoặc truy vấn live.
+
 ## Chạy thử trong PowerShell tại thư mục này
 
 ```powershell
