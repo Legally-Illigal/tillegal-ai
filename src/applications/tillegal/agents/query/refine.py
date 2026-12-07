@@ -123,13 +123,7 @@ def _context(original_question, previous_plan, carrier, as_of_date, query_histor
         rebuilt = restored.adapted
         native = rebuilt.native_context
         ji = rebuilt.judge_input
-        if native.get("schema_version") in {
-            "multi-round-v1",
-            "multi-round-packed-v1",
-            "multi-round-batched-v1",
-            "multi-round-batched-v2",
-            "multi-round-batched-v3",
-        }:
+        if native.get("schema_version") == "multi-round-v1":
             states = [r["native_state"] for r in native["aggregate"]["search_rounds"]]
         else:
             states = [native]

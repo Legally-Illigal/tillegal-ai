@@ -13,12 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_v
 from src.application.services.retrieval_service import RetrievalService
 from src.applications.tillegal.agents.query.agent import QueryPlan
 from src.applications.tillegal.agents.query.context import parse_context
-from src.applications.tillegal.agents.query.document import document_question, number_key, text_key
 from src.applications.tillegal.agents.query.exact import exact_target, normalized
 from src.applications.tillegal.agents.search.schemas import AggregatedEvidence, EvidenceOccurrence
-from src.applications.tillegal.agents.search.temporal_evidence import advice_evidence
 from src.applications.tillegal.retrieval.contracts import (
-    DocumentLookupResponse,
     ExactLookupResponse,
     RetrievalMode,
     RetrievalRequest,
@@ -50,7 +47,7 @@ class SearchOptions(BaseModel):
 class SearchState(TypedDict):
     plan: dict
     requests: tuple[RetrievalRequest, ...]
-    responses: tuple[ExactLookupResponse | DocumentLookupResponse | RetrievalResponse, ...]
+    responses: tuple[ExactLookupResponse | RetrievalResponse, ...]
     status: Literal["CLARIFICATION_REQUIRED", "COMPLETED", "FAILED"]
     completeness: Literal["NOT_STARTED", "COMPLETE", "PARTIAL", "FAILED"]
     evidence: tuple[AggregatedEvidence, ...]
@@ -79,30 +76,6 @@ def _finish(
         ref.kind == "document" for ref in parse_context(unicodedata.normalize("NFC", parsed.original))[0]
     )
     for response_index, response in enumerate(responses):
-        if (
-            requests[response_index].purpose == "document_lookup"
-            and response.status == "OK"
-            and not isinstance(response, DocumentLookupResponse)
-        ):
-            raise ValueError("Document lookup cannot be replaced by ranked topic evidence")
-        if isinstance(response, DocumentLookupResponse) and response.status == "OK":
-            parsed_document = document_question(parsed.original)
-            binding = response.document_binding
-            if (
-                parsed_document is None
-                or binding is None
-                or (
-                    parsed.subqueries[response_index].purpose != "document_lookup"
-                    or requests[response_index].purpose != "document_lookup"
-                    or number_key(binding.document_number) != number_key(parsed_document[0].number)
-                    or text_key(binding.document_type) != parsed_document[0].document_type
-                    or (
-                        parsed_document[0].authority is not None
-                        and text_key(binding.authority) != parsed_document[0].authority
-                    )
-                )
-            ):
-                raise ValueError("Document evidence does not bind the original document objective")
         if explicit_lookup and response.status == "OK" and not isinstance(response, ExactLookupResponse):
             raise ValueError("explicit lookup requires a structured response")
         if isinstance(response, ExactLookupResponse) and response.status == "OK":
@@ -121,15 +94,7 @@ def _finish(
                 raise ValueError("structured evidence does not bind the original query objective")
         if response.status == "NO_MATCH":
             warnings.append(f"NO_MATCH:{response_index}")
-        # Retain the raw ranked response for audit. Filter the usable projection
-        # on every handoff/reconstruction without renumbering original ranks.
-        eligible, excluded = (
-            advice_evidence(requests[response_index], response)
-            if parsed.intent != "quote_lookup"
-            else (response.evidence, ())
-        )
-        warnings.extend(warning.code for warning in excluded)
-        for item in eligible:
+        for item in response.evidence:
             # Includes snapshot, effective dates, source metadata and content hash.
             # Conflicting versions/payloads remain separate and get a warning.
             key = item.model_dump_json(exclude={"rank", "raw_score", "score_kind", "retrieval_method"})
@@ -208,11 +173,7 @@ async def search(
     cached: dict[str, RetrievalResponse] = {}
     calls = 0
     for subquery in parsed.subqueries:
-        request = RetrievalRequest(
-            query=subquery.text,
-            **options.model_dump(),
-            purpose="document_lookup" if subquery.purpose == "document_lookup" else "current_advice",
-        )
+        request = RetrievalRequest(query=subquery.text, **options.model_dump())
         requests.append(request)
         # Exact text only: do not change quoted text or case-sensitive lookup intent.
         if request.query in cached:
@@ -221,40 +182,13 @@ async def search(
             calls += 1
             try:
                 async with asyncio.timeout(timeout_seconds):
-                    if subquery.purpose == "document_lookup":
-                        target = document_question(parsed.original)
-                        if target is None or not target[1]:
-                            raise ValueError("Document lookup requires an explicit original target and goal")
-                        response = await retrieval.search_document(request, target[0])
-                    elif parsed.intent == "quote_lookup" and any(
+                    if parsed.intent == "quote_lookup" and any(
                         ref.kind == "document"
                         for ref in parse_context(unicodedata.normalize("NFC", parsed.original))[0]
                     ):
                         response = await retrieval.search_exact(request, exact_target(parsed.original))
                     else:
                         response = await retrieval.search(request)
-                        if subquery.purpose == "related_document":
-                            response = response.model_copy(
-                                update={
-                                    "evidence": tuple(
-                                        e.model_copy(
-                                            update={
-                                                "evidence_role": "RELATED_DOCUMENT_CANDIDATE",
-                                                "source_metadata": {
-                                                    **e.source_metadata,
-                                                    "evidence_objective": {
-                                                        "role": "RELATED_DOCUMENT_CANDIDATE",
-                                                        "legal_validity": "UNVERIFIED",
-                                                        "query": request.query,
-                                                        "relation_proven": False,
-                                                    },
-                                                },
-                                            }
-                                        )
-                                        for e in response.evidence
-                                    )
-                                }
-                            )
             except (TimeoutError, RetrievalServiceError) as failure:
                 detail = (
                     failure.detail
@@ -281,7 +215,6 @@ async def search(
             # historical quotations/status questions retain the original evidence.
             if (
                 parsed.intent != "quote_lookup"
-                and request.purpose != "document_lookup"
                 and options.as_of_date == utc_now().date()
                 and not re.search(r"hiệu lực", parsed.original, re.I)
             ):

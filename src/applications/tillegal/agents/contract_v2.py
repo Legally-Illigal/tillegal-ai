@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_v
 
 from src.applications.tillegal.agents.query.agent import QueryPlan
 from src.applications.tillegal.agents.search.agent import SearchOptions, SearchState
-from src.applications.tillegal.retrieval.contracts import DocumentLookupResponse, ExactLookupResponse, RetrievalResponse
+from src.applications.tillegal.retrieval.contracts import ExactLookupResponse, RetrievalResponse
 from src.applications.tillegal.retrieval.hybrid_models import HybridRetrievalResponse
 from src.applications.tillegal.retrieval.reranking_models import RerankedHybridRetrievalResponse
 
@@ -195,8 +195,6 @@ class SearchEnvelopeV2(V2Model):
                     else HybridRetrievalResponse
                     if "fusion" in raw
                     else ExactLookupResponse
-                    if raw.get("strategy") == "structured_exact_v1"
-                    else DocumentLookupResponse
                     if "strategy" in raw
                     else RetrievalResponse
                 )
