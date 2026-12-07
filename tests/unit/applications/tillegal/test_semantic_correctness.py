@@ -48,17 +48,8 @@ def analyze(question, data):
     ],
 )
 def test_reference_identity_never_becomes_applicability_date(question, reference, time):
-    complete = AsyncMock(return_value=json.dumps(response(), ensure_ascii=False))
-    plan = asyncio.run(SemanticQueryAgent(complete, "fixture/model").understand(question))
-    assert plan["original"] == question
-    if any(q["purpose"] == "document_lookup" for q in plan["subqueries"]):
-        assert plan["analysis_method"] == "deterministic"
-        assert not plan["clarification"] and plan["issues"]
-        assert reference in plan["subqueries"][0]["text"]
-        complete.assert_not_called()
-    else:
-        assert plan["analysis_method"] == "llm"
-        complete.assert_awaited_once()
+    plan = analyze(question, response())
+    assert plan["original"] == question and plan["analysis_method"] == "llm"
     if reference:
         assert any(item["text"] == reference for item in plan["citations"])
     if time:

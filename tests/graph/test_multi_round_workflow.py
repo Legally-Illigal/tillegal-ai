@@ -676,25 +676,3 @@ def test_judge_search_budget_reserves_verify_rounds(judge_budget, expected):
     assert output.counters.search_rounds_completed == expected
     assert output.counters.refine_calls == expected - 1
     assert output.stop_reason == "search_budget_exhausted"
-
-
-def test_second_round_token_limit_returns_error_for_latest_carrier():
-    from src.applications.tillegal.agents.judge.support import GenerationError
-
-    judge = FixtureJudge(99)
-    generate = judge.generate
-
-    def limited(messages):
-        if json.loads(messages[-1]["content"])["search_rounds_completed"] == 2:
-            raise GenerationError("GEMINI_INPUT_TOKEN_LIMIT")
-        return generate(messages)
-
-    judge.generate = limited
-    configured = setup(judge=judge)
-    output = run(configured)
-    assert output.workflow_status == "ERROR"
-    assert output.errors == ["GEMINI_INPUT_TOKEN_LIMIT"]
-    assert output.counters.search_rounds_completed == 2
-    assert output.judge_carrier["adapted"]["judge_input"]["search_rounds_completed"] == 2
-    assert output.summary_output is None and not configured[4].inputs
-    assert output.counters.judge_retries == 0

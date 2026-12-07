@@ -12,7 +12,6 @@ VerifyVerdict = Literal["VERIFIED", "UNVERIFIED", "INVALID", "UNAVAILABLE", "INS
 
 
 class CitationResponse(Contract):
-    evidence_scope: dict | None = Field(default=None, alias="evidenceScope", exclude_if=lambda value: value is None)
     id: str = Field(min_length=1)
     index: int = Field(ge=1)
     document_title: str | None = Field(default=None, alias="documentTitle")

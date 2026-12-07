@@ -68,7 +68,7 @@ class StoreOccurrence(ArchiveModel):
     request_id: StrictStr  # Native RetrievalResponse ID; parent request is on SearchRound.
     rank: StrictInt
     raw_score: float
-    score_kind: Literal["BM25", "COSINE_SIMILARITY", "RRF", "EXACT_MATCH", "DOCUMENT_IDENTITY"]
+    score_kind: Literal["BM25", "COSINE_SIMILARITY", "RRF", "EXACT_MATCH"]
     retrieval_method: Literal["bm25", "dense", "hybrid"]
     issue_indices: tuple[StrictInt, ...]
     issue_ids: tuple[StrictStr, ...]
