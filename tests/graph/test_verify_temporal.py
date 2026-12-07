@@ -27,11 +27,11 @@ def native():
         (1, "BEFORE"),
         (2, "WITHIN_REPORTED_INTERVAL"),
         (3, "WITHIN_REPORTED_INTERVAL"),
-        (4, "AFTER"),
+        (4, "WITHIN_REPORTED_INTERVAL"),
         (5, "AFTER"),
     ],
 )
-def test_metadata_boundaries_include_start_and_exclude_end(day, expected):
+def test_inclusive_metadata_boundaries(day, expected):
     result, _ = compare_metadata({"effective_from": "2026-01-02", "effective_to": "2026-01-04"}, date(2026, 1, day))
     assert result == expected
 

@@ -5,10 +5,12 @@
 - Gộp nhánh GitHub `perf/optimize-chunking` tại `8b0ae6a`.
 - Bản gộp không có xung đột Git. Repo nguồn giữ nguyên; không push.
 - `.env` được sao chép riêng từ repo nguồn, vẫn được Git ignore.
+- Theo yêu cầu giữ agent giống ổ D: đã khôi phục `agents/verify/temporal.py` và test tương ứng về bản nguồn. Đối chiếu 73 file agent/provider/config/runtime: không có khác biệt; `.env` cũng giống bản nguồn. Retrieval vẫn giữ thay đổi từ nhánh search, gồm quy tắc loại ngày kết thúc; Verify giữ quy tắc ngày kết thúc của bản ổ D.
 
 ## Kết quả kiểm tra
 
-- `pytest tests/unit tests/graph tests/integration -q`: **1747 passed**, 415,42 giây.
+- Trước khi khôi phục Verify theo ổ D: `pytest tests/unit tests/graph tests/integration -q`: **1747 passed**, 415,42 giây.
+- Sau khi khôi phục Verify: `pytest tests/graph/test_verify_temporal.py -q`: **50 passed**.
 - Workflow fixture hoàn thành 2 vòng Search/Judge, Summary thành công, không có lỗi.
 - Đối chiếu SHA-256: đủ 36 file local, không file nào bị thay đổi nội dung sau khi gộp.
 - Script PowerShell hợp lệ về cú pháp. Chưa chạy API server hoặc truy vấn live.
