@@ -18,11 +18,11 @@ from src.integrations.database.repositories.parsed_document_repository import (
 )
 
 SCHEMA_VERSION = "legal-structure-v1"
-PARSER_VERSION = "vbpl-markdown-v7"
+PARSER_VERSION = "vbpl-markdown-v8"
 DEFAULT_MAX_CHUNK_TOKENS = 480
 _SECTION_HEADING = re.compile(
     r"^(?:#{1,6}\s*)?(Chương|Phần|Mục|Tiểu mục)\s+"
-    r"([IVXLCDM]+|\d+(?:\.\d+)*)(?:\s*[.:–—-]\s*|\s+)?(.*)$",
+    r"([IVXLCDM]+|\d+(?:\.\d+)*)(?=\s|[.:–—-]|$)(?:\s*[.:–—-]\s*|\s+)?(.*)$",
     re.IGNORECASE,
 )
 _ARTICLE_HEADING = re.compile(r"^(?:#{1,6}\s*)?Điều\s+(\d+[a-zA-Z]?)(?:\s*[.:–—-]\s*|\s+)?(.*)$", re.IGNORECASE)

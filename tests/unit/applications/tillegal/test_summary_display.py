@@ -3,6 +3,28 @@ from copy import deepcopy
 from src.applications.tillegal.agents.response.renderer import render_display_response, source_location
 
 
+def test_same_clause_sources_group_without_changing_citations():
+    from src.applications.tillegal.agents.response.renderer import render_sources
+
+    citations = [
+        {
+            "citation_id": f"R{i + 1}",
+            "document_id": "doc-one",
+            "title": "Văn bản",
+            "source_url": "https://example.org/law",
+            "chunk_metadata": {"breadcrumb": "Văn bản > Điều 58 > Khoản 1" + (f" > Điểm {point}" if point else "")},
+        }
+        for i, point in enumerate([None, "a", "b", "c"])
+    ]
+    before = deepcopy(citations)
+    text = "\n".join(render_sources(citations))
+    assert "[R1] [R2] [R3] [R4] Văn bản — Điều 58; Khoản 1; các điểm a, b, c." in text
+    assert text.count("https://example.org/law") == 1
+    assert citations == before
+    citations[1]["document_version_id"] = "different-version"
+    assert "\n".join(render_sources(citations)).count("https://example.org/law") == 2
+
+
 def test_sources_and_readable_limits_without_mutation():
     value = {
         "answer_draft": "Nội dung minh họa. [R1]",
@@ -37,6 +59,26 @@ def test_no_inference_from_references_in_body():
     assert source_location(citation) == []
     citation["chunk_metadata"] = {"breadcrumb": "Văn bản > Điều 5 > Khoản 2"}
     assert source_location(citation) == ["Điều 5", "Khoản 2"]
+
+
+def test_missing_article_keeps_only_stored_navigation_not_body_reference():
+    from src.applications.tillegal.agents.response.renderer import source_scope
+
+    citation = {
+        "citation_id": "R1",
+        "title": "Văn bản",
+        "content": "Theo Điều 12 của văn bản khác. 7. Nội dung đoạn nguồn.",
+        "chunk_metadata": {"breadcrumb": "Văn bản > Chương II > Mục 1. ĐƠN ĐĂNG KÝ"},
+    }
+    before = deepcopy(citation)
+    text = render_display_response(
+        {"status": "DRAFT_UNVERIFIED", "answer_draft": "Bản nháp.", "citations": [citation], "limitations": []}
+    )
+    assert source_location(citation) == []
+    assert source_scope(citation) == ["Chương II", "Mục 1"]
+    assert "Chương II; Mục 1 — chưa xác định điều/khoản/điểm" in text
+    assert "Điều 12" not in text and "Khoản 7" not in text
+    assert citation == before
 
 
 def test_hyphen_scope_and_duplicate_procedure_gaps():

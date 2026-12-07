@@ -7,6 +7,33 @@ from src.applications.tillegal.ingestion.crawler.parsers.legal_markdown import _
 _SOURCE_DOCUMENT_ID = UUID("00000000-0000-0000-0000-000000000001")
 
 
+def test_prose_starting_with_phan_mo_ta_is_not_a_roman_part_heading():
+    parsed = parse_legal_markdown(
+        "**Điều 12. Tài liệu**\n\n7. Nội dung bản mô tả:\n\n"
+        "Phần mô tả phải bao gồm các nội dung sau đây:\n\na) Tên giải pháp.\n\n"
+        "**Điều 20. Đánh giá**\n\n1. Nội dung đánh giá.",
+        source_document_id=_SOURCE_DOCUMENT_ID,
+        title="Văn bản thử",
+    )
+    assert not any(node.kind == "part" for node in parsed.nodes)
+    assert any(
+        "Điều 12" in chunk.metadata["breadcrumb"]
+        and "Khoản 7" in chunk.metadata["breadcrumb"]
+        and "Phần mô tả" in chunk.content
+        for chunk in parsed.chunks
+    )
+
+
+def test_real_roman_and_numeric_section_headings_are_retained():
+    parsed = parse_legal_markdown(
+        "**Phần IV. QUY ĐỊNH**\n\n**Chương II**\n\n**Mục 1. NỘI DUNG**\n\n**Điều 1. Phạm vi**\n\n1. Nội dung.",
+        source_document_id=_SOURCE_DOCUMENT_ID,
+        title="Văn bản thử",
+    )
+    assert any(node.kind == "part" and node.label.startswith("Phần IV") for node in parsed.nodes)
+    assert any(node.kind == "section" and node.label.startswith("Mục 1") for node in parsed.nodes)
+
+
 def test_signature_table_chunks_remove_layout_but_preserve_source_block() -> None:
     table = (
         "| ĐẠI DIỆN BÊN CUNG CẤP<br>DỊCH VỤ ĐÀO TẠO<br>[ký tên, đóng dấu (nếu có)] | | "
