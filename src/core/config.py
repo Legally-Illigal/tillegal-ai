@@ -125,6 +125,14 @@ class OrchestratorSettings(StrictConfig):
     profile: Literal["full", "lean"] = "full"
     retrieval_mode: Literal["bm25", "hybrid"] = "bm25"
     judge_input_token_limit: int = Field(default=10240, ge=8000, le=16000, strict=True)
+    judge_batch_max_overlap_tokens: int = Field(default=2000, ge=0, le=8000, strict=True)
+    judge_batch_max_cross_checks: int = Field(default=8, ge=1, le=16, strict=True)
+    judge_batch_max_cross_requests: int = Field(default=4, ge=0, le=8, strict=True)
+    judge_context_mode: Literal["selection", "batch"] = "batch"
+    judge_context_pack_enabled: bool = Field(default=False, strict=True)
+    judge_pack_reserve_tokens: int = Field(default=512, ge=0, le=15999, strict=True)
+    judge_pack_max_counts: int = Field(default=12, ge=2, le=32, strict=True)
+    judge_pack_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
     retrieval_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
     retrieval_read_timeout_seconds: float = Field(default=35.0, gt=0, le=120)
     retrieval_timeout_seconds: float = Field(default=50.0, gt=0, le=180)
