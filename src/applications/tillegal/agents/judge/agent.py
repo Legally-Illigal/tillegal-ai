@@ -7,7 +7,13 @@ from dataclasses import dataclass
 from time import perf_counter
 from typing import Protocol
 
-from src.applications.tillegal.agents.judge.prompts import PACKED_SCOPE_PROMPT, PROMPT_VERSION, SYSTEM_PROMPT
+from src.applications.tillegal.agents.judge.prompts import (
+    ANSWERABILITY_PROMPT,
+    ANSWERABILITY_PROMPT_VERSION,
+    PACKED_SCOPE_PROMPT,
+    PROMPT_VERSION,
+    SYSTEM_PROMPT,
+)
 from src.applications.tillegal.agents.judge.schemas import (
     OUTPUT_SCHEMA,
     JudgeError,
@@ -41,28 +47,34 @@ class JudgeLimits:
             raise JudgeError("JUDGE_CONFIGURATION_ERROR")
 
 
-def build_judge_messages(value):
+def build_judge_messages(value, *, answerability=False):
     """Pure prompt construction, also used for auditing oversized baseline prompts."""
     return [
         {
             "role": "system",
             "content": SYSTEM_PROMPT
+            + (ANSWERABILITY_PROMPT if answerability else "")
             + (PACKED_SCOPE_PROMPT if value.get("context", {}).get("packing_scope") else "")
-            + ("\nĐánh giá CỤC BỘ batch nguồn này, không phải verdict toàn archive. "
-               "Ghi điều kiện, ngoại lệ và mâu thuẫn trong explanation, kèm evidence IDs. "
-               "Nguồn liên quan nhưng chưa đủ cũng cần ghi trong issue_checks. "
-               "Không coi batch không có căn cứ là toàn archive không có căn cứ."
-               if value.get("context", {}).get("batch_scope") else "")
+            + (
+                "\nĐánh giá CỤC BỘ batch nguồn này, không phải verdict toàn archive. "
+                "Ghi điều kiện, ngoại lệ và mâu thuẫn trong explanation, kèm evidence IDs. "
+                "Nguồn liên quan nhưng chưa đủ cũng cần ghi trong issue_checks. "
+                "Không coi batch không có căn cứ là toàn archive không có căn cứ."
+                if value.get("context", {}).get("batch_scope")
+                else ""
+            )
             + "\nPROMPT_VERSION="
-            + PROMPT_VERSION
+            + (ANSWERABILITY_PROMPT_VERSION if answerability else PROMPT_VERSION)
             + "\nOUTPUT_SCHEMA="
             + json.dumps(OUTPUT_SCHEMA, ensure_ascii=False),
         },
         {"role": "user", "content": canonical_json(value).decode("utf-8")},
     ]
-def judge_messages(value, limits=None):
+
+
+def judge_messages(value, limits=None, *, answerability=False):
     limits = limits or JudgeLimits()
-    messages = build_judge_messages(value)
+    messages = build_judge_messages(value, answerability=answerability)
     if len(canonical_json(messages)) > limits.max_input_bytes:
         raise JudgeError("JUDGE_INPUT_LIMIT")
     return messages
@@ -89,10 +101,13 @@ class JudgeAgent:
 
     @staticmethod
     def _batch_safe_metadata(metadata):
-        return {k: deepcopy(v) for k, v in metadata.items()
-                if k in {"requested_model", "returned_model", "usage", "stop_reason", "http_status", "latency_ms"}}
+        return {
+            k: deepcopy(v)
+            for k, v in metadata.items()
+            if k in {"requested_model", "returned_model", "usage", "stop_reason", "http_status", "latency_ms"}
+        }
 
-    def evaluate(self, value, *, telemetry=None, prepared_request=None):
+    def evaluate(self, value, *, telemetry=None, prepared_request=None, previous_assessment=None, current_adapted=None):
         """Return Judge output only; optional caller-owned telemetry dict is separate.
 
         No automatic retry. The provider must enforce its I/O timeout. A custom
@@ -101,7 +116,7 @@ class JudgeAgent:
         """
         started, stage = perf_counter(), "input"
         info = {
-            "prompt_version": PROMPT_VERSION,
+            "prompt_version": ANSWERABILITY_PROMPT_VERSION if prepared_request is None else PROMPT_VERSION,
             "model": getattr(self.provider, "model", None),
             "provider_mode": getattr(self.provider, "mode", None),
             "provider_name": getattr(self.provider, "provider_name", None),
@@ -112,7 +127,22 @@ class JudgeAgent:
         try:
             validated = validate_input(value)
             # Bound all input, including the empty-evidence fast path, without slicing.
-            messages = judge_messages(validated, self.limits)
+            # Versioned legacy codec remains unchanged for packed/batch manifests.
+            # Direct Judge (the current experiment) uses the answerability rubric.
+            incremental = None
+            if previous_assessment is not None and current_adapted is not None and prepared_request is None:
+                from .incremental import PROMPT, project
+
+                incremental = project(current_adapted, previous_assessment)
+            if incremental is None:
+                messages = judge_messages(validated, self.limits, answerability=prepared_request is None)
+            else:
+                payload, manifest = incremental
+                messages = build_judge_messages(payload, answerability=True)
+                messages[0]["content"] += PROMPT
+                if len(canonical_json(messages)) > self.limits.max_input_bytes:
+                    raise JudgeError("JUDGE_INPUT_LIMIT")
+                info["incremental_context"] = manifest
             info["input_bytes"] = len(canonical_json(messages))
             if not validated["evidence"]:
                 result = {
@@ -175,6 +205,17 @@ class JudgeAgent:
             from .schemas import accept_generated_output
 
             result, query_policy = accept_generated_output(parsed, validated)
+            if incremental is not None and result["status"] != "ERROR":
+                report_only = set(manifest["report_only_evidence_ids"])
+                prior = {
+                    c["issue_id"]: set(c["evidence_ids"])
+                    for c in payload["previous_assessment"]["issue_checks"]
+                }
+                if any(
+                    (set(c["evidence_ids"]) & report_only) - prior.get(c["issue_id"], set())
+                    for c in result["issue_checks"]
+                ):
+                    raise JudgeError("JUDGE_INCREMENTAL_UNREAD_REFERENCE")
             if query_policy is not None:
                 info["query_proposal_policy"] = query_policy
             info["error_code"] = result["error_code"]

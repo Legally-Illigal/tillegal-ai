@@ -193,6 +193,7 @@ class MultiRoundOutput(SinglePassOutput):
 
 
 class MultiRoundState(SinglePassState, total=False):
+    last_assessed_carrier: NativeJudgeResult | None
     judge_batch_retry_code: str | None
     judge_batch_checkpoint: dict | None
     recovery_history: list[dict]
@@ -487,6 +488,11 @@ class MultiRoundNodes:
                 deepcopy(adapted.judge_input),
                 telemetry=telemetry,
                 prepared_request=prepared_request,
+                **(
+                    {"previous_assessment": state.get("last_assessed_carrier"), "current_adapted": adapted}
+                    if not self.config.judge_context_pack_enabled
+                    else {}
+                ),
             )
             if self.config.judge_context_pack_enabled:
                 telemetry["context_manifest"] = deepcopy(adapted.native_context["manifest"])
@@ -572,6 +578,7 @@ class MultiRoundNodes:
                 **({} if retry else {"errors": [code]}),
             )
         snapshot = progress_snapshot(state["aggregate"], result)
+        values["last_assessed_carrier"] = carrier
         change = compare_progress(state.get("progress_snapshot"), snapshot)
         streak = 0 if any(change.values()) else state["no_progress_streak"] + 1
         events.append(await self.emit(state, "progress", "assessed", **change, no_progress_streak=streak))
@@ -592,9 +599,9 @@ class MultiRoundNodes:
             # Timeouts and generic provider errors are deliberately not allowlisted.
             await asyncio.sleep(min(self.config.retry_backoff_seconds, remaining_time(state)))
             carrier = state.get("judge_carrier")
-            return {"error_code": (
-                carrier.judge_result["error_code"] if carrier else state.get("judge_batch_retry_code")
-            )}
+            return {
+                "error_code": (carrier.judge_result["error_code"] if carrier else state.get("judge_batch_retry_code"))
+            }
 
         _, events = await self.run(state, "judge_retry", invoke, {"retry_number": state["judge_retries"] + 1})
         return self.update(state, "judge_retry", judge_retries=state["judge_retries"] + 1, events=events)
