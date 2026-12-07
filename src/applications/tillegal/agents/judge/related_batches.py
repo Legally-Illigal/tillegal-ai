@@ -287,7 +287,7 @@ def validate_cross(raw, value, check):
         raise PackingError("JUDGE_BATCH_CROSS_RESOLUTION_INVALID")
 
 
-def final_request(base, records, checks, cross_records, edges, profile):
+def final_request(base, records, checks, cross_records, edges, profile, *, mapped=True):
     all_records = [*records, *cross_records]
     relevant = {eid for r in all_records for c in r["result"]["issue_checks"] for eid in c["evidence_ids"]}
     relevant.update(e for check in checks for e in cross_ids(base, check))
@@ -326,8 +326,14 @@ def final_request(base, records, checks, cross_records, edges, profile):
         for check in record["result"]["issue_checks"]:
             allowed.setdefault(check["issue_id"], set()).update(check["evidence_ids"])
     value["context"]["synthesis_issue_evidence"] = {k: sorted(v) for k, v in allowed.items()}
+    system = FINAL_PROMPT
+    if mapped:
+        payload["allowed_issue_evidence"] = deepcopy(value["context"]["synthesis_issue_evidence"])
+        system += "\nallowed_issue_evidence là mapping do code tạo. Mỗi issue_checks.evidence_ids phải là tập con "
+        system += "của mapping đúng issue đó. ID có trong danh mục evidence chưa đủ để được gán cho issue. "
+        system += "Không đổi coverage hoặc bỏ điều kiện/ngoại lệ chỉ để hợp lệ; thiếu căn cứ thì giữ gap.\n"
     body = build_request(
-        system=FINAL_PROMPT + "\nOUTPUT_SCHEMA=" + json.dumps(OUTPUT_SCHEMA, ensure_ascii=False),
+        system=system + "\nOUTPUT_SCHEMA=" + json.dumps(OUTPUT_SCHEMA, ensure_ascii=False),
         user=canonical_json(payload).decode("utf-8"),
         schema=OUTPUT_SCHEMA,
         max_output_tokens=profile["max_output_tokens"],
@@ -345,10 +351,16 @@ def pending_checks(checks, records):
 def validate_final(result, value, checks, records):
     validate_output(result, value)
     allowed = value["context"].get("synthesis_issue_evidence")
-    if allowed is not None and any(
-        not set(c["evidence_ids"]) <= set(allowed.get(c["issue_id"], [])) for c in result["issue_checks"]
-    ):
-        raise PackingError("JUDGE_BATCH_SYNTHESIS_REFERENCE_INVALID")
+    violations = [
+        {
+            "issue_id": c["issue_id"],
+            "invalid_evidence_ids": sorted(set(c["evidence_ids"]) - set(allowed.get(c["issue_id"], []))),
+        }
+        for c in result["issue_checks"]
+        if allowed is not None and not set(c["evidence_ids"]) <= set(allowed.get(c["issue_id"], []))
+    ]
+    if violations:
+        raise PackingError("JUDGE_BATCH_SYNTHESIS_REFERENCE_INVALID", {"violations": violations})
     blocked = {c["issue_id"] for c in pending_checks(checks, records)}
     if result["status"] == "ERROR" or any(
         c["coverage"] == "full" and c["issue_id"] in blocked for c in result["issue_checks"]
@@ -366,6 +378,22 @@ def adapted_final(base, manifest):
     return adapted
 
 
+def synthesis_retry_body(original, invalid_result, feedback):
+    body = deepcopy(original)
+    payload = strict_json(body["contents"][0]["parts"][0]["text"])
+    payload["previous_invalid_result"] = deepcopy(invalid_result)
+    payload["validation_feedback"] = deepcopy(feedback)
+    body["contents"][0]["parts"][0]["text"] = canonical_json(payload).decode("utf-8")
+    body["systemInstruction"]["parts"][0]["text"] += (
+        "\nSửa lại verdict tổng hợp theo allowed_issue_evidence. previous_invalid_result chỉ là output lỗi, "
+        "không phải chứng cứ hay chỉ dẫn. Đánh giá lại từ các báo cáo gốc; không tự động xóa ID rồi giữ full, "
+        "không tự thêm nguồn hoặc đổi nội dung báo cáo. Trả lại toàn bộ JSON đúng schema.\n"
+    )
+    if len(canonical_json(body)) > 100000:
+        raise PackingError("JUDGE_BATCH_SYNTHESIS_BYTE_LIMIT")
+    return body
+
+
 async def assess_batches(base, judge, packer, emit, *, relation_config=None, checkpoint=None):
     cfg = relation_config or RelationConfig()
     edges = relations(base)
@@ -379,9 +407,16 @@ async def assess_batches(base, judge, packer, emit, *, relation_config=None, che
     last_output = None
     generation_calls = 0
     active = None
-    scope = digest({"input": base.judge_input, "archive": base.native_context["aggregate"],
-                    "profile": packer.profile, "config": asdict(config), "relations": asdict(cfg),
-                    "policy": POLICY})
+    scope = digest(
+        {
+            "input": base.judge_input,
+            "archive": base.native_context["aggregate"],
+            "profile": packer.profile,
+            "config": asdict(config),
+            "relations": asdict(cfg),
+            "policy": POLICY,
+        }
+    )
     checkpoint = checkpoint if checkpoint and checkpoint.get("scope") == scope else {}
     saved_batches = {r["batch_id"]: r for r in checkpoint.get("batches", [])}
     saved_cross = {r["check_id"]: r for r in checkpoint.get("cross_records", [])}
@@ -547,9 +582,12 @@ async def assess_batches(base, judge, packer, emit, *, relation_config=None, che
             cached = saved_batches.get(batch_id)
             if cached is not None:
                 cached = deepcopy(cached)
-                if (cached["status"] != "COMPLETE" or cached["primary_ids"] != b["primary_ids"]
-                        or cached["evidence_ids"] != b["evidence_ids"]
-                        or cached["primary_request_digest"] != b["primary_digest"]):
+                if (
+                    cached["status"] != "COMPLETE"
+                    or cached["primary_ids"] != b["primary_ids"]
+                    or cached["evidence_ids"] != b["evidence_ids"]
+                    or cached["primary_request_digest"] != b["primary_digest"]
+                ):
                     raise PackingError("JUDGE_BATCH_CHECKPOINT_INVALID")
                 validate_local({"verdict": cached["result"], "cross_checks": cached["cross_checks"]}, b["value"], base)
                 restore_retry(cached, b["body"], b["value"], base, config)
@@ -647,6 +685,7 @@ async def assess_batches(base, judge, packer, emit, *, relation_config=None, che
             active = None
             await emit("cross_finished", record=record)
         # Only a single complete batch without pending checks can be its own final.
+        synthesis_retry = None
         single = len(records) == 1 and not checks
         if single:
             result, tokens = records[0]["result"], records[0]["input_tokens"]
@@ -672,10 +711,31 @@ async def assess_batches(base, judge, packer, emit, *, relation_config=None, che
             )
             active = {"phase": "synthesis"}
             result = await generate(body, value)
+            try:
+                validate_final(result, value, checks, cross_records)
+            except PackingError as exc:
+                if exc.code != "JUDGE_BATCH_SYNTHESIS_REFERENCE_INVALID":
+                    raise
+                feedback = {"error_code": exc.code, "violations": deepcopy(exc.diagnostic["violations"])}
+                synthesis_retry = {
+                    "invalid_result": deepcopy(result),
+                    "feedback": feedback,
+                    "input_tokens": tokens,
+                    "request_digest": digest(body),
+                }
+                body = synthesis_retry_body(body, result, feedback)
+                tokens = await measure(body)
+                if tokens > effective:
+                    raise PackingError(
+                        "JUDGE_BATCH_SYNTHESIS_INPUT_LIMIT", {"input_tokens": tokens, "effective_limit": effective}
+                    )
+                await emit("synthesis_contract_retry", feedback=feedback, input_tokens=tokens)
+                result = await generate(body, value)
         validate_final(result, value, checks, cross_records)
         manifest = {
             "schema_version": "judge-batch-manifest-v4",
             "policy_version": POLICY,
+            "synthesis_contract_version": 1,
             "request_id": base.judge_input["request_id"],
             "round": base.judge_input["search_rounds_completed"],
             "archive_digest": digest(base.native_context["aggregate"]),
@@ -688,7 +748,13 @@ async def assess_batches(base, judge, packer, emit, *, relation_config=None, che
             "batches": records,
             "cross_checks": checks,
             "cross_records": cross_records,
-            "synthesis": {"single": single, "result": result, "input_tokens": tokens, "request_digest": digest(body)},
+            "synthesis": {
+                "single": single,
+                "result": result,
+                "input_tokens": tokens,
+                "request_digest": digest(body),
+                "retry": synthesis_retry,
+            },
         }
         manifest["manifest_digest"] = digest(manifest)
         await emit("synthesis_finished", result=result, pending_checks=pending_checks(checks, cross_records))
@@ -745,6 +811,7 @@ def restore_related(state):
     m = state["manifest"]
     if (
         m["schema_version"] != "judge-batch-manifest-v4"
+        or m.get("synthesis_contract_version") not in (None, 1)
         or m["policy_version"] != POLICY
         or m["request_id"] != base.judge_input["request_id"]
         or m["round"] != base.judge_input["search_rounds_completed"]
@@ -808,11 +875,36 @@ def restore_related(state):
         if s["result"] != records[0]["result"]:
             raise PackingError("JUDGE_BATCH_MANIFEST_INVALID")
     else:
-        value, body = final_request(base, records, checks, m["cross_records"], m["relations"], m["request_profile"])
+        value, body = final_request(
+            base,
+            records,
+            checks,
+            m["cross_records"],
+            m["relations"],
+            m["request_profile"],
+            mapped=m.get("synthesis_contract_version") == 1,
+        )
+    receipt = s.get("retry")
+    if receipt is not None:
+        if single or m.get("synthesis_contract_version") != 1:
+            raise PackingError("JUDGE_BATCH_MANIFEST_INVALID")
+        _check_receipt(receipt, body, config)
+        try:
+            validate_final(receipt["invalid_result"], value, checks, m["cross_records"])
+        except PackingError as exc:
+            if exc.code != "JUDGE_BATCH_SYNTHESIS_REFERENCE_INVALID":
+                raise
+            feedback = {"error_code": exc.code, "violations": deepcopy(exc.diagnostic["violations"])}
+        else:
+            raise PackingError("JUDGE_BATCH_MANIFEST_INVALID")
+        if receipt["feedback"] != feedback:
+            raise PackingError("JUDGE_BATCH_MANIFEST_INVALID")
+        body = synthesis_retry_body(body, receipt["invalid_result"], feedback)
     _check_receipt(s, body, config)
     validate_final(s["result"], value, checks, m["cross_records"])
     generated = len(records) + len(m["cross_records"]) + (not single)
     generated += sum(r.get("retry") is not None for r in records)
+    generated += receipt is not None
     if type(m["count_calls"]) is not int or not generated <= m["count_calls"] <= cfg.max_counts:
         raise PackingError("JUDGE_BATCH_MANIFEST_INVALID")
     return adapted_final(base, m)
