@@ -32,41 +32,6 @@ class StructuredCompletion(Protocol):
 _CITATION = re.compile(r"(?:điều|khoản)\s+\d+[\w.-]*|điểm\s+[a-zđ]\b|\b\d+/(?:19|20)\d{2}/[\wĐđ-]+", re.I)
 
 
-def restore_fact_case(value, question):
-    """Restore only unique case-insensitive source spans; validators stay authoritative."""
-    if not isinstance(value, dict) or not isinstance(value.get("facts"), list):
-        return value
-    folded = question.casefold()
-    boundaries = {0: 0}
-    offset = 0
-    for index, char in enumerate(question):
-        offset += len(char.casefold())
-        boundaries[offset] = index + 1
-    for fact in value["facts"]:
-        if not isinstance(fact, dict):
-            continue
-        text, quote = fact.get("text"), fact.get("source_quote")
-        if not isinstance(text, str) or not isinstance(quote, str) or not quote:
-            continue
-        if text == quote and quote in question:
-            continue
-        needle = quote.casefold()
-        if text.casefold() != needle:
-            continue
-        matches, start = [], 0
-        while (position := folded.find(needle, start)) != -1:
-            end = position + len(needle)
-            if position in boundaries and end in boundaries:
-                matches.append((boundaries[position], boundaries[end]))
-                if len(matches) > 1:
-                    break
-            start = position + 1
-        if len(matches) == 1:
-            start, end = matches[0]
-            fact["text"] = fact["source_quote"] = question[start:end]
-    return value
-
-
 class QueryAnalysisError(RuntimeError):
     """Content-free code suitable for the caller; never provider response text."""
 
@@ -91,8 +56,6 @@ class SemanticQueryAgent:
 
     async def understand(self, question: str) -> dict:
         base = understand(question)  # deterministic input/date validation always runs
-        if any(q["purpose"] == "document_lookup" for q in base["subqueries"]):
-            return base
         if base["intent"] == "quote_lookup" and any(ref["kind"] == "document" for ref in base["citations"]):
             return base
         if base["clarification"] or base["intent"] == "quote_lookup":
@@ -130,8 +93,7 @@ class SemanticQueryAgent:
         try:
             if not isinstance(raw, str) or len(raw) > 32000:
                 raise ValueError("Response size/type")
-            restored = restore_fact_case(json.loads(raw), text)
-            analysis = SemanticAnalysis.model_validate_json(json.dumps(restored, ensure_ascii=False))
+            analysis = SemanticAnalysis.model_validate_json(raw)
             if any(fact.source_quote not in text for fact in analysis.facts):
                 raise ValueError("Unsupported fact")
             model_times = []

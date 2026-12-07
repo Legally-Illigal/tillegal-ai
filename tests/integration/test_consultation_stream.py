@@ -63,7 +63,6 @@ def test_stream_success_event_sequence():
             "citedText",
             "validityStatus",
             "reportedValidity",
-            "evidenceScope",
         }
 
 

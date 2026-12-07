@@ -17,7 +17,6 @@ def create_multi_round_workflow(
     verify_agent=None,
     recovery_config=None,
     search_planner=None,
-    context_packer=None,
 ) -> MultiRoundWorkflow:
     """Services/refiner are explicitly injected. No implicit env reads or live clients."""
     if not allow_live and any(getattr(p, "mode", None) != "mock" for p in (judge_provider, summary_provider)):
@@ -31,7 +30,7 @@ def create_multi_round_workflow(
             raise ValueError("QA_VERIFY_LIVE_OPT_IN_REQUIRED")
     return MultiRoundWorkflow(
         pipeline,
-        JudgeAgent(judge_provider, context_packer=context_packer),
+        JudgeAgent(judge_provider),
         SummaryAgent(summary_provider),
         refiner,
         config=config,
