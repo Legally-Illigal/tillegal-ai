@@ -15,7 +15,7 @@ class EvidenceOccurrence(BaseModel):
     request_id: str
     rank: int = Field(ge=1)
     raw_score: float
-    score_kind: Literal["BM25", "COSINE_SIMILARITY", "RRF", "EXACT_MATCH", "DOCUMENT_IDENTITY"]
+    score_kind: Literal["BM25", "COSINE_SIMILARITY", "RRF", "EXACT_MATCH"]
     issue_indices: tuple[int, ...] = ()
 
 

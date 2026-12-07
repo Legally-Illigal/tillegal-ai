@@ -50,11 +50,6 @@ def graph_config(profile):
                 "max_judge_retries",
                 "max_summary_retries",
                 "no_progress_patience",
-                "judge_context_pack_enabled",
-                "judge_context_mode",
-                "judge_batch_max_overlap_tokens",
-                "judge_batch_max_cross_checks",
-                "judge_batch_max_cross_requests",
             )
         }
     )
@@ -147,12 +142,6 @@ def build_live_workflow(
     )
     key = SecretStr(env["GOOGLE_API_KEY"])
 
-    batch_pacer = None
-    if profile.judge_context_pack_enabled and profile.judge_context_mode == "batch":
-        from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
-
-        batch_pacer = SHARED_BATCH_PACER
-
     def completion(stage, output=4096, inputs=8000):
         return BudgetedGeminiCompletion(
             key,
@@ -162,7 +151,6 @@ def build_live_workflow(
             max_input_tokens=inputs,
             max_output_tokens=output,
             audit_content=True,
-            generation_pacer=batch_pacer,
         )
 
     query_agent = create_gemini_query_agent(environ=env)
@@ -243,28 +231,11 @@ def build_live_workflow(
         search_planner = VerifySearchPlanner(
             completion("recovery_search"), query.model, timeout_seconds=query.timeout_seconds
         )
-    judge_completion = completion("judge", inputs=profile.judge_input_token_limit)
-    judge_model = env.get("JUDGE_GEMINI_MODEL") or query.model
-    context_packer = None
-    if profile.judge_context_pack_enabled:
-        from src.applications.tillegal.agents.judge.context_pack import ContextPacker, PackingConfig
-
-        context_packer = ContextPacker(
-            judge_completion.count_request,
-            profile={"model": judge_model, "max_output_tokens": judge_completion.max_output_tokens},
-            config=PackingConfig(
-                max_input_tokens=profile.judge_input_token_limit,
-                reserve_tokens=profile.judge_pack_reserve_tokens,
-                max_counts=profile.judge_pack_max_counts,
-                timeout_seconds=profile.judge_pack_timeout_seconds,
-            ),
-            count_method="gemini-native-countTokens",
-        )
     workflow = create_multi_round_workflow(
         pipeline,
         judge_provider=OwnerLoopProvider(
-            judge_completion,
-            judge_model,
+            completion("judge", inputs=profile.judge_input_token_limit),
+            env.get("JUDGE_GEMINI_MODEL") or query.model,
             loop,
             OUTPUT_SCHEMA,
             wire_schema(OUTPUT_SCHEMA),
@@ -280,7 +251,6 @@ def build_live_workflow(
         ),
         refiner=QueryRefiner(completion("refine"), query.model, timeout_seconds=query.timeout_seconds),
         config=graph_config(profile),
-        context_packer=context_packer,
         audit_sink=audit_sink,
         allow_live=True,
         verify_agent=verify_agent,
