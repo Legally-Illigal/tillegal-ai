@@ -78,7 +78,12 @@ def workflow(enabled=True, fail_round=None, mode="selection"):
         judge_provider=judge,
         summary_provider=FixtureSummary(),
         refiner=QueryRefiner(AsyncMock(side_effect=refine), "fixture"),
-        config={"max_search_rounds": 3, "max_judge_searches": 2, "judge_context_pack_enabled": enabled, "judge_context_mode": mode},
+        config={
+            "max_search_rounds": 3,
+            "max_judge_searches": 2,
+            "judge_context_pack_enabled": enabled,
+            "judge_context_mode": mode,
+        },
         context_packer=packer,
     )
     return flow, plan, calls, counted, judge
