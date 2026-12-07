@@ -188,14 +188,24 @@ class ChatService:
                                     if support["evidence_id"] == item["evidence_id"]
                                 ],
                             },
-                            "validityStatus": citation_validity(output.verification_report, item["citation_id"]),
+                            "validityStatus": (
+                                citation_validity(output.verification_report, item["citation_id"])
+                                if profile.check_temporal
+                                else "unknown"
+                            ),
                             "reportedValidity": citation_reported_validity(
                                 output.verification_report, item, date.fromisoformat(str(output.as_of_date))
-                            ),
+                            )
+                            if profile.check_temporal
+                            else None,
                         }
                     )
             return ConsultationResponse(
-                content=render_workflow_display(output) if output else result.resolution.clarification,
+                content=(
+                    render_workflow_display(output, temporal_enabled=profile.check_temporal)
+                    if output
+                    else result.resolution.clarification
+                ),
                 citations=citations,
                 request_id=result.request_id,
                 run_id=result.run_id,

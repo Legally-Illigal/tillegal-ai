@@ -129,6 +129,7 @@ def _context(original_question, previous_plan, carrier, as_of_date, query_histor
             "multi-round-batched-v1",
             "multi-round-batched-v2",
             "multi-round-batched-v3",
+            "multi-round-batched-v4",
         }:
             states = [r["native_state"] for r in native["aggregate"]["search_rounds"]]
         else:

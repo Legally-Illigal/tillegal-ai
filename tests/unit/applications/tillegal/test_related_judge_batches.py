@@ -271,3 +271,49 @@ def test_raw_reference_missing_from_archive_blocks_full():
 
     with pytest.raises(PackingError, match="UNRESOLVED_CROSS_CHECK"):
         run(base_sources(count=2, linked=False), model=MissingReference(unsafe_final=True))
+
+
+def test_compact_synthesis_omits_raw_sources_preserves_binding_and_cross_reports():
+    base = base_sources(count=3)
+    carrier, model, _ = run(base, config=RelationConfig(max_overlap_tokens=0))
+    payload = next(
+        json.loads(r["contents"][0]["parts"][0]["text"])
+        for r in model.requests
+        if "batch_reports" in json.loads(r["contents"][0]["parts"][0]["text"])
+    )
+    assert payload["batch_reports"] and payload["cross_reports"]
+    assert all(set(e) == {"evidence_id"} for e in payload["evidence"])
+    assert all(set(c) == {"check_id", "result", "resolution"} for c in payload["cross_reports"])
+    wire = canonical_json(payload)
+    for entry in base.evidence_map.values():
+        assert entry["native"]["content"].encode() not in wire
+    assert carrier.adapted.evidence_map == base.evidence_map
+    assert restore_judge_carrier(asdict(carrier)) == carrier
+
+
+def test_synthesis_size_does_not_grow_with_raw_source_length():
+    from src.applications.tillegal.agents.judge.related_batches import final_request
+
+    base = base_sources(count=3, linked=False)
+    carrier, _, _ = run(base)
+    manifest = carrier.adapted.native_context["manifest"]
+    args = (manifest["batches"], manifest["cross_checks"], manifest["cross_records"], manifest["relations"], PROFILE)
+    _, before = final_request(base, *args)
+    enlarged = deepcopy(base)
+    # Only exercise the pure wire codec, not native archive restoration.
+    for entry in enlarged.evidence_map.values():
+        entry["native"]["content"] += " Large raw source passage." * 10000
+    _, after = final_request(enlarged, *args)
+    assert canonical_json(before) == canonical_json(after)
+
+
+def test_compact_synthesis_cannot_assign_source_to_unassessed_issue():
+    from src.applications.tillegal.agents.judge.related_batches import validate_final
+
+    base = base_sources(count=2, linked=False)
+    carrier, _, _ = run(base)
+    value = deepcopy(base.judge_input)
+    issue = carrier.judge_result["issue_checks"][0]["issue_id"]
+    value["context"]["synthesis_issue_evidence"] = {issue: []}
+    with pytest.raises(PackingError, match="SYNTHESIS_REFERENCE_INVALID"):
+        validate_final(carrier.judge_result, value, [], [])

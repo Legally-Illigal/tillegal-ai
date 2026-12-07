@@ -91,7 +91,7 @@ def test_compact_temporal_display_keeps_unknown_and_failures():
         "base_report": {"expanded_claim_reports": [{"status": "NOT_EVALUATED"}]},
     }
     before = deepcopy(report)
-    text = verification_summary(report)
+    text = verification_summary(report, temporal_enabled=True)
     assert "hỗ trợ nội dung câu trả lời" in text
     assert "2026-11-29" in text and "hiệu lực" in text
     assert "NOT_EVALUATED" not in text and "C1/R1" not in text
@@ -101,3 +101,47 @@ def test_compact_temporal_display_keeps_unknown_and_failures():
     assert "phát hiện lỗi" in verification_summary(report)
     report["run_status"] = "PARTIAL"
     assert "mới hoàn tất một phần" in verification_summary(report)
+
+
+def test_temporal_toggle_changes_only_public_projection():
+    from src.applications.tillegal.graphs.display import verification_summary
+
+    dimensions = {
+        k: {"outcome": "UNKNOWN"}
+        for k in (
+            "temporal_validity",
+            "legal_version",
+            "source_authority",
+            "citation_location",
+            "evidence_completeness",
+        )
+    }
+    report = {
+        "schema_version": "verify-temporal-v1",
+        "run_status": "COMPLETE",
+        "binding": {"as_of_date": "2026-12-07"},
+        "claim_reports": [{"content_supported": True, "verification_status": "UNVERIFIED", "dimensions": dimensions}],
+    }
+    before = deepcopy(report)
+    disabled = verification_summary(report, temporal_enabled=False)
+    enabled = verification_summary(report, temporal_enabled=True)
+    assert "hiệu lực" not in disabled and "hiệu lực" in enabled
+    assert "phiên bản văn bản" not in disabled and "thẩm quyền nguồn" not in disabled
+    assert "Chưa đủ dữ liệu xác nhận" not in disabled
+    assert "hỗ trợ nội dung câu trả lời" in disabled
+    assert report == before
+
+
+def test_temporal_disabled_no_report_does_not_emit_temporal_warning():
+    output = SimpleNamespace(
+        summary_output={
+            "answer_draft": "Nội dung nguồn.",
+            "limitations": ["TEMPORAL_METADATA_INCOMPLETE"],
+            "citations": [],
+        },
+        verification_report=None,
+        judge_status="SUFFICIENT",
+        recovery_info=None,
+    )
+    assert "hiệu lực" not in render_workflow_display(output, temporal_enabled=False)
+    assert "hiệu lực" in render_workflow_display(output, temporal_enabled=True)

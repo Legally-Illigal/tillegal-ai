@@ -40,3 +40,31 @@ def test_reference_retry_is_bounded(always_bad, budget, expected_calls):
     else:
         assert output.workflow_status == "COMPLETED"
         assert output.verification_status == "COMPLETE"
+
+
+@pytest.mark.parametrize("budget,expected_calls", [(0, 1), (1, 2), (3, 2)])
+def test_scope_retry_feedback_and_limit(monkeypatch, budget, expected_calls):
+    from src.applications.tillegal.agents.response import agent as summary_module
+    from src.applications.tillegal.agents.response.schemas import SummaryError
+
+    def reject(*args, **kwargs):
+        raise SummaryError("SUMMARY_CONTEXT_SCOPE_REQUIRED", {"unit_index": 0, "rule": "TEST_SCOPE"})
+
+    monkeypatch.setattr(summary_module, "validate_llm_output", reject)
+
+    async def execute():
+        provider = FixtureSummary()
+        workflow, question, *_ = fixture_verified_workflow(
+            judge=FixtureJudge(1), summary_provider=provider, config={"max_summary_retries": budget}
+        )
+        return await workflow.execute(question, ExecutionContext(request_id="scope", run_id="scope")), provider
+
+    result, provider = asyncio.run(execute())
+    assert len(provider.inputs) == expected_calls
+    assert result.workflow_status == "ERROR"
+    assert result.verification_status == "NOT_RUN"
+    if expected_calls == 2:
+        assert provider.inputs[1]["correction_feedback"]["diagnostic"]["rule"] == "TEST_SCOPE"
+        assert (
+            result.summary_telemetry["prior_attempt_diagnostics"][0]["error_code"] == "SUMMARY_CONTEXT_SCOPE_REQUIRED"
+        )

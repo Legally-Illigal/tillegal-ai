@@ -23,6 +23,7 @@ def render_draft(value, model_output, limitations, context_gaps=None):
         "multi-round-batched-v1",
         "multi-round-batched-v2",
         "multi-round-batched-v3",
+        "multi-round-batched-v4",
     }:
         # Omission/scope limitations are code-owned at generation AND Verify replay.
         from .adapter import collect_limitations, select_context

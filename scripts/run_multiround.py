@@ -194,7 +194,7 @@ async def execute(args):
     (folder / "output.json").write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
     from src.applications.tillegal.graphs.display import render_workflow_display
 
-    readable = render_workflow_display(result)
+    readable = render_workflow_display(result, temporal_enabled=args.check_temporal)
     report = result.verification_report
     if report is not None:
         verify_folder = folder / "verify"

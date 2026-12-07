@@ -142,9 +142,14 @@ def collect_limitations(value, selected):
         "multi-round-batched-v1",
         "multi-round-batched-v2",
         "multi-round-batched-v3",
+        "multi-round-batched-v4",
     }:
         manifest = native_context["manifest"]
-        if native_context["schema_version"] in {"multi-round-batched-v2", "multi-round-batched-v3"}:
+        if native_context["schema_version"] in {
+            "multi-round-batched-v2",
+            "multi-round-batched-v3",
+            "multi-round-batched-v4",
+        }:
             from ..judge.related_batches import pending_checks
 
             for check in pending_checks(manifest["cross_checks"], manifest["cross_records"]):

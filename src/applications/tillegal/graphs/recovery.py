@@ -372,6 +372,7 @@ def validate_recovery_envelope(output):
             "multi-round-batched-v1",
             "multi-round-batched-v2",
             "multi-round-batched-v3",
+            "multi-round-batched-v4",
         }:
             raise ValueError("RECOVERY_REQUIRES_NATIVE_ROUND_PROVENANCE")
         rounds = native["aggregate"]["search_rounds"]

@@ -156,6 +156,7 @@ def canonical_plan(carrier):
         "multi-round-batched-v1",
         "multi-round-batched-v2",
         "multi-round-batched-v3",
+        "multi-round-batched-v4",
     }:
         return deepcopy(native["aggregate"]["canonical_plan"])
     return deepcopy(native["plan"])

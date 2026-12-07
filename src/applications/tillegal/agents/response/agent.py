@@ -43,7 +43,7 @@ class SummaryAgent:
         self.provider = provider
         self.limits = limits or SummaryLimits()
 
-    def summarize(self, value, *, telemetry=None):
+    def summarize(self, value, *, telemetry=None, correction_feedback=None):
         started, stage, limitations = perf_counter(), "input", ["DRAFT_NOT_VERIFIED"]
         info = {
             "prompt_version": PROMPT_VERSION,
@@ -68,7 +68,7 @@ class SummaryAgent:
                     context_gaps,
                 )
             stage = "prompt"
-            messages = summary_messages(value, selected, context, self.limits)
+            messages = summary_messages(value, selected, context, self.limits, correction_feedback=correction_feedback)
             info["input_bytes"] = len(canonical_json(messages))
             stage = "provider"
             check_provider_schema(self.provider)

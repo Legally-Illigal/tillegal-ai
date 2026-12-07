@@ -199,8 +199,11 @@ def restore_judge_carrier(value) -> NativeJudgeResult:
         if "schema_version" in state:
             from .multiround import adapt_rounds
 
-            if state["schema_version"] == "multi-round-batched-v3":
-                from .related_batches import restore_related
+            if state["schema_version"] in {"multi-round-batched-v3", "multi-round-batched-v4"}:
+                if state["schema_version"] == "multi-round-batched-v4":
+                    from .related_batches import restore_related
+                else:
+                    from .related_batches_v3 import restore_related
 
                 rebuilt = restore_related(state)
                 if value["judge_result"] != state["manifest"]["synthesis"]["result"]:

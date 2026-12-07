@@ -61,3 +61,39 @@ def test_replay_validates_existing_carrier_without_env_or_search(tmp_path, monke
     result, telemetry = asyncio.run(retry_summary.replay(value, FixtureSummary()))
     assert result["status"] == "DRAFT_UNVERIFIED" and telemetry["provider_calls"] == 1
     assert "summary_ready" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("service_call,always_invalid", [(1, False), (2, False), (1, True), (2, True)])
+def test_service_and_contract_have_separate_bounded_retries(monkeypatch, service_call, always_invalid):
+    from src.applications.tillegal.agents.response import agent as summary_module
+    from src.applications.tillegal.agents.response.schemas import SummaryError
+
+    validate = summary_module.validate_llm_output
+    validations = []
+
+    def check(*args, **kwargs):
+        validations.append(True)
+        if always_invalid or len(validations) == 1:
+            raise SummaryError("SUMMARY_CONTEXT_SCOPE_REQUIRED", {"rule": "TEST_VERBATIM"})
+        return validate(*args, **kwargs)
+
+    monkeypatch.setattr(summary_module, "validate_llm_output", check)
+    provider = FixtureSummary()
+    generate = provider.generate
+    calls = []
+
+    def invoke(messages):
+        calls.append(json.loads(messages[-1]["content"]))
+        if len(calls) == service_call:
+            raise GenerationError("GEMINI_SERVICE_UNAVAILABLE")
+        return generate(messages)
+
+    provider.generate = invoke
+    configured = setup(judge=FixtureJudge(1), summary=provider, config={"retry_backoff_seconds": 0.0})
+    result = run(configured)
+    assert len(calls) == result.counters.summary_attempts == 3
+    assert result.counters.summary_retries == 2
+    assert result.workflow_status == ("ERROR" if always_invalid else "COMPLETED")
+    assert calls[2]["correction_feedback"]["diagnostic"]["rule"] == "TEST_VERBATIM"
+    assert len(result.summary_telemetry["prior_attempt_diagnostics"]) == 2
+    assert len(configured[2].calls) == len(configured[3].inputs) == 1

@@ -149,7 +149,7 @@ class OrchestratorSettings(StrictConfig):
     timeout_seconds: float = Field(default=240, gt=0, strict=True)
     verify_enabled: bool = Field(default=True, strict=True)
     expand_verify_context: bool = Field(default=True, strict=True)
-    check_temporal: bool = Field(default=True, strict=True)
+    check_temporal: bool = Field(default=False, strict=True)
     repair_enabled: bool = Field(default=True, strict=True)
     live_enabled: bool = Field(default=False, strict=True)
     max_inflight: int = Field(default=2, ge=1, le=32, strict=True)

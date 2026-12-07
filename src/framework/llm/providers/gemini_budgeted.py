@@ -209,19 +209,35 @@ class BudgetedGeminiCompletion:
         return build_request(system=system, user=user, schema=schema, max_output_tokens=self.max_output_tokens)
 
     async def count_request(self, request, *, model):
-        # Called only by opt-in packing. No generation or ledger reservation.
+        # Packing preflight only: never generates text or reserves generation budget.
         if model not in RATES:
             raise GeminiProviderError("GEMINI_PRICE_UNBOUNDED")
         async with asyncio.timeout(self.timeout_seconds):
             async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                counted = await client.post(
-                    BASE_URL + model + ":countTokens",
-                    headers={"x-goog-api-key": self.api_key.get_secret_value()},
-                    json={"generateContentRequest": {"model": "models/" + model, **request}},
-                )
-                if counted.status_code != 200:
-                    raise GeminiProviderError("GEMINI_TOKEN_PREFLIGHT_FAILED", counted.status_code)
-                return counted.json().get("totalTokens")
+                for retry in range(self.transient_retries + 1):
+                    try:
+                        counted = await client.post(
+                            BASE_URL + model + ":countTokens",
+                            headers={"x-goog-api-key": self.api_key.get_secret_value()},
+                            json={"generateContentRequest": {"model": "models/" + model, **request}},
+                        )
+                    except httpx.TransportError as exc:
+                        code = ("GEMINI_COUNTER_TIMEOUT" if isinstance(exc, httpx.TimeoutException)
+                                else "GEMINI_COUNTER_NETWORK_ERROR")
+                        if retry == self.transient_retries:
+                            raise GeminiProviderError(code) from None
+                    else:
+                        if counted.status_code == 200:
+                            try:
+                                tokens = counted.json().get("totalTokens")
+                            except (ValueError, AttributeError):
+                                raise GeminiProviderError("GEMINI_COUNTER_RESPONSE_INVALID", 200) from None
+                            if type(tokens) is not int or tokens <= 0:
+                                raise GeminiProviderError("GEMINI_COUNTER_RESPONSE_INVALID", 200)
+                            return tokens
+                        if counted.status_code not in (429, 500, 502, 503, 504, 529) or retry == self.transient_retries:
+                            raise GeminiProviderError("GEMINI_TOKEN_PREFLIGHT_FAILED", counted.status_code)
+                    await asyncio.sleep(min(5 * 2**retry, 20))
 
     async def generate_request(self, *, model, request):
         if model not in RATES or not re.fullmatch(r"[a-z0-9.-]+", model):

@@ -35,7 +35,7 @@ vbpl:
   embedding_batch_size: 32
 
 orchestrator:
-  # Judge batches cover all evidence; set false to use the legacy full-context path.
+  # Assess all collected evidence in batches, then synthesize compact reports.
   judge_context_mode: batch
   judge_batch_max_overlap_tokens: 2000
   judge_batch_max_cross_checks: 8
@@ -57,7 +57,8 @@ orchestrator:
   timeout_seconds: 240
   verify_enabled: true
   expand_verify_context: true
-  check_temporal: true
+  # Optional advanced temporal verification; Search date filters remain active.
+  check_temporal: false
   repair_enabled: true
   live_enabled: false
   max_inflight: 2

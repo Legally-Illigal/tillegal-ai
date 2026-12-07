@@ -105,7 +105,6 @@ def test_success_typed_citation_and_verdict(caplog):
         "sourceUrl",
         "citedText",
         "validityStatus",
-        "reportedValidity",
         "evidenceScope",
     }
     events = [r.event_data for r in caplog.records if hasattr(r, "event_data")]
