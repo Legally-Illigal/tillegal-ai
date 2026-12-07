@@ -27,6 +27,13 @@ def test_wrong_duration():
     assert qa.score_factual_claims(claim.replace("75", "bảy mươi lăm"), [claim])["score"] == 1
 
 
+def test_month_duration_and_limits_are_not_evidence():
+    claim = "Thời hạn phản đối là 2 tháng kể từ ngày công bố đơn"
+    assert qa.score_factual_claims(claim.replace("2 tháng", "03 tháng"), [claim])["score"] == 0
+    assert qa.score_factual_claims(claim.replace("2 tháng", "02 tháng"), [claim])["score"] == 1
+    assert qa.score_factual_claims("Chưa đủ căn cứ.\n\nGiới hạn\n" + claim, [claim])["score"] == 0
+
+
 @pytest.mark.parametrize(("behavior", "workflow", "success", "expected"), [
     ("answer", "COMPLETED", True, "PASS"),
     ("answer", "CLARIFICATION_REQUIRED", True, "FAIL"),

@@ -485,19 +485,11 @@
       "id": "IP-027",
       "category": "procedural",
       "query": "Quy trình phản đối đơn đăng ký nhãn hiệu của người thứ ba là gì?",
-      "expected_documents": [
-        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
-        "Nghị định 65/2023/NĐ-CP"
-      ],
-      "expected_articles": ["Điều 112", "Điều 113"],
-      "ground_truth_answer": "Trong thời gian đơn đăng ký nhãn hiệu được công bố trên Công báo Sở hữu công nghiệp (2 tháng kể từ ngày công bố), bất kỳ người thứ ba nào cũng có quyền nộp ý kiến phản đối việc cấp văn bằng bảo hộ. Ý kiến phản đối phải nêu rõ lý do, căn cứ pháp lý và kèm theo bằng chứng. Cục Sở hữu trí tuệ sẽ xem xét ý kiến phản đối trong quá trình thẩm định nội dung.",
-      "key_factual_claims": [
-        "Thời hạn phản đối: 2 tháng kể từ ngày công bố đơn",
-        "Bất kỳ bên thứ ba nào đều có quyền phản đối",
-        "Phải nêu lý do và cung cấp bằng chứng",
-        "Cục SHTT xem xét trong quá trình thẩm định"
-      ],
-      "notes": "Cơ chế quan trọng để bảo vệ quyền của chủ nhãn hiệu đang tồn tại"
+      "expected_documents": ["Luật Sở hữu trí tuệ"],
+      "expected_articles": ["Điều 112a"],
+      "ground_truth_answer": "Trước khi có quyết định cấp văn bằng, người thứ ba có thể phản đối trong 3 tháng kể từ ngày công bố đơn đăng ký nhãn hiệu. Người phản đối nộp ý kiến bằng văn bản, kèm tài liệu hoặc nguồn chứng minh, và nộp phí, lệ phí.",
+      "key_factual_claims": ["Thời hạn phản đối là 3 tháng kể từ ngày công bố đơn đăng ký nhãn hiệu", "Người thứ ba có quyền phản đối trước khi có quyết định cấp văn bằng", "Ý kiến phản đối bằng văn bản kèm tài liệu hoặc nguồn chứng minh", "Người phản đối phải nộp phí, lệ phí"],
+      "notes": "Điều 112a, VBHN 160/2026/VBHN-LQ-VPQH; áp dụng quy định hiện hành tại 2026-11-30."
     },
 
     {
@@ -672,18 +664,11 @@
       "id": "IP-037",
       "category": "multi_hop",
       "query": "Doanh nghiệp nhỏ muốn sử dụng công thức hóa học của đối thủ. Nếu công thức không được đăng ký sáng chế, doanh nghiệp đó có thể tự do sử dụng không?",
-      "expected_documents": [
-        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
-      ],
-      "expected_articles": ["Điều 84", "Điều 85", "Điều 86"],
-      "ground_truth_answer": "Không nhất thiết. Nếu công thức hóa học không được đăng ký sáng chế nhưng được đối thủ bảo vệ như bí mật kinh doanh (không tiết lộ, có biện pháp bảo mật tích cực), thì việc sử dụng trái phép công thức đó bằng cách lấy cắp, hối lộ nhân viên, hoặc vi phạm hợp đồng bảo mật là xâm phạm quyền SHTT theo Điều 84-86 Luật SHTT. Tuy nhiên, nếu công thức được phát triển độc lập hoặc qua kỹ thuật tái tạo ngược (reverse engineering) hợp pháp, thì việc sử dụng là được phép.",
-      "key_factual_claims": [
-        "Công thức không đăng ký vẫn có thể được bảo hộ như bí mật kinh doanh",
-        "Lấy cắp bí mật kinh doanh là vi phạm Điều 84-86 Luật SHTT",
-        "Reverse engineering hợp pháp là được phép",
-        "Phát triển độc lập là được phép"
-      ],
-      "notes": "Tình huống thực tế quan trọng về bí mật kinh doanh vs. thông tin công khai"
+      "expected_documents": ["Luật Sở hữu trí tuệ"],
+      "expected_articles": ["Điều 84", "Điều 125", "Điều 127"],
+      "ground_truth_answer": "Không đương nhiên được tự do sử dụng. Công thức có thể đáp ứng điều kiện bảo hộ bí mật kinh doanh tại Điều 84. Việc vượt qua biện pháp bảo mật để lấy thông tin hoặc sử dụng bí mật không được phép có thể xâm phạm theo Điều 127. Khoản 3 Điều 125 cho phép sử dụng kết quả tự phát triển độc lập hoặc phân tích sản phẩm được phân phối hợp pháp nếu không có thỏa thuận khác với chủ sở hữu bí mật hoặc người bán.",
+      "key_factual_claims": ["Công thức không đăng ký vẫn có thể được bảo hộ như bí mật kinh doanh", "Lấy bí mật kinh doanh bằng cách vượt qua biện pháp bảo mật có thể xâm phạm quyền", "Có thể phân tích sản phẩm được phân phối hợp pháp nếu không có thỏa thuận khác", "Có thể sử dụng công thức do mình phát triển độc lập"],
+      "notes": "Điều 84, khoản 3 Điều 125, Điều 127, VBHN 160/2026/VBHN-LQ-VPQH."
     },
 
     {

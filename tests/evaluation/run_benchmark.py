@@ -129,13 +129,17 @@ def score_factual_claims(response_text: str, claims: list[str]) -> dict[str, Any
     if not claims:
         return {"score": None, "details": [], "note": "no claims"}
 
-    response_lower = response_text.casefold()
+    answer = re.split(r"(?im)^\s*(?:Nguồn tham khảo|Kết quả kiểm chứng|Giới hạn)\s*:?\s*$", response_text, maxsplit=1)[0]
+    response_lower = answer.casefold()
+    if response_lower.strip().endswith("chưa có đủ căn cứ để tạo câu trả lời."):
+        response_lower = ""
     # Normalize durations only: do not rewrite dates, law numbers or article numbers.
     duration_words = {"bảy mươi lăm": 75, "một trăm": 100, "hai mươi lăm": 25,
                       "mười lăm": 15, "năm mươi": 50, "năm": 5}
     duration_words.update({"mười": 10, "hai mươi": 20, "ba": 3, "hai": 2, "một": 1})
     for word, number in sorted(duration_words.items(), key=lambda item: -len(item[0])):
-        response_lower = re.sub(rf"\b{word} (?=năm\b)", f"{number} ", response_lower)
+        response_lower = re.sub(rf"\b{word} (?=(?:năm|tháng|tuần|ngày)\b)", f"{number} ", response_lower)
+    response_lower = re.sub(r"\b0+(\d+)\s+(năm|tháng|tuần|ngày)\b", r"\1 \2", response_lower)
     response_words = set(re.findall(r"\w+", response_lower))
     details = []
     hits = 0
@@ -148,7 +152,7 @@ def score_factual_claims(response_text: str, claims: list[str]) -> dict[str, Any
             continue
         matched = sum(w in response_words for w in words)
         ratio = matched / len(words)
-        durations = re.findall(r"\b\d+\s+năm\b", claim.casefold())
+        durations = re.findall(r"\b\d+\s+(?:năm|tháng|tuần|ngày)\b", claim.casefold())
         absent = [duration for duration in durations if not re.search(rf"\b{duration}\b", response_lower)]
         missing_durations.extend(absent)
         hit = ratio >= 0.6 and not absent
@@ -756,7 +760,7 @@ async def run_benchmark(
     summary = {
         "run_at": datetime.now().isoformat(),
         "dataset": str(dataset_path),
-        "scoring_version": 2,
+        "scoring_version": 3,
         "scored_cases": len(scored),
         "quality_pass_rate": round(passed / len(scored), 3) if scored and not dry_run else None,
         "api_url": api_url,
