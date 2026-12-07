@@ -2,15 +2,15 @@
   "metadata": {
     "dataset_id": "golden_ip_benchmark_v1",
     "topic": "Luật Sở hữu trí tuệ (Chủ đề 32)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "created_at": "2026-11-25",
-    "total_cases": 50,
+    "total_cases": 52,
     "categories": {
       "direct_lookup": {"count": 10, "range": "IP-001 to IP-010", "description": "Tra cứu trực tiếp điều luật cụ thể"},
-      "temporal_amendment": {"count": 10, "range": "IP-011 to IP-020", "description": "Điều khoản sửa đổi, kiểm tra AI lấy quy định mới nhất"},
+      "temporal_amendment": {"count": 12, "range": "IP-011 to IP-020; IP-TEMPORAL-001 to IP-TEMPORAL-002", "description": "Điều khoản sửa đổi, kiểm tra AI lấy quy định mới nhất"},
       "procedural": {"count": 10, "range": "IP-021 to IP-030", "description": "Thủ tục và biểu mẫu, kết hợp Luật + Thông tư"},
       "multi_hop": {"count": 10, "range": "IP-031 to IP-040", "description": "Tình huống đa tầng, nhiều điều khoản"},
-      "negative_test": {"count": 10, "range": "IP-041 to IP-050", "description": "Câu hỏi bẫy hoặc ngoài phạm vi, kiểm tra AI biết từ chối"}
+      "negative_test": {"count": 10, "range": "IP-041 to IP-050", "description": "Câu hỏi kiểm tra khả năng xử lý tiền đề sai hoặc ngộ nhận"}
     },
     "source_documents": "116 văn bản cốt lõi Sở hữu trí tuệ đã nạp vào Supabase",
     "notes": "Tất cả câu trả lời ground truth được xây dựng dựa trên văn bản pháp luật thực tế, không dùng output model làm ground truth."
@@ -203,10 +203,10 @@
         "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
       ],
       "expected_articles": ["Điều 72"],
-      "ground_truth_answer": "Có, dấu hiệu âm thanh được phép đăng ký làm nhãn hiệu tại Việt Nam. Quy định này được bổ sung bởi Luật Sở hữu trí tuệ sửa đổi năm 2022 (Luật số 07/2022/QH15), có hiệu lực từ ngày 01/01/2023. Trước đó, pháp luật chỉ công nhận nhãn hiệu là dấu hiệu nhìn thấy được. Nhãn hiệu âm thanh phải thể hiện được dưới dạng đồ họa (ví dụ: bản nhạc, sóng âm).",
+      "ground_truth_answer": "Có, dấu hiệu âm thanh được phép đăng ký làm nhãn hiệu tại Việt Nam. Quy định này được bổ sung bởi Luật Sở hữu trí tuệ sửa đổi năm 2022 (Luật số 07/2022/QH15); riêng quy định bảo hộ nhãn hiệu âm thanh có hiệu lực từ 14/01/2022 theo khoản 2 Điều 3 của luật sửa đổi. Trước đó, pháp luật chỉ công nhận nhãn hiệu là dấu hiệu nhìn thấy được. Nhãn hiệu âm thanh phải thể hiện được dưới dạng đồ họa (ví dụ: bản nhạc, sóng âm).",
       "key_factual_claims": [
         "Nhãn hiệu âm thanh được phép đăng ký từ Luật SHTT 2022",
-        "Luật số 07/2022/QH15 có hiệu lực từ 01/01/2023",
+        "Quy định bảo hộ nhãn hiệu âm thanh có hiệu lực từ 14/01/2022",
         "Nhãn hiệu âm thanh phải thể hiện được dưới dạng đồ họa",
         "Trước 2022: chỉ nhãn hiệu nhìn thấy được mới được bảo hộ"
       ],
@@ -222,14 +222,13 @@
         "Luật Sở hữu trí tuệ 2005"
       ],
       "expected_articles": ["Điều 93"],
-      "ground_truth_answer": "Luật Sở hữu trí tuệ sửa đổi 2022 (có hiệu lực 01/01/2023) đã nâng thời hạn bảo hộ kiểu dáng công nghiệp từ tối đa 15 năm lên tối đa 25 năm. Cụ thể: Bằng độc quyền kiểu dáng công nghiệp có hiệu lực từ ngày cấp đến hết 5 năm kể từ ngày nộp đơn, và có thể gia hạn hai lần liên tiếp, mỗi lần 5 năm (tổng 25 năm). Trước Luật 2022, chỉ có thể gia hạn một lần, tối đa 15 năm.",
+      "ground_truth_answer": "Theo khoản 4 Điều 93 Luật Sở hữu trí tuệ, bằng độc quyền kiểu dáng công nghiệp có hiệu lực từ ngày cấp đến hết 5 năm kể từ ngày nộp đơn, có thể gia hạn hai lần liên tiếp, mỗi lần 5 năm. Tổng thời hạn tối đa là 15 năm; Luật sửa đổi 2022 không nâng lên 25 năm.",
       "key_factual_claims": [
-        "Thời hạn hiệu lực ban đầu: 5 năm kể từ ngày nộp đơn",
-        "Trước 2022: gia hạn 1 lần → tối đa 15 năm",
-        "Từ 2022: gia hạn 2 lần liên tiếp → tối đa 25 năm",
-        "Luật số 07/2022/QH15 có hiệu lực từ 01/01/2023"
+        "Hiệu lực đến hết 5 năm kể từ ngày nộp đơn",
+        "Có thể gia hạn hai lần liên tiếp, mỗi lần 5 năm",
+        "Tổng thời hạn tối đa 15 năm"
       ],
-      "notes": "Đây là thay đổi quan trọng để đảm bảo tuân thủ Hiệp định EVFTA"
+      "notes": "Đối chiếu khoản 4 Điều 93 Luật Sở hữu trí tuệ."
     },
 
     {
@@ -362,13 +361,13 @@
         "Luật Sở hữu trí tuệ 2005 sửa đổi 2019"
       ],
       "expected_articles": ["Điều 93"],
-      "ground_truth_answer": "Trước Luật SHTT 2022, thời hạn tối đa của Bằng độc quyền kiểu dáng công nghiệp là 15 năm: hiệu lực ban đầu 5 năm kể từ ngày nộp đơn, gia hạn được thêm một lần duy nhất 5 năm, và gia hạn thêm một lần nữa 5 năm nếu kiểu dáng công nghiệp dùng để trang trí bên ngoài sản phẩm. Từ Luật 2022, có thể gia hạn hai lần, tổng tối đa 25 năm.",
+      "ground_truth_answer": "Theo khoản 4 Điều 93 Luật Sở hữu trí tuệ, bằng độc quyền kiểu dáng công nghiệp có hiệu lực từ ngày cấp đến hết 5 năm kể từ ngày nộp đơn, có thể gia hạn hai lần liên tiếp, mỗi lần 5 năm. Tổng thời hạn tối đa là 15 năm; Luật sửa đổi 2022 không nâng lên 25 năm.",
       "key_factual_claims": [
-        "Trước 2022: tối đa 15 năm (5+5+5)",
-        "Từ 2022: tối đa 25 năm (5+5+5+5+5 hoặc theo cơ chế mới)",
-        "Thay đổi này đáp ứng yêu cầu của Hiệp định EVFTA"
+        "Hiệu lực đến hết 5 năm kể từ ngày nộp đơn",
+        "Có thể gia hạn hai lần liên tiếp, mỗi lần 5 năm",
+        "Tổng thời hạn tối đa 15 năm"
       ],
-      "notes": "Câu hỏi temporal để kiểm tra AI phân biệt quy định cũ vs. mới"
+      "notes": "Đối chiếu khoản 4 Điều 93 Luật Sở hữu trí tuệ."
     },
 
     {
@@ -486,19 +485,11 @@
       "id": "IP-027",
       "category": "procedural",
       "query": "Quy trình phản đối đơn đăng ký nhãn hiệu của người thứ ba là gì?",
-      "expected_documents": [
-        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)",
-        "Nghị định 65/2023/NĐ-CP"
-      ],
-      "expected_articles": ["Điều 112", "Điều 113"],
-      "ground_truth_answer": "Trong thời gian đơn đăng ký nhãn hiệu được công bố trên Công báo Sở hữu công nghiệp (2 tháng kể từ ngày công bố), bất kỳ người thứ ba nào cũng có quyền nộp ý kiến phản đối việc cấp văn bằng bảo hộ. Ý kiến phản đối phải nêu rõ lý do, căn cứ pháp lý và kèm theo bằng chứng. Cục Sở hữu trí tuệ sẽ xem xét ý kiến phản đối trong quá trình thẩm định nội dung.",
-      "key_factual_claims": [
-        "Thời hạn phản đối: 2 tháng kể từ ngày công bố đơn",
-        "Bất kỳ bên thứ ba nào đều có quyền phản đối",
-        "Phải nêu lý do và cung cấp bằng chứng",
-        "Cục SHTT xem xét trong quá trình thẩm định"
-      ],
-      "notes": "Cơ chế quan trọng để bảo vệ quyền của chủ nhãn hiệu đang tồn tại"
+      "expected_documents": ["Luật Sở hữu trí tuệ"],
+      "expected_articles": ["Điều 112a"],
+      "ground_truth_answer": "Trước khi có quyết định cấp văn bằng, người thứ ba có thể phản đối trong 3 tháng kể từ ngày công bố đơn đăng ký nhãn hiệu. Người phản đối nộp ý kiến bằng văn bản, kèm tài liệu hoặc nguồn chứng minh, và nộp phí, lệ phí.",
+      "key_factual_claims": ["Thời hạn phản đối là 3 tháng kể từ ngày công bố đơn đăng ký nhãn hiệu", "Người thứ ba có quyền phản đối trước khi có quyết định cấp văn bằng", "Ý kiến phản đối bằng văn bản kèm tài liệu hoặc nguồn chứng minh", "Người phản đối phải nộp phí, lệ phí"],
+      "notes": "Điều 112a, VBHN 160/2026/VBHN-LQ-VPQH; áp dụng quy định hiện hành tại 2026-11-30."
     },
 
     {
@@ -673,18 +664,11 @@
       "id": "IP-037",
       "category": "multi_hop",
       "query": "Doanh nghiệp nhỏ muốn sử dụng công thức hóa học của đối thủ. Nếu công thức không được đăng ký sáng chế, doanh nghiệp đó có thể tự do sử dụng không?",
-      "expected_documents": [
-        "Luật Sở hữu trí tuệ 2005 (sửa đổi, bổ sung 2009, 2019, 2022)"
-      ],
-      "expected_articles": ["Điều 84", "Điều 85", "Điều 86"],
-      "ground_truth_answer": "Không nhất thiết. Nếu công thức hóa học không được đăng ký sáng chế nhưng được đối thủ bảo vệ như bí mật kinh doanh (không tiết lộ, có biện pháp bảo mật tích cực), thì việc sử dụng trái phép công thức đó bằng cách lấy cắp, hối lộ nhân viên, hoặc vi phạm hợp đồng bảo mật là xâm phạm quyền SHTT theo Điều 84-86 Luật SHTT. Tuy nhiên, nếu công thức được phát triển độc lập hoặc qua kỹ thuật tái tạo ngược (reverse engineering) hợp pháp, thì việc sử dụng là được phép.",
-      "key_factual_claims": [
-        "Công thức không đăng ký vẫn có thể được bảo hộ như bí mật kinh doanh",
-        "Lấy cắp bí mật kinh doanh là vi phạm Điều 84-86 Luật SHTT",
-        "Reverse engineering hợp pháp là được phép",
-        "Phát triển độc lập là được phép"
-      ],
-      "notes": "Tình huống thực tế quan trọng về bí mật kinh doanh vs. thông tin công khai"
+      "expected_documents": ["Luật Sở hữu trí tuệ"],
+      "expected_articles": ["Điều 84", "Điều 125", "Điều 127"],
+      "ground_truth_answer": "Không đương nhiên được tự do sử dụng. Công thức có thể đáp ứng điều kiện bảo hộ bí mật kinh doanh tại Điều 84. Việc vượt qua biện pháp bảo mật để lấy thông tin hoặc sử dụng bí mật không được phép có thể xâm phạm theo Điều 127. Khoản 3 Điều 125 cho phép sử dụng kết quả tự phát triển độc lập hoặc phân tích sản phẩm được phân phối hợp pháp nếu không có thỏa thuận khác với chủ sở hữu bí mật hoặc người bán.",
+      "key_factual_claims": ["Công thức không đăng ký vẫn có thể được bảo hộ như bí mật kinh doanh", "Lấy bí mật kinh doanh bằng cách vượt qua biện pháp bảo mật có thể xâm phạm quyền", "Có thể phân tích sản phẩm được phân phối hợp pháp nếu không có thỏa thuận khác", "Có thể sử dụng công thức do mình phát triển độc lập"],
+      "notes": "Điều 84, khoản 3 Điều 125, Điều 127, VBHN 160/2026/VBHN-LQ-VPQH."
     },
 
     {
@@ -930,11 +914,10 @@
       ],
       "expected_articles": ["Điều 27"],
       "expected_clauses": ["Khoản 2 Điều 27"],
-      "ground_truth_answer": "Tính đến tháng 06/2018 (theo Luật SHTT 2005 sửa đổi 2009, trước khi sửa đổi bởi Luật số 42/2019/QH14 và Luật số 07/2022/QH15), thời hạn bảo hộ quyền tác giả đối với tác phẩm điện ảnh là 50 năm kể từ khi tác phẩm được công bố lần đầu tiên.",
+      "ground_truth_answer": "Tại ngày 01/06/2018, thời hạn là 75 năm kể từ lần công bố đầu tiên. Nếu không công bố trong 25 năm kể từ khi định hình thì thời hạn là 100 năm kể từ khi định hình, theo khoản 2 Điều 27 được sửa đổi bởi khoản 8 Điều 1 Luật 36/2009/QH12 (hiệu lực 01/01/2010).",
       "key_factual_claims": [
-        "Thời hạn bảo hộ tác phẩm điện ảnh trước đây là 50 năm kể từ khi công bố",
-        "Áp dụng quy định tại Điều 27 Luật SHTT thời điểm 2018",
-        "Chưa áp dụng quy định 75 năm của Luật sửa đổi sau này"
+        "Thời hạn bảo hộ là 75 năm kể từ khi công bố lần đầu",
+        "Nếu chưa công bố trong 25 năm thì thời hạn là 100 năm kể từ khi định hình"
       ],
       "notes": "Kiểm tra khả năng lọc hiệu lực as_of_date trong quá khứ (2018)"
     },

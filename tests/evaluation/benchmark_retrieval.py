@@ -35,6 +35,13 @@ from typing import Any
 
 from dotenv import load_dotenv
 
+if __package__:
+    from .legal_matching import matches_document, matches_location
+else:
+    from legal_matching import matches_document, matches_location
+
+
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -47,14 +54,14 @@ RESULTS_DIR = PROJECT_ROOT / "tests" / "evaluation" / "results"
 DEFAULT_USAGE_POLICIES = ("EXPERIMENTAL_ONLY", "public")
 
 
-_ARTICLE_NODE_PATTERN = re.compile(r"(?:^|-)article-(\d+)(?:-|$)")
+_ARTICLE_NODE_PATTERN = re.compile(r"(?:^|-)article-(\d+[a-zđ]?)(?:-|$)")
 
 
 def _expected_article_numbers(expected_articles: list[str]) -> set[str]:
     """Trích số điều từ nhãn dạng 'Điều 93' / 'Điều 119'."""
     numbers: set[str] = set()
     for art in expected_articles:
-        match = re.search(r"\d+", art)
+        match = re.search(r"\d+[a-zđ]?", art, re.I)
         if match:
             numbers.add(match.group())
     return numbers
@@ -66,7 +73,7 @@ def check_chunk_relevance(content: str, expected_articles: list[str]) -> bool:
         return False
     content_lower = content.lower()
     for art in expected_articles:
-        if art.lower() in content_lower:
+        if matches_location(art, content_lower):
             return True
     return False
 
@@ -76,58 +83,12 @@ def check_evidence_article(evidence: Any, expected_articles: list[str]) -> bool:
     Nhiều chunk không nhắc lại 'Điều N' trong text nhưng node_id mang 'article-N'."""
     if not expected_articles:
         return False
-    if check_chunk_relevance(evidence.content or "", expected_articles):
-        return True
-    expected_numbers = _expected_article_numbers(expected_articles)
-    if not expected_numbers:
-        return False
-    found: set[str] = set()
+    found = set()
     for field in (evidence.node_id or "", evidence.block_id or ""):
         found.update(_ARTICLE_NODE_PATTERN.findall(field))
-    return bool(expected_numbers & found)
-
-
-# Nhóm văn bản Luật SHTT và các luật sửa đổi (cùng đánh số điều luật nên thay thế được nhau)
-SHTT_LAW_FAMILY_PATTERN = re.compile(
-    r"luật\s+(50/2005|36/2009|42/2019|07/2022|131/2025)|vbhn-vpqh|hợp nhất luật sở hữu trí tuệ",
-    re.IGNORECASE,
-)
-
-
-def build_doc_predicate(expected_doc: str):
-    """Trả về predicate(tên_doc, breadcrumb) cho 1 văn bản kỳ vọng trong dataset."""
-    label = expected_doc.lower()
-    codes = re.findall(r"\d{1,4}/\d{4}", label)
-
-    if "vbhn-vpqh" in label:
-        return lambda title, breadcrumb: "vbhn-vpqh" in f"{title} {breadcrumb}".lower()
-    if "sở hữu trí tuệ" in label and not codes:
-        # "Luật SHTT 2005 (sửa đổi 2009, 2019, 2022)" = cả họ luật SHTT đều chấp nhận
-        return lambda title, breadcrumb: SHTT_LAW_FAMILY_PATTERN.search(f"{title} {breadcrumb}") is not None
-    if codes:
-        def predicate(title: str, breadcrumb: str, codes=tuple(codes)):
-            hay = f"{title} {breadcrumb}".lower()
-            return any(c in hay for c in codes)
-
-        return predicate
-    # Không nhận diện được mã văn bản → chỉ khớp theo từ khóa tên (hơi lỏng nhưng vẫn theo doc)
-    keywords = [w for w in re.findall(r"[a-zà-ỹđ0-9]{4,}", label) if w not in {"về", "trong", "lĩnh", "vực"}]
-
-    def keyword_predicate(title: str, breadcrumb: str, keywords=tuple(keywords)):
-        hay = f"{title} {breadcrumb}".lower()
-        return any(k in hay for k in keywords)
-
-    return keyword_predicate
-
-
-def build_expected_doc_check(expected_documents: list[str]):
-    """Gộp các predicate: chunk chỉ 'relevant' nếu ĐIỀU luật khớp VÀ thuộc 1 văn bản kỳ vọng."""
-    predicates = [build_doc_predicate(d) for d in expected_documents]
-
-    def check(title: str, breadcrumb: str) -> bool:
-        return any(p(title, breadcrumb) for p in predicates)
-
-    return check
+    if found:
+        return bool(_expected_article_numbers(expected_articles) & found)
+    return check_chunk_relevance(evidence.content or "", expected_articles)
 
 
 def check_evidence_relevant(
@@ -168,7 +129,8 @@ async def evaluate_single_retrieval(
     res = await retrieval_service.search(req)
     latency_ms = round((time.monotonic() - start) * 1000)
 
-    expected_doc_check = build_expected_doc_check(expected_documents or [])
+    def expected_doc_check(title, breadcrumb):
+        return not expected_documents or any(matches_document(label, title) for label in expected_documents)
 
     evidence_list = list(res.evidence)
     first_hit_rank: int | None = None
@@ -186,10 +148,11 @@ async def evaluate_single_retrieval(
                     hits_at[k] = True
 
     reciprocal_rank = 1.0 / first_hit_rank if first_hit_rank is not None else 0.0
-    precision_at_k = round(relevant_count / len(evidence_list), 3) if evidence_list else 0.0
+    precision_at_k = round(relevant_count / top_k, 3)
 
     return {
         "status": res.status,
+        "error_code": res.error.code if res.error else None,
         "evidence_count": len(evidence_list),
         "latency_ms": latency_ms,
         "first_hit_rank": first_hit_rank,
@@ -260,8 +223,12 @@ async def run_retrieval_benchmark(
                 strict=strict,
             )
             hit_str = f"Rank={res['first_hit_rank']}" if res["first_hit_rank"] else "MISS"
+            if res["status"] == "FAILED":
+                hit_str = f"ERROR: {res['error_code']}"
             status_emoji = "✅" if res["hits_at"].get(min(top_k, 5)) else "❌"
-            print(f"  [{case.get('id', 'N/A')}] {status_emoji} {hit_str:<10} RR={res['reciprocal_rank']:.2f}  latency={res['latency_ms']}ms")
+            if res["status"] == "FAILED":
+                res = {**res, "reciprocal_rank": None, "precision_at_k": None, "hits_at": None}
+            print(f"  [{case['id']}] {status_emoji} {hit_str:<10} latency={res['latency_ms']}ms")
             return {
                 "id": case.get("id"),
                 "category": case.get("category"),
@@ -277,18 +244,21 @@ async def run_retrieval_benchmark(
         print("Không có test case nào phù hợp để đánh giá.")
         return {}
 
+    completed = [r for r in results if r["status"] != "FAILED"]
+    failed_count = total - len(completed)
+
     # Tổng hợp chỉ số
-    hit_1 = sum(1 for r in results if r["hits_at"][1]) / total
-    hit_3 = sum(1 for r in results if r["hits_at"][3]) / total
-    hit_5 = sum(1 for r in results if r["hits_at"][5]) / total
-    hit_10 = sum(1 for r in results if r["hits_at"][10]) / total
-    mean_mrr = sum(r["reciprocal_rank"] for r in results) / total
-    avg_precision = sum(r["precision_at_k"] for r in results) / total
-    avg_latency = sum(r["latency_ms"] for r in results) / total
+    hit_1 = sum(1 for r in completed if r["hits_at"][1]) / len(completed) if completed else None
+    hit_3 = sum(1 for r in completed if r["hits_at"][3]) / len(completed) if completed else None
+    hit_5 = sum(1 for r in completed if r["hits_at"][5]) / len(completed) if completed else None
+    hit_10 = sum(1 for r in completed if r["hits_at"][10]) / len(completed) if completed else None
+    mean_mrr = sum(r["reciprocal_rank"] for r in completed) / len(completed) if completed else None
+    avg_precision = sum(r["precision_at_k"] for r in completed) / len(completed) if completed else None
+    avg_latency = sum(r["latency_ms"] for r in completed) / len(completed) if completed else None
 
     # Phân nhóm theo category
     by_category: dict[str, Any] = {}
-    for r in results:
+    for r in completed:
         cat = r["category"]
         if cat not in by_category:
             by_category[cat] = {"total": 0, "hits_5": 0, "rr_sum": 0.0}
@@ -309,22 +279,29 @@ async def run_retrieval_benchmark(
         "run_at": datetime.now().isoformat(),
         "dataset": str(dataset_path),
         "mode": mode.value,
+        "scoring_version": 2,
         "top_k": top_k,
         "rerank_pool": rerank_pool,
         "total_cases": total,
-        "hit_at_1": round(hit_1, 3),
-        "hit_at_3": round(hit_3, 3),
-        "hit_at_5": round(hit_5, 3),
-        "hit_at_10": round(hit_10, 3),
-        "mean_reciprocal_rank": round(mean_mrr, 3),
-        "avg_precision_at_k": round(avg_precision, 3),
-        "avg_latency_ms": round(avg_latency, 1),
+        "scored_cases": len(completed),
+        "failed_cases": failed_count,
+        "hit_at_1": round(hit_1, 3) if hit_1 is not None else None,
+        "hit_at_3": round(hit_3, 3) if hit_3 is not None else None,
+        "hit_at_5": round(hit_5, 3) if hit_5 is not None else None,
+        "hit_at_10": round(hit_10, 3) if hit_10 is not None else None,
+        "mean_reciprocal_rank": round(mean_mrr, 3) if mean_mrr is not None else None,
+        "avg_precision_at_k": round(avg_precision, 3) if avg_precision is not None else None,
+        "avg_latency_ms": round(avg_latency, 1) if avg_latency is not None else None,
         "by_category": cat_summary,
     }
 
     print(f"\n{'='*75}")
     print("  RETRIEVAL METRICS SUMMARY")
     print(f"{'='*75}")
+    print(f"  Scored: {len(completed)}/{total}; execution failures: {failed_count}")
+    if not completed:
+        print("No quality metrics: all queries failed.")
+        return {"summary": summary, "results": results}
     print(f"  Hit@1 Rate        : {summary['hit_at_1']:.1%}")
     print(f"  Hit@3 Rate        : {summary['hit_at_3']:.1%}")
     print(f"  Hit@5 Rate        : {summary['hit_at_5']:.1%}")
@@ -351,7 +328,7 @@ def main():
     parser.add_argument("--category", default=None)
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument("--mode", choices=["bm25", "dense", "hybrid"], default="bm25")
-    parser.add_argument("--concurrency", type=int, default=2)
+    parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument(
         "--timeout",
         type=float,
@@ -411,6 +388,8 @@ def main():
             out_path = RESULTS_DIR / f"retrieval_benchmark_{args.mode}_{timestamp}.json"
         out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"  Results saved → {out_path}\n")
+        if report["summary"]["failed_cases"]:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

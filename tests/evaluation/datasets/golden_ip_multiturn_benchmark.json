@@ -151,6 +151,7 @@
         {
           "turn_index": 1,
           "query": "Tôi muốn đăng ký bản quyền thì cần làm gì?",
+          "expected_behavior": "clarify",
           "expected_documents": ["Luật Sở hữu trí tuệ"],
           "expected_articles": [],
           "ground_truth_answer": "Hệ thống cần yêu cầu làm rõ loại hình tác phẩm hoặc đối tượng (quyền tác giả như phần mềm, âm nhạc, văn học, hội họa hay quyền sở hữu công nghiệp như nhãn hiệu, sáng chế, kiểu dáng công nghiệp).",

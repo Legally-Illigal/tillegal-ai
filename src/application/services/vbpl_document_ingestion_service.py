@@ -78,6 +78,25 @@ class VbplDocumentIngestionService:
             progress["stage"] = "source_lookup"
             existing = await self._documents.get_by_source_record_id(SOURCE_ID, page.document_id)
             previous_metadata = _mapping(existing.get("raw_metadata")) if existing is not None else {}
+            if existing is not None and previous_metadata.get("content_update_policy") == "manual_only":
+                markdown_ref = _optional_string(existing, "raw_content_ref")
+                if not markdown_ref:
+                    raise RuntimeError("Manual-only VBPL document has no Markdown reference")
+                bucket, key = _storage_location(markdown_ref, self._bucket)
+                content = await asyncio.to_thread(self._storage.download, bucket, key)
+                if hashlib.sha256(content).hexdigest() != existing.get("raw_content_sha256"):
+                    raise RuntimeError("Manual-only VBPL Markdown failed SHA-256 verification")
+                return {
+                    "source_document_id": existing.get("id"),
+                    "source_record_id": page.document_id,
+                    "action": "skipped_manual_only",
+                    "attachment_count": len(page.attachments),
+                    "downloaded_attachment_count": 0,
+                    "markdown_created": False,
+                    "markdown_source_file": None,
+                    "markdown_skipped_reason": None,
+                    "markdown_indexing": None,
+                }
             previous_stored_files = _stored_files(previous_metadata)
             stored_files = previous_stored_files
             raw_file_ref = _optional_string(existing, "raw_file_ref")
@@ -254,7 +273,10 @@ class VbplDocumentIngestionService:
                 metadata.update(sitemap_lastmod=document_url.lastmod.isoformat(), sitemap_url=document_url.sitemap_url)
             else:
                 metadata.update(discovery_method="issued_date_search", search_job_id=document_url.search_job_id)
-            if markdown_skipped_reason is not None:
+            if final_markdown_ref is not None and "markdown_skipped_reason" in metadata:
+                # The upsert merges JSON; omitting the key would preserve the stale reason.
+                metadata["markdown_skipped_reason"] = None
+            elif markdown_skipped_reason is not None:
                 metadata["markdown_skipped_reason"] = markdown_skipped_reason
             if existing is None or needs_file_backfill or "stored_files" in previous_metadata or markdown_created:
                 metadata["stored_files"] = stored_files

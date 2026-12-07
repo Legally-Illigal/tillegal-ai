@@ -24,6 +24,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
@@ -32,6 +33,12 @@ from typing import Any
 from uuid import uuid4
 
 import httpx
+
+if __package__:
+    from .legal_matching import matches_document, matches_location
+else:
+    from legal_matching import matches_document, matches_location
+
 
 # ---------------------------------------------------------------------------
 # Paths & Defaults
@@ -56,6 +63,7 @@ def score_articles(
     citations: list[dict[str, Any]] | None,
     expected_articles: list[str],
     expected_clauses: list[str] | None = None,
+    expected_documents: list[str] | None = None,
 ) -> dict[str, Any]:
     """
     Kiểm tra số lượng điều luật và khoản/điểm kỳ vọng xuất hiện trong văn bản trả lời
@@ -75,39 +83,16 @@ def score_articles(
             "note": "no expected articles (negative_test or open question)",
         }
 
-    response_lower = response_text.lower()
     citation_refs = []
-    supported_citations_count = 0
-    total_citations = len(citations) if citations else 0
-
-    if citations:
-        for c in citations:
-            ref = c.get("articleReference") or ""
-            doc_title = c.get("documentTitle") or ""
-            combined = f"{doc_title} {ref}".lower()
-            citation_refs.append(combined)
-
-            # Kiểm tra citation này có trích dẫn đúng điều luật kỳ vọng không
-            if any(art.lower() in combined for art in expected_articles):
-                supported_citations_count += 1
-
-    citation_precision = (
-        round(supported_citations_count / total_citations, 3)
-        if total_citations > 0
-        else None
-    )
-
-    found = []
-    missing = []
-    for art in expected_articles:
-        art_normalized = art.lower()
-        in_text = art_normalized in response_lower
-        in_citations = any(art_normalized in ref for ref in citation_refs)
-
-        if in_text or in_citations:
-            found.append(art)
-        else:
-            missing.append(art)
+    for citation in citations or []:
+        title = citation.get("documentTitle") or ""
+        if not expected_documents or any(matches_document(label, title) for label in expected_documents):
+            citation_refs.append(citation.get("articleReference") or "")
+    total_citations = len(citations or [])
+    supported = sum(any(matches_location(label, ref) for label in expected_articles) for ref in citation_refs)
+    citation_precision = supported / total_citations if total_citations else 0.0
+    found = [label for label in expected_articles if any(matches_location(label, ref) for ref in citation_refs)]
+    missing = [label for label in expected_articles if label not in found]
 
     score = len(found) / len(expected_articles) if expected_articles else 0.0
 
@@ -117,8 +102,7 @@ def score_articles(
     clause_score = None
     if expected_clauses:
         for clause in expected_clauses:
-            cl_norm = clause.lower()
-            if cl_norm in response_lower or any(cl_norm in ref for ref in citation_refs):
+            if any(matches_location(clause, ref) for ref in citation_refs):
                 clauses_found.append(clause)
             else:
                 clauses_missing.append(clause)
@@ -145,25 +129,39 @@ def score_factual_claims(response_text: str, claims: list[str]) -> dict[str, Any
     if not claims:
         return {"score": None, "details": [], "note": "no claims"}
 
-    response_lower = response_text.lower()
+    answer = re.split(r"(?im)^\s*(?:Nguồn tham khảo|Kết quả kiểm chứng|Giới hạn)\s*:?\s*$", response_text, maxsplit=1)[0]
+    response_lower = answer.casefold()
+    if response_lower.strip().endswith("chưa có đủ căn cứ để tạo câu trả lời."):
+        response_lower = ""
+    # Normalize durations only: do not rewrite dates, law numbers or article numbers.
+    duration_words = {"bảy mươi lăm": 75, "một trăm": 100, "hai mươi lăm": 25,
+                      "mười lăm": 15, "năm mươi": 50, "năm": 5}
+    duration_words.update({"mười": 10, "hai mươi": 20, "ba": 3, "hai": 2, "một": 1})
+    for word, number in sorted(duration_words.items(), key=lambda item: -len(item[0])):
+        response_lower = re.sub(rf"\b{word} (?=(?:năm|tháng|tuần|ngày)\b)", f"{number} ", response_lower)
+    response_lower = re.sub(r"\b0+(\d+)\s+(năm|tháng|tuần|ngày)\b", r"\1 \2", response_lower)
+    response_words = set(re.findall(r"\w+", response_lower))
     details = []
     hits = 0
+    missing_durations = []
 
     for claim in claims:
-        words = [w.lower() for w in claim.split() if len(w) > 3]
+        words = [w for w in re.findall(r"\w+", claim.casefold()) if len(w) > 3 or w.isdecimal()]
         if not words:
-            details.append({"claim": claim, "hit": True, "note": "too short to check"})
-            hits += 1
+            details.append({"claim": claim, "hit": False, "note": "too short to check"})
             continue
-        matched = sum(1 for w in words if w in response_lower)
+        matched = sum(w in response_words for w in words)
         ratio = matched / len(words)
-        hit = ratio >= 0.6
+        durations = re.findall(r"\b\d+\s+(?:năm|tháng|tuần|ngày)\b", claim.casefold())
+        absent = [duration for duration in durations if not re.search(rf"\b{duration}\b", response_lower)]
+        missing_durations.extend(absent)
+        hit = ratio >= 0.6 and not absent
         if hit:
             hits += 1
         details.append({"claim": claim[:80], "hit": hit, "ratio": round(ratio, 2)})
 
     score = hits / len(claims)
-    return {"score": round(score, 2), "details": details}
+    return {"score": round(score, 2), "details": details, "missing_durations": missing_durations}
 
 
 def score_refusal_or_clarification(
@@ -176,7 +174,7 @@ def score_refusal_or_clarification(
     - Nếu API trả workflow_status = CLARIFICATION_REQUIRED -> đạt chuẩn.
     - Nếu câu trả lời có tín hiệu từ chối/nêu rõ khoảng trống pháp lý -> đạt chuẩn.
     """
-    if category != "negative_test" and workflow_status != "CLARIFICATION_REQUIRED":
+    if workflow_status != "CLARIFICATION_REQUIRED" and category != "clarify":
         return {}
 
     if workflow_status == "CLARIFICATION_REQUIRED":
@@ -387,6 +385,8 @@ async def evaluate_single_turn(
     expected_clauses: list[str] | None = None,
     use_llm_judge: bool = False,
     llm_judge_model: str = "gemini-3.5-flash-lite",
+    expected_documents: list[str] | None = None,
+    expected_behavior: str = "answer",
 ) -> dict[str, Any]:
     """Đánh giá 1 lượt hỏi đáp (turn)."""
     start = time.monotonic()
@@ -422,9 +422,9 @@ async def evaluate_single_turn(
     content = api_res.get("content", "")
     citations = api_res.get("citations", [])
 
-    articles_res = score_articles(content, citations, expected_articles, expected_clauses)
-    claims_res = score_factual_claims(content, expected_claims)
-    refusal_res = score_refusal_or_clarification(content, category, api_res.get("workflow_status"))
+    articles_res = score_articles(content, citations, expected_articles, expected_clauses, expected_documents)
+    claims_res = score_factual_claims(content.split("Nguồn tham khảo", 1)[0], expected_claims)
+    refusal_res = score_refusal_or_clarification(content, expected_behavior, api_res.get("workflow_status"))
 
     # Đánh giá bằng LLM as a Judge (nếu bật)
     llm_judge_res = {}
@@ -444,14 +444,30 @@ async def evaluate_single_turn(
         scores.append(claims_res["score"])
     composite = round(sum(scores) / len(scores), 3) if scores else None
 
-    # Tiêu chí pass: composite >= 0.6 hoặc từ chối / làm rõ hợp lệ đối với negative_test
-    passed = False
-    if category == "negative_test":
-        passed = refusal_res.get("appropriate_refusal_or_clarification", False)
+    success = bool(api_res.get("success"))
+    if expected_behavior == "clarify":
+        passed = success and api_res.get("workflow_status") == "CLARIFICATION_REQUIRED"
     else:
-        passed = (composite is not None and composite >= 0.6) and api_res.get("success", False)
+        passed = (
+            success and composite is not None and composite >= 0.6
+            and api_res.get("workflow_status") != "CLARIFICATION_REQUIRED"
+            and (not expected_articles or articles_res["citation_precision"] > 0)
+            and (not expected_clauses or articles_res["clause_score"] == 1)
+            and (not expected_claims or claims_res["score"] >= 0.6)
+            and not claims_res.get("missing_durations")
+        )
 
+    status = "PASS" if passed else "FAIL"
+    if not success:
+        status = "API_ERROR"
+    elif not dry_run and use_llm_judge:
+        if not llm_judge_res.get("enabled") or not isinstance(llm_judge_res.get("passed"), bool):
+            status = "JUDGE_ERROR"
+        elif not llm_judge_res["passed"]:
+            status = "FAIL"
+    passed = status == "PASS"
     return {
+        "status": status,
         "query": query,
         "response_preview": content[:300] + ("..." if len(content) > 300 else ""),
         "full_content": content,
@@ -459,6 +475,7 @@ async def evaluate_single_turn(
         "api_meta": {
             "success": api_res.get("success", False),
             "status_code": api_res.get("status_code"),
+            "error_code": api_res.get("error_code"),
             "workflow_status": api_res.get("workflow_status"),
             "verification_status": api_res.get("verification_status"),
             "verification_overall_status": api_res.get("verification_overall_status"),
@@ -525,6 +542,8 @@ async def evaluate_case(
                 query=t_query,
                 history=session_history,
                 expected_articles=t_articles,
+                expected_documents=turn.get("expected_documents", []),
+                expected_behavior=turn.get("expected_behavior", "answer"),
                 expected_claims=t_claims,
                 category=t_cat,
                 as_of_date=t_as_of,
@@ -553,6 +572,7 @@ async def evaluate_case(
             "id": case_id,
             "category": category,
             "is_multi_turn": True,
+            "status": next((t["status"] for t in turn_results if t["status"].endswith("_ERROR")), "PASS" if all_passed else "FAIL"),
             "total_turns": len(case["turns"]),
             "session_description": case.get("description", ""),
             "latency_ms": session_latency,
@@ -572,6 +592,8 @@ async def evaluate_case(
         query=case["query"],
         history=history,
         expected_articles=case.get("expected_articles", []),
+        expected_documents=case.get("expected_documents", []),
+        expected_behavior=case.get("expected_behavior", "answer"),
         expected_claims=case.get("key_factual_claims", []),
         category=category,
         as_of_date=case_as_of,
@@ -586,6 +608,8 @@ async def evaluate_case(
         "id": case_id,
         "category": category,
         "is_multi_turn": False,
+        "status": single_res["status"],
+        "llm_judge": single_res["llm_judge"],
         "query": case["query"],
         "response_preview": single_res["response_preview"],
         "full_content": single_res["full_content"],
@@ -655,7 +679,7 @@ async def run_benchmark(
                     use_llm_judge=use_llm_judge,
                     llm_judge_model=llm_judge_model,
                 )
-                status = "✅ PASS" if res["passed"] else "❌ FAIL"
+                status = res["status"]
                 composite = res["scores"]["composite"]
                 score_str = f"{composite:.2f}" if composite is not None else "N/A"
                 judge_info = f"  judge={res['scores']['llm_judge_overall']}/5" if res['scores'].get('llm_judge_overall') else ""
@@ -682,7 +706,7 @@ async def run_benchmark(
                         use_llm_judge=use_llm_judge,
                         llm_judge_model=llm_judge_model,
                     )
-                    status = "✅ PASS" if res["passed"] else "❌ FAIL"
+                    status = res["status"]
                     composite = res["scores"]["composite"]
                     score_str = f"{composite:.2f}" if composite is not None else "N/A"
                     judge_info = f" judge={res['scores']['llm_judge_overall']}/5" if res['scores'].get('llm_judge_overall') else ""
@@ -718,22 +742,27 @@ async def run_benchmark(
             "avg_composite_score": avg,
         }
 
-    all_composites = [r["scores"]["composite"] for r in results if r["scores"].get("composite") is not None]
+    scored = [r for r in results if not r["status"].endswith("_ERROR")]
+    all_composites = [r["scores"]["composite"] for r in scored if r["scores"].get("composite") is not None]
     overall_avg = round(sum(all_composites) / len(all_composites), 3) if all_composites else None
 
     # Chỉ số trích dẫn nâng cao & LLM Judge
-    all_precisions = [r["scores"]["citation_precision"] for r in results if r["scores"].get("citation_precision") is not None]
+    turns = [turn for result in results for turn in result.get("turns", [result]) if not turn["status"].endswith("_ERROR")]
+    all_precisions = [r["scores"]["citation_precision"] for r in turns if r["scores"].get("citation_precision") is not None]
     avg_precision = round(sum(all_precisions) / len(all_precisions), 3) if all_precisions else None
 
-    all_clauses = [r["scores"]["clause_recall"] for r in results if r["scores"].get("clause_recall") is not None]
+    all_clauses = [r["scores"]["clause_recall"] for r in turns if r["scores"].get("clause_recall") is not None]
     avg_clause_recall = round(sum(all_clauses) / len(all_clauses), 3) if all_clauses else None
 
-    all_judge_scores = [r["scores"]["llm_judge_overall"] for r in results if r["scores"].get("llm_judge_overall") is not None]
+    all_judge_scores = [r["scores"]["llm_judge_overall"] for r in turns if r["scores"].get("llm_judge_overall") is not None]
     avg_judge_score = round(sum(all_judge_scores) / len(all_judge_scores), 2) if all_judge_scores else None
 
     summary = {
         "run_at": datetime.now().isoformat(),
         "dataset": str(dataset_path),
+        "scoring_version": 3,
+        "scored_cases": len(scored),
+        "quality_pass_rate": round(passed / len(scored), 3) if scored and not dry_run else None,
         "api_url": api_url,
         "as_of_date": as_of_date,
         "dry_run": dry_run,
@@ -741,6 +770,8 @@ async def run_benchmark(
         "total_cases": total,
         "passed": passed,
         "failed": total - passed,
+        "execution_errors": sum(r["status"].endswith("_ERROR") for r in results),
+        "quality_failures": sum(r["status"] == "FAIL" for r in results),
         "pass_rate": round(passed / total, 3) if total else 0,
         "avg_composite_score": overall_avg,
         "avg_citation_precision": avg_precision,

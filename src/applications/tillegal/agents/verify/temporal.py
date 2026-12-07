@@ -96,9 +96,9 @@ def compare_metadata(native: dict, as_of_date: date) -> tuple[str, tuple[str, ..
         status_date = native.get("source_metadata", {}).get("effect_status_as_of_date")
         if status_date == as_of_date.isoformat() and status in {"IN_FORCE", "NOT_YET_EFFECTIVE", "EXPIRED"}:
             if (
-                (status == "IN_FORCE" and end is not None and as_of_date > end)
+                (status == "IN_FORCE" and end is not None and as_of_date >= end)
                 or (status == "NOT_YET_EFFECTIVE" and start is not None and as_of_date >= start)
-                or (status == "EXPIRED" and end is not None and as_of_date <= end)
+                or (status == "EXPIRED" and end is not None and as_of_date < end)
             ):
                 return "CONFLICT", tuple(diagnostics + ["STATUS_DATE_CONFLICT"])
     if start is None:
@@ -107,7 +107,7 @@ def compare_metadata(native: dict, as_of_date: date) -> tuple[str, tuple[str, ..
         diagnostics.append("EFFECTIVE_TO_NOT_CONFIRMED")
     if start is not None and as_of_date < start:
         return "BEFORE", tuple(diagnostics)
-    if end is not None and as_of_date > end:
+    if end is not None and as_of_date >= end:
         return "AFTER", tuple(diagnostics)
     if start is not None and end is not None:
         return "WITHIN_REPORTED_INTERVAL", tuple(diagnostics)
