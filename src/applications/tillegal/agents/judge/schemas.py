@@ -78,6 +78,7 @@ for _key in (
     "form",
     "issuing_authority",
     "source_version",
+    "source_snapshot_id",
     "effect_status_reported",
     "status_observed_at",
     "collected_at",
@@ -166,6 +167,21 @@ NATIVE = obj(
 )
 CONTEXT = obj(
     {
+        "batch_scope": {"enum": ["LOCAL_BATCH_NOT_FINAL"]},
+        "packing_scope": obj({
+            "policy_version": text(),
+            "archive_evidence_count": {"type": "integer", "minimum": 0},
+            "omitted": array(obj({"evidence_id": ID, "reason": {"enum": ["CONTEXT_BUDGET"]}}), 128),
+            "issue_selected": array(obj({"issue_id": ID, "evidence_ids": array(ID, 128, unique=True)}), 64),
+            "conflicts": array(obj({
+                "evidence_ids": array(ID, 128, unique=True), "issue_ids": array(ID, 64, unique=True),
+                "unmapped_evidence_ids": array(ID, 128, unique=True),
+                "status": {"enum": ["KEPT", "OMITTED_UNRESOLVED"]},
+            }), 128),
+            "blocked_full_issue_ids": array(ID, 64, unique=True),
+            "unrepresented_issue_ids": array(ID, 64, unique=True),
+            "assessment_scope": {"enum": ["SELECTED_EVIDENCE_ONLY_NOT_ENTIRE_ARCHIVE"]},
+        }),
         "native_search": NATIVE,
         "bundle_status": {"enum": ["EMPTY", "PARTIAL", "ASSEMBLED", "NOT_PROVIDED"]},
         "bundle_id": text(nullable=True),
@@ -363,6 +379,9 @@ def validate_output(value, judge_input):
     proposed = [query_key(q["text"]) for q in value["next_queries"]]
     if len(proposed) != len(set(proposed)) or previous.intersection(proposed):
         raise JudgeError("INVALID_OUTPUT_REPEATED_QUERY")
+    from .context_pack import validate_scope_output
+
+    validate_scope_output(value, judge_input)
     return deepcopy(value)
 
 
@@ -411,3 +430,26 @@ def anthropic_output_schema():
         return value
 
     return project(OUTPUT_SCHEMA)
+
+
+def accept_generated_output(value, judge_input):
+    """Ingress-only query hygiene; restore remains strict. Never repairs verdicts."""
+    try:
+        return validate_output(value, judge_input), None
+    except JudgeError as exc:
+        if exc.code != "INVALID_OUTPUT_REPEATED_QUERY":
+            raise
+    cleaned = deepcopy(value)
+    seen = {query_key(q) for q in judge_input.get("query_text_history", [])}
+    kept, dropped = [], []
+    for index, query in enumerate(cleaned["next_queries"]):
+        key = query_key(query["text"])
+        if key in seen:
+            dropped.append(index)
+        else:
+            seen.add(key)
+            kept.append(query)
+    cleaned["next_queries"] = kept
+    result = validate_output(cleaned, judge_input)
+    return result, {"policy": "drop-repeated-query-proposals-v1", "removed_indices": dropped,
+                    "original_query_count": len(value["next_queries"]), "retained_query_count": len(kept)}

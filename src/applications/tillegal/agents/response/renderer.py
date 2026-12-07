@@ -18,6 +18,17 @@ def render_draft(value, model_output, limitations, context_gaps=None):
         limitations = collect_limitations(value, selected)
         model_output = deepcopy(model_output)
         model_output["limitations"] = [] if model_output["units"] else ["Chưa đủ chứng cứ để kết luận."]
+    if value["carrier"]["adapted"]["native_context"].get("schema_version") in {
+        "multi-round-packed-v1",
+        "multi-round-batched-v1",
+        "multi-round-batched-v2",
+        "multi-round-batched-v3",
+    }:
+        # Omission/scope limitations are code-owned at generation AND Verify replay.
+        from .adapter import collect_limitations, select_context
+
+        selected, _, _ = select_context(value, value["carrier"]["adapted"]["judge_input"])
+        limitations = list(dict.fromkeys(limitations + collect_limitations(value, selected)))
     result = empty_result(value, limitations=list(dict.fromkeys(limitations + model_output["limitations"])))
     result["schema_version"] = "2" if value["draft_version"] == 1 else "3"
     prefix = "" if value["draft_version"] == 1 else str(value["draft_version"]) + "_"

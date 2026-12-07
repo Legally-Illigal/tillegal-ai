@@ -115,6 +115,8 @@ def select_context(value, projected):
         "limitations": deepcopy(projected["context"]["limitations"]),
         "warnings": deepcopy(projected["context"]["native_search"]["warnings"]),
     }
+    if projected["context"].get("packing_scope"):
+        context["judge_packing_scope"] = deepcopy(projected["context"]["packing_scope"])
     return selected, context, gaps
 
 
@@ -135,7 +137,37 @@ def collect_limitations(value, selected):
         limits.append("Còn khoảng trống chứng cứ; chưa đủ căn cứ trả lời đầy đủ các mục tiêu.")
     elif not description_scope:
         limits += judge["missing_items"]
-    limits += value["carrier"]["adapted"]["judge_input"]["context"]["native_search"]["warnings"]
+    native_context = value["carrier"]["adapted"]["native_context"]
+    if native_context.get("schema_version") in {
+        "multi-round-batched-v1",
+        "multi-round-batched-v2",
+        "multi-round-batched-v3",
+    }:
+        manifest = native_context["manifest"]
+        if native_context["schema_version"] in {"multi-round-batched-v2", "multi-round-batched-v3"}:
+            from ..judge.related_batches import pending_checks
+
+            for check in pending_checks(manifest["cross_checks"], manifest["cross_records"]):
+                limits.append(
+                    check["issue_id"] + ": Chưa giải quyết đối chiếu điều kiện/ngoại lệ hoặc dẫn chiếu nguồn."
+                )
+        count = len({eid for b in manifest["batches"] for eid in b["evidence_ids"]})
+        limits.append(
+            f"Judge đã xử lý {count}/{count} đoạn nguồn qua {len(manifest['batches'])} batch "
+            "và tổng hợp kết quả; việc bao phủ nguồn không chứng minh kết luận đã được xác minh pháp lý."
+        )
+    projected_context = value["carrier"]["adapted"]["judge_input"]["context"]
+    scope = projected_context.get("packing_scope")
+    if scope:
+        if scope["omitted"]:
+            limits.append(
+                f"Judge chỉ đánh giá {scope['archive_evidence_count'] - len(scope['omitted'])}/"
+                f"{scope['archive_evidence_count']} đoạn nguồn trong ngân sách context; "
+                "phần bị lược chưa được đánh giá, không chứng minh đã đủ điều kiện hoặc ngoại lệ."
+            )
+        for iid in scope["blocked_full_issue_ids"]:
+            limits.append(iid + ": Chưa đánh giá đủ phạm vi do thiếu nguồn được chọn hoặc conflict bị lược.")
+    limits += projected_context["native_search"]["warnings"]
     for check in judge["issue_checks"]:
         if check["coverage"] != "full":
             limits.append(check["issue_id"] + ": Chưa đủ căn cứ để trả lời toàn bộ vấn đề.")

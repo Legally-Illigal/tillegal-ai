@@ -199,9 +199,32 @@ def restore_judge_carrier(value) -> NativeJudgeResult:
         if "schema_version" in state:
             from .multiround import adapt_rounds
 
-            if set(state) != {"schema_version", "aggregate"} or state["schema_version"] != "multi-round-v1":
+            if state["schema_version"] == "multi-round-batched-v3":
+                from .related_batches import restore_related
+
+                rebuilt = restore_related(state)
+                if value["judge_result"] != state["manifest"]["synthesis"]["result"]:
+                    raise ValueError("Batch final verdict differs")
+            elif state["schema_version"] == "multi-round-batched-v2":
+                from .related_batches_v2 import restore_related
+
+                rebuilt = restore_related(state)
+                if value["judge_result"] != state["manifest"]["synthesis"]["result"]:
+                    raise ValueError("Batch final verdict differs")
+            elif state["schema_version"] == "multi-round-batched-v1":
+                from .batches import restore_batched
+
+                rebuilt = restore_batched(state)
+                if value["judge_result"] != state["manifest"]["synthesis"]["result"]:
+                    raise ValueError("Batch final verdict differs")
+            elif state["schema_version"] == "multi-round-packed-v1":
+                from .context_pack import restore_packed
+
+                rebuilt = restore_packed(state)
+            elif set(state) == {"schema_version", "aggregate"} and state["schema_version"] == "multi-round-v1":
+                rebuilt = adapt_rounds(state["aggregate"])
+            else:
                 raise ValueError("Unsupported native carrier version")
-            rebuilt = adapt_rounds(state["aggregate"])
         else:
             ji = validate_input(original.judge_input)
             options = {k: state["requests"][0][k] for k in SearchOptions.model_fields}

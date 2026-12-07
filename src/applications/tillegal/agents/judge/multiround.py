@@ -14,7 +14,8 @@ from src.applications.tillegal.agents.judge.schemas import validate_input
 from src.applications.tillegal.agents.judge.support import canonical_json
 
 
-def adapt_rounds(aggregate: EvidenceAggregate | dict, *, limits: AccumulationLimits | None = None) -> AdaptedJudgeInput:
+def adapt_rounds(aggregate: EvidenceAggregate | dict, *, limits: AccumulationLimits | None = None,
+                 for_packing: bool = False) -> AdaptedJudgeInput:
     limits = limits or AccumulationLimits()
     aggregate = validate_aggregate(aggregate, limits=limits)
     if any(
@@ -71,7 +72,8 @@ def adapt_rounds(aggregate: EvidenceAggregate | dict, *, limits: AccumulationLim
         "executed_searches": executed,
         "skipped_subqueries": [],
     }
-    if len(canonical_json(base)) > limits.max_judge_input_bytes:
+    # Packing defers only the projection byte check; archive/schema limits stay intact.
+    if not for_packing and len(canonical_json(base)) > limits.max_judge_input_bytes:
         raise AccumulationError("MULTI_ROUND_JUDGE_INPUT_LIMIT")
     try:
         value = validate_input(base)
