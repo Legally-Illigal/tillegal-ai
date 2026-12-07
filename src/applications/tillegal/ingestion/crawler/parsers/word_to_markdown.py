@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import subprocess
 import tempfile
+import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -22,11 +23,18 @@ class LegacyDocConverterUnavailableError(RuntimeError):
 
 def convert_word_to_markdown(content: bytes, file_name: str, timeout_seconds: float = 60) -> str:
     """Convert a DOCX package or legacy DOC file into UTF-8 Markdown."""
+    markdown, _ = convert_word_with_source_text(content, file_name, timeout_seconds)
+    return markdown
+
+
+def convert_word_with_source_text(content: bytes, file_name: str, timeout_seconds: float = 60) -> tuple[str, str]:
+    """Return Markdown and extracted text before removing administrative headers."""
     extension = Path(file_name).suffix.lower()
     if extension == ".docx":
-        markdown = _convert_docx(content)
+        markdown = source_text = _convert_docx(content)
     elif extension == ".doc":
-        markdown = _convert_legacy_doc(content, file_name, timeout_seconds)
+        source_text = _convert_legacy_doc(content, file_name, timeout_seconds)
+        markdown = _normalize_legacy_layout(source_text)
     else:
         raise ValueError(f"Unsupported VBPL Word attachment format: {extension or '(no extension)'}")
     markdown = re.sub(
@@ -36,7 +44,7 @@ def convert_word_to_markdown(content: bytes, file_name: str, timeout_seconds: fl
     ).strip()
     if not markdown:
         raise ValueError(f"VBPL Word attachment produced empty Markdown: {file_name}")
-    return f"{markdown}\n"
+    return f"{markdown}\n", source_text
 
 
 def _convert_docx(content: bytes) -> str:
@@ -75,7 +83,7 @@ def _render_docx_block(element: ET.Element) -> str:
 
 
 def _render_docx_paragraph(paragraph: ET.Element) -> str:
-    parts: list[str] = []
+    runs: list[tuple[bool, bool, list[str]]] = []
     for run in paragraph.iter(f"{_W}r"):
         run_properties = run.find(f"{_W}rPr")
         text_parts: list[str] = []
@@ -87,15 +95,27 @@ def _render_docx_paragraph(paragraph: ET.Element) -> str:
             elif child.tag in {f"{_W}br", f"{_W}cr"}:
                 text_parts.append("\n")
         text = "".join(text_parts)
-        if run_properties is not None and text.strip():
+        if not text:
+            continue
+        bold = run_properties is not None and _has_enabled_property(run_properties, _BOLD)
+        italic = run_properties is not None and _has_enabled_property(run_properties, _ITALIC)
+        if runs and runs[-1][:2] == (bold, italic):
+            runs[-1][2].append(text)
+        else:
+            runs.append((bold, italic, [text]))
+
+    parts: list[str] = []
+    for bold, italic, fragments in runs:
+        text = "".join(fragments)
+        if (bold or italic) and text.strip():
             # Run boundaries are formatting boundaries, not word boundaries.
             # Keep whitespace outside emphasis markers so Markdown remains valid.
             leading = text[: len(text) - len(text.lstrip())]
             trailing = text[len(text.rstrip()) :]
             core = text.strip()
-            if _has_enabled_property(run_properties, _BOLD):
+            if bold:
                 core = f"**{core}**"
-            if _has_enabled_property(run_properties, _ITALIC):
+            if italic:
                 core = f"*{core}*"
             text = f"{leading}{core}{trailing}"
         parts.append(text)
@@ -137,6 +157,53 @@ def _render_docx_table(table: ET.Element) -> str:
 
 def _escape_cell(value: str) -> str:
     return value.replace("|", r"\|")
+
+
+def _normalize_legacy_layout(text: str) -> str:
+    """Unwrap antiword's administrative layout without stripping legal tables or forms."""
+    lines = unicodedata.normalize("NFC", text).splitlines()
+    title = re.compile(r"THÔNG TƯ(?: LIÊN TỊCH)?|CHỈ THỊ|NGHỊ ĐỊNH|QUYẾT ĐỊNH|NGHỊ QUYẾT|LUẬT|PHÁP LỆNH")
+    for index, line in enumerate(lines[:32]):
+        label = line.strip().strip("|").strip()
+        if not title.fullmatch(label):
+            continue
+        prefix = " ".join(lines[:index])
+        if prefix.strip() and not (
+            re.search(r"CỘNG H[ÒO][AÀ] XÃ HỘI|Độc lập\s*[-–]", prefix, re.I)
+            and not re.search(r"\b(?:Căn cứ|Điều\s+\d|PHỤ LỤC|Mẫu số)\b", prefix, re.I)
+        ):
+            break
+        lines = [label, "", *lines[index + 1:]]
+        # Underlines in the title/subtitle only; not Markdown table separators.
+        for pos in range(2, min(len(lines), 14)):
+            if re.match(r"\s*(?:Căn cứ|Điều\s+\d|PHỤ LỤC|Mẫu số|\d+[.)])", lines[pos], re.I):
+                break
+            if re.fullmatch(r"\s*[-_*]{3,}\s*", lines[pos]):
+                lines[pos] = ""
+                break
+        break
+
+    # Only strip a terminal signature table. Never consume an attached form.
+    end = len(lines)
+    while end and (not lines[end - 1].strip() or lines[end - 1].strip().startswith("|")):
+        end -= 1
+    if re.search(
+        r"^\s*\|?\s*(?:PHỤ LỤC\b|Mẫu số\b|Mẫu\s+\d+[a-z]?(?:[/.-][\w-]+)*\s*$)",
+        "\n".join(lines),
+        re.I | re.M,
+    ):
+        return "\n".join(lines)
+    tail = [line.strip() for line in lines[end:] if line.strip()]
+    if tail and all(re.match(r"^\|\s*\|", line) for line in tail) and any(
+        re.search(r"\(đã ký\)", line, re.I) for line in tail
+    ):
+        return "\n".join(lines[:end])
+    for pos in range(end, len(lines)):
+        cells = [cell.strip() for cell in lines[pos].split("|") if cell.strip()]
+        if cells and re.match(r"^(?:Nơi nhận\s*:|(?:KT|TM|TL|TUQ)\s*\.|(?:BỘ|THỨ) TRƯỞNG$)", cells[0], re.I):
+            lines = lines[:pos]
+            break
+    return "\n".join(lines)
 
 
 def _convert_legacy_doc(content: bytes, file_name: str, timeout_seconds: float) -> str:

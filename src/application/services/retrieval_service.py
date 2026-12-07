@@ -619,7 +619,7 @@ class RetrievalService:
         if (
             source.usage_policy not in request.allowed_usage_policies
             or (source.effective_from is not None and source.effective_from > request.as_of_date)
-            or (source.effective_to is not None and source.effective_to < request.as_of_date)
+            or (source.effective_to is not None and source.effective_to <= request.as_of_date)
         ):
             raise _failure(
                 ErrorCategory.INCONSISTENT_EVIDENCE,

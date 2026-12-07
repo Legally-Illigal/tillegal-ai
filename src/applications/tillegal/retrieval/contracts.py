@@ -287,7 +287,7 @@ class ExactLookupResponse(RetrievalResponse):
             if (
                 item.usage_policy not in self.allowed_usage_policies
                 or (item.effective_from is not None and item.effective_from > self.as_of_date)
-                or (item.effective_to is not None and item.effective_to < self.as_of_date)
+                or (item.effective_to is not None and item.effective_to <= self.as_of_date)
             ):
                 raise ValueError("structured evidence violates eligibility")
         return self
