@@ -366,7 +366,13 @@ def validate_recovery_envelope(output):
     if output.judge_carrier is not None:
         carrier = restore_judge_carrier(output.judge_carrier)
         native = carrier.adapted.native_context
-        if native.get("schema_version") != "multi-round-v1":
+        if native.get("schema_version") not in {
+            "multi-round-v1",
+            "multi-round-packed-v1",
+            "multi-round-batched-v1",
+            "multi-round-batched-v2",
+            "multi-round-batched-v3",
+        }:
             raise ValueError("RECOVERY_REQUIRES_NATIVE_ROUND_PROVENANCE")
         rounds = native["aggregate"]["search_rounds"]
         if rounds != output.search_rounds[: len(rounds)]:

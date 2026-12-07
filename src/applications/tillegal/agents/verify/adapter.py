@@ -150,6 +150,12 @@ def bind_native(summary, carrier: NativeJudgeResult | None) -> BoundInput:
 def canonical_plan(carrier):
     restored = restore_carrier(carrier)
     native = restored.adapted.native_context
-    if native.get("schema_version") == "multi-round-v1":
+    if native.get("schema_version") in {
+        "multi-round-v1",
+        "multi-round-packed-v1",
+        "multi-round-batched-v1",
+        "multi-round-batched-v2",
+        "multi-round-batched-v3",
+    }:
         return deepcopy(native["aggregate"]["canonical_plan"])
     return deepcopy(native["plan"])

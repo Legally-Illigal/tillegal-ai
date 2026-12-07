@@ -8,6 +8,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, Field, model_validator
 
 from src.applications.tillegal.agents.query.context import classify_model_time, parse_context
+from src.applications.tillegal.agents.query.document import document_plan
 from src.applications.tillegal.agents.query.schemas import LegalReference, SearchObjective, StatedFact, TemporalContext
 
 
@@ -17,7 +18,7 @@ class QueryInputError(ValueError):
 
 class Subquery(BaseModel):
     text: str = Field(min_length=1, max_length=10000)
-    purpose: Literal["lookup", "question_part", "topic"]
+    purpose: Literal["lookup", "question_part", "topic", "document_lookup", "related_document"]
 
 
 class QueryPlan(BaseModel):
@@ -176,19 +177,23 @@ def understand(question: str) -> dict:
             mention for mention in dates if classify_model_time(mention, text, references, temporal) == "time"
         )
     )
-    return QueryPlan(
-        citations=references,
-        temporal_context=temporal,
-        search_objectives=[SearchObjective(query_index=index, issue_indices=[index]) for index in range(len(issues))]
-        if len(issues) == len(subqueries)
-        else [],
-        facts=facts,
-        issues=issues,
-        missing_information=missing,
-        original=question,
-        intent="quote_lookup" if quote_only else "legal_question",
-        domain="labour" if re.search(r"lao động|tiền lương|nghỉ phép|làm việc", text, re.I) else "unknown",
-        temporal_scope=dates,
-        clarification=clarification,
-        subqueries=subqueries,
-    ).model_dump()
+    return document_plan(
+        QueryPlan(
+            citations=references,
+            temporal_context=temporal,
+            search_objectives=[
+                SearchObjective(query_index=index, issue_indices=[index]) for index in range(len(issues))
+            ]
+            if len(issues) == len(subqueries)
+            else [],
+            facts=facts,
+            issues=issues,
+            missing_information=missing,
+            original=question,
+            intent="quote_lookup" if quote_only else "legal_question",
+            domain="labour" if re.search(r"lao động|tiền lương|nghỉ phép|làm việc", text, re.I) else "unknown",
+            temporal_scope=dates,
+            clarification=clarification,
+            subqueries=subqueries,
+        ).model_dump()
+    )

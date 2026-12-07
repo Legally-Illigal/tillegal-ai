@@ -21,6 +21,9 @@ PROVIDER_UNAVAILABLE = Failure(503, "QA_PROVIDER_UNAVAILABLE", "Dịch vụ mode
 UPSTREAM_INVALID = Failure(502, "QA_UPSTREAM_INVALID_OUTPUT", "Dữ liệu phản hồi từ dịch vụ AI không hợp lệ.")
 UPSTREAM_FAILED = Failure(502, "QA_UPSTREAM_FAILED", "Không thể hoàn tất xử lý với dịch vụ nguồn.")
 INTERNAL = Failure(500, "QA_INTERNAL_ERROR", "Có lỗi nội bộ. Không thể hoàn tất yêu cầu.")
+DOCUMENT_NOT_FOUND = Failure(
+    422, "QA_DOCUMENT_NOT_FOUND", "Chưa tìm thấy văn bản đúng số hiệu, loại và cơ quan được nêu."
+)
 
 # Codes are deliberately explicit. Unknown technical failures fail closed as 500.
 TIMEOUT_CODES = frozenset(
@@ -37,6 +40,7 @@ TIMEOUT_CODES = frozenset(
         "SEARCH_QUERY_TIMEOUT",
         "RETRIEVAL_TIMEOUT",
         "DATABASE_TIMEOUT",
+        "DOCUMENT_LOOKUP_TIMEOUT",
         "VERIFY_MODEL_TIMEOUT",
         "VERIFY_DRAFT_DEADLINE",
         "VERIFY_DATABASE_TIMEOUT",
@@ -75,6 +79,7 @@ CONFIG_CODES = frozenset(
         "INDEX_NOT_READY",
         "INDEX_EMPTY",
         "INDEX_INCOMPATIBLE",
+        "DOCUMENT_LOOKUP_REPOSITORY_UNAVAILABLE",
     }
 )
 OUTPUT_CODES = frozenset(
@@ -120,6 +125,7 @@ OUTPUT_CODES = frozenset(
         "CONTENT_HASH_MISMATCH",
         "INVALID_EVIDENCE",
         "INVALID_INDEX_METADATA",
+        "DOCUMENT_LOOKUP_CONTRACT_INVALID",
     }
 )
 UPSTREAM_CODES = frozenset(
@@ -136,17 +142,26 @@ UPSTREAM_CODES = frozenset(
         "VERIFY_SOURCE_UNAVAILABLE",
         "VERIFY_SOURCE_CONTENT_MISSING",
         "SEARCH_NOT_COMPLETE",
+        "DOCUMENT_LOOKUP_READ_FAILED",
     }
 )
 
 
 def failure_for_codes(codes):
     codes = set(codes)
+    if "DOCUMENT_LOOKUP_RELEVANT_CONTENT_NOT_FOUND" in codes:
+        return Failure(
+            422,
+            "QA_DOCUMENT_EVIDENCE_MISSING",
+            "Đã tìm thấy văn bản nhưng chưa tìm được đoạn đủ liên quan để trả lời mục tiêu yêu cầu.",
+        )
     # Root failures outrank wrapper markers such as VERIFY_PARTIAL and skipped claims.
     if codes & TIMEOUT_CODES:
         return TIMEOUT
     if codes & CONFIG_CODES:
         return UNAVAILABLE
+    if "DOCUMENT_LOOKUP_NOT_FOUND" in codes:
+        return DOCUMENT_NOT_FOUND
     if any(code.startswith("DATABASE_") for code in codes):
         return Failure(503, "QA_DATA_SERVICE_UNAVAILABLE", "Dịch vụ dữ liệu tạm thời không khả dụng.", True, "1")
     if codes & OUTPUT_CODES:

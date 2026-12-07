@@ -9,11 +9,14 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, ValidationError, model_validator
 
+from src.application.services.document_lookup import DocumentLookupError, select_document
 from src.application.services.exact_lookup import ExactLookupError
 from src.application.services.hybrid_retrieval import search_hybrid
 from src.application.services.reranking import search_reranked
 from src.applications.tillegal.retrieval.contracts import (
     EXACT_LOOKUP_INDEX,
+    DocumentBinding,
+    DocumentLookupResponse,
     ExactBinding,
     ExactLookupResponse,
     IndexIdentity,
@@ -177,6 +180,7 @@ class RetrievalService:
         pair_scorer: PairScorer | None = None,
         exact_lookup=None,
         candidate_prefilter_cap=False,
+        document_lookup=None,
     ) -> None:
         if not sparse_index_name.strip() or not 0 < timeout_seconds < float("inf"):
             raise ValueError("index name and finite positive timeout are required")
@@ -196,6 +200,89 @@ class RetrievalService:
         self._pair_scorer = pair_scorer
         self._exact_lookup = exact_lookup
         self._candidate_prefilter_cap = candidate_prefilter_cap
+        self._document_lookup = document_lookup
+
+    async def search_document(self, request: RetrievalRequest, target) -> DocumentLookupResponse:
+        request = RetrievalRequest.model_validate(request)
+        if request.purpose != "document_lookup":
+            raise ValueError("Document identity lookup requires an explicit request purpose")
+        base = {**request.model_dump(), "request_id": new_id(), "query_used": request.query, "retrieved_at": utc_now()}
+        try:
+            if self._document_lookup is None:
+                raise DocumentLookupError("DOCUMENT_LOOKUP_REPOSITORY_UNAVAILABLE")
+            async with asyncio.timeout(self._timeout):
+                resolved = await self._document_lookup.resolve(target, request)
+                if resolved is None:
+                    raise DocumentLookupError("DOCUMENT_LOOKUP_NOT_FOUND")
+                raw_source, rows, observation = resolved
+                if select_document([raw_source], target, request.allowed_usage_policies) is None:
+                    raise DocumentLookupError("DOCUMENT_LOOKUP_IDENTITY_MISMATCH")
+                source = _SourceRow.model_validate(raw_source)
+                binding = DocumentBinding(
+                    source_document_id=source.id,
+                    document_number=raw_source["document_number"],
+                    document_type=raw_source["document_type"],
+                    authority=raw_source["issuing_authority"],
+                    included_chunks=len(rows),
+                    **observation,
+                )
+                evidence = tuple(
+                    self._build_evidence(
+                        _ChunkRow.model_validate(row),
+                        source,
+                        rank,
+                        1.0,
+                        "DOCUMENT_IDENTITY",
+                        request.mode,
+                        document_binding=binding,
+                    )
+                    for rank, row in enumerate(rows, 1)
+                )
+            warnings = [
+                *self._evidence_warnings(evidence),
+                RetrievalWarning(
+                    code="DOCUMENT_METADATA_NOT_LEGAL_VALIDITY_PROOF",
+                    message="Stored identity/content only; reported dates and status are not independently verified.",
+                ),
+            ]
+            if binding.included_chunks < binding.total_chunks:
+                warnings.append(
+                    RetrievalWarning(
+                        code="DOCUMENT_CONTENT_PARTIAL",
+                        message="Only the first stored chunks are included; this is not complete document coverage.",
+                    )
+                )
+            return DocumentLookupResponse(
+                **base, status="OK", evidence=evidence, document_binding=binding, warnings=tuple(warnings)
+            )
+        except (
+            DocumentLookupError,
+            DatabaseRepositoryError,
+            TimeoutError,
+            RetrievalServiceError,
+            ValidationError,
+        ) as exc:
+            code = (
+                str(exc)
+                if isinstance(exc, DocumentLookupError)
+                else "DOCUMENT_LOOKUP_TIMEOUT"
+                if isinstance(exc, TimeoutError)
+                else exc.detail.code
+                if isinstance(exc, RetrievalServiceError)
+                else "DOCUMENT_LOOKUP_CONTRACT_INVALID"
+                if isinstance(exc, ValidationError)
+                else "DOCUMENT_LOOKUP_READ_FAILED"
+            )
+            return DocumentLookupResponse(
+                **base,
+                status="FAILED",
+                error=RetrievalErrorDetail(
+                    category="TIMEOUT" if isinstance(exc, TimeoutError) else "INCONSISTENT_EVIDENCE",
+                    code=code,
+                    stage="document_lookup",
+                    message="Không tìm thấy nguồn đúng định danh hoặc chưa đọc được nội dung nguồn.",
+                ),
+            )
 
     async def search_exact(self, request: RetrievalRequest, target) -> ExactLookupResponse:
         """Resolve only the original explicit locator. A gap remains a failed lookup."""
@@ -274,6 +361,8 @@ class RetrievalService:
     async def search(self, request: RetrievalRequest) -> RetrievalResponse | HybridRetrievalResponse:
         """Return a classified outcome; malformed requests never invoke dependencies."""
         request = RetrievalRequest.model_validate(request)
+        if request.purpose != "current_advice":
+            raise ValueError("Use search_document with an explicit original document target")
         if request.mode == RetrievalMode.HYBRID:
 
             async def run_hybrid(branch_request: RetrievalRequest) -> HybridRetrievalResponse:
@@ -544,7 +633,7 @@ class RetrievalService:
         return RetrievalService._build_evidence(chunk, source, rank, hit.score, "BM25", RetrievalMode.BM25)
 
     @staticmethod
-    def _build_evidence(chunk, source, rank, score, score_kind, mode, exact_binding=None):
+    def _build_evidence(chunk, source, rank, score, score_kind, mode, exact_binding=None, document_binding=None):
         """Check ownership and the stored content digest."""
         if chunk.source_document_id != source.id:
             raise _failure(
@@ -567,12 +656,28 @@ class RetrievalService:
                 **source.model_dump(exclude={"id", "raw_metadata"}),
                 retrieval_chunk_id=chunk.id,
                 chunk_metadata=chunk.metadata,
-                source_metadata=source.raw_metadata,
+                source_metadata={
+                    **source.raw_metadata,
+                    **(
+                        {
+                            "document_lookup_scope": {
+                                **document_binding.model_dump(mode="json"),
+                                "role": "DOCUMENT_DESCRIPTION_ONLY",
+                                "selection": "source_scoped_lexical_v1",
+                                "omissions": "Unselected passages and later legal lineage are not verified",
+                            }
+                        }
+                        if document_binding
+                        else {}
+                    ),
+                },
                 hash_check="MATCHED_STORED",
                 rank=rank,
                 raw_score=score,
                 score_kind=score_kind,
                 exact_binding=exact_binding,
+                document_binding=document_binding,
+                evidence_role="DOCUMENT_DESCRIPTION_ONLY" if document_binding else "CURRENT_ADVICE_CANDIDATE",
                 retrieval_method=mode,
             )
         except ValidationError as error:

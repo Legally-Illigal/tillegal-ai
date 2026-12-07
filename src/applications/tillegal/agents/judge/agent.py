@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from time import perf_counter
 from typing import Protocol
 
-from src.applications.tillegal.agents.judge.prompts import PROMPT_VERSION, SYSTEM_PROMPT
+from src.applications.tillegal.agents.judge.prompts import PACKED_SCOPE_PROMPT, PROMPT_VERSION, SYSTEM_PROMPT
 from src.applications.tillegal.agents.judge.schemas import (
     OUTPUT_SCHEMA,
     JudgeError,
@@ -41,12 +41,18 @@ class JudgeLimits:
             raise JudgeError("JUDGE_CONFIGURATION_ERROR")
 
 
-def judge_messages(value, limits=None):
-    limits = limits or JudgeLimits()
-    messages = [
+def build_judge_messages(value):
+    """Pure prompt construction, also used for auditing oversized baseline prompts."""
+    return [
         {
             "role": "system",
             "content": SYSTEM_PROMPT
+            + (PACKED_SCOPE_PROMPT if value.get("context", {}).get("packing_scope") else "")
+            + ("\nĐánh giá CỤC BỘ batch nguồn này, không phải verdict toàn archive. "
+               "Ghi điều kiện, ngoại lệ và mâu thuẫn trong explanation, kèm evidence IDs. "
+               "Nguồn liên quan nhưng chưa đủ cũng cần ghi trong issue_checks. "
+               "Không coi batch không có căn cứ là toàn archive không có căn cứ."
+               if value.get("context", {}).get("batch_scope") else "")
             + "\nPROMPT_VERSION="
             + PROMPT_VERSION
             + "\nOUTPUT_SCHEMA="
@@ -54,6 +60,9 @@ def judge_messages(value, limits=None):
         },
         {"role": "user", "content": canonical_json(value).decode("utf-8")},
     ]
+def judge_messages(value, limits=None):
+    limits = limits or JudgeLimits()
+    messages = build_judge_messages(value)
     if len(canonical_json(messages)) > limits.max_input_bytes:
         raise JudgeError("JUDGE_INPUT_LIMIT")
     return messages
@@ -73,11 +82,17 @@ class FixtureJudgeProvider:
 
 
 class JudgeAgent:
-    def __init__(self, provider: JudgeProvider, limits=None):
+    def __init__(self, provider: JudgeProvider, limits=None, context_packer=None):
+        self.context_packer = context_packer
         self.provider = provider
         self.limits = limits or JudgeLimits()
 
-    def evaluate(self, value, *, telemetry=None):
+    @staticmethod
+    def _batch_safe_metadata(metadata):
+        return {k: deepcopy(v) for k, v in metadata.items()
+                if k in {"requested_model", "returned_model", "usage", "stop_reason", "http_status", "latency_ms"}}
+
+    def evaluate(self, value, *, telemetry=None, prepared_request=None):
         """Return Judge output only; optional caller-owned telemetry dict is separate.
 
         No automatic retry. The provider must enforce its I/O timeout. A custom
@@ -123,7 +138,12 @@ class JudgeAgent:
                 if schema not in (OUTPUT_SCHEMA, anthropic_output_schema()):
                     raise JudgeError("JUDGE_PROVIDER_SCHEMA_MISMATCH")
             info["provider_calls"] = 1
-            raw = self.provider.generate(deepcopy(messages))
+            if prepared_request is None:
+                raw = self.provider.generate(deepcopy(messages))
+            else:
+                if canonical_json(self.provider.prepare_request(messages)) != canonical_json(prepared_request):
+                    raise JudgeError("JUDGE_PACK_GENERATION_REQUEST_MISMATCH")
+                raw = self.provider.generate_prepared(deepcopy(prepared_request))
             # Only allowlisted metadata, never raw text, prompts, keys, or exception messages.
             if isinstance(raw, GenerationText):
                 info["provider"] = {
@@ -152,10 +172,16 @@ class JudgeAgent:
                 parsed = strict_json(raw)
             except (ValueError, RecursionError):
                 raise JudgeError("INVALID_OUTPUT_JSON") from None
-            result = validate_output(parsed, validated)
+            from .schemas import accept_generated_output
+
+            result, query_policy = accept_generated_output(parsed, validated)
+            if query_policy is not None:
+                info["query_proposal_policy"] = query_policy
             info["error_code"] = result["error_code"]
             return result
         except JudgeError as exc:
+            if exc.code == "JUDGE_PACK_SCOPE_VIOLATION":
+                info["policy_outcome"] = "REJECTED_MODEL_SCOPE_VERDICT;NO_LABEL_REPAIR"
             info["error_code"] = exc.code
             return error_result(exc.code)
         except GenerationError as exc:

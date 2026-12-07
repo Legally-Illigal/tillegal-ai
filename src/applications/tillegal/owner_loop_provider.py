@@ -33,6 +33,19 @@ class OwnerLoopProvider:
         if not self.model.strip() or not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
             raise ValueError("PROVIDER_OPTIONS_INVALID")
 
+    def prepare_request(self, messages):
+        return self.complete.build_request(
+            system=messages[0]["content"], user=messages[1]["content"], schema=deepcopy(self.response_schema),
+        )
+
+    async def count_request(self, request, *, model):
+        if model != self.model:
+            raise GenerationError("JUDGE_PACK_MODEL_MISMATCH")
+        return await self.complete.count_request(request, model=model)
+
+    def generate_prepared(self, request):
+        return self._resolve(self.complete.generate_request(model=self.model, request=deepcopy(request)))
+
     def generate(self, messages):
         if not self.loop.is_running():
             raise GenerationError("PROVIDER_LOOP_UNAVAILABLE")
@@ -48,6 +61,19 @@ class OwnerLoopProvider:
             user=messages[1]["content"],
             schema=deepcopy(self.response_schema),
         )
+        return self._resolve(request)
+
+    def _resolve(self, request):
+        try:
+            current = asyncio.get_running_loop()
+        except RuntimeError:
+            current = None
+        if current is self.loop:
+            request.close()
+            raise GenerationError("PROVIDER_SYNC_CALL_ON_OWNER_LOOP")
+        if not self.loop.is_running():
+            request.close()
+            raise GenerationError("PROVIDER_LOOP_UNAVAILABLE")
         future = asyncio.run_coroutine_threadsafe(request, self.loop)
         try:
             return future.result(timeout=self.timeout_seconds)

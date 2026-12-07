@@ -35,3 +35,21 @@ SYSTEM_PROMPT += (
     "quote. No context expansion or legal version verification is implied. Query associations "
     "indicate retrieval intent, not semantic support. Unknown metadata remains unknown. "
 )
+
+
+PACKED_SCOPE_PROMPT = """
+PACKED_SCOPE_POLICY=issue-round-robin-atomic-conflicts-v1
+Khi context.packing_scope tồn tại, chỉ đánh giá selected evidence thực sự có trong evidence.
+Archive còn có phần bị lược: không tuyên bố đã đọc hoặc đánh giá toàn archive.
+issue_selected là association retrieval, không phải chứng minh hỗ trợ; không suy ra đủ ngoại lệ.
+Omission thông thường không tự động làm INSUFFICIENT: có thể full nếu selected đủ cho kết luận.
+Nhưng issue trong blocked_full_issue_ids không được full/SUFFICIENT: issue chưa có evidence
+được chọn hoặc conflict đã phát hiện bị lược. Conflict chưa ánh xạ issue phải coi là chưa giải
+quyết cho tất cả issues, không đoán không liên quan. Giữ missing_items rõ phạm vi chưa đánh giá.
+Conflict được giữ vẫn phải được đánh giá ngữ nghĩa; code không phát hiện mọi mâu thuẫn.
+"""
+
+PACKED_SCOPE_PROMPT += (
+    " source_snapshot_id là snapshot lưu trữ, không phải bằng chứng phiên bản pháp lý."
+    " Conflict có thành viên chưa ánh xạ issue phải coi là chưa rõ phạm vi cho toàn bộ issues."
+)
