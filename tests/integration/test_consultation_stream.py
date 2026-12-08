@@ -154,3 +154,23 @@ def test_stream_clarification_has_no_citations():
     assert done["workflow_status"] == "CLARIFICATION_REQUIRED"
     assert done["citations"] == []
     assert [p for n, p in events if n == "status"] == []
+
+
+def test_answer_basis_layout_keeps_http_and_stream_citation_contract():
+    with TestClient(app_for(fixture_service())) as client:
+        normal = client.post("/consultation", json={"prompt": question()}, headers=HEADERS)
+        stream = client.post("/consultation/stream", json={"prompt": question()}, headers=HEADERS)
+    assert normal.status_code == stream.status_code == 200
+    events = parse_sse(stream.text)
+    done = next(payload for event, payload in events if event == "done")
+    for result in (normal.json(), done):
+        assert "Câu trả lời\n" in result["content"]
+        assert "\nNguồn tham khảo\n" in result["content"]
+        assert "\nKết quả kiểm chứng\n" in result["content"]
+        assert "Trích đoạn nguồn được cung cấp:" not in result["content"]
+        for citation in result["citations"]:
+            assert f"[{citation['id']}]" in result["content"]
+            if citation["sourceUrl"]:
+                assert citation["sourceUrl"] in result["content"]
+            assert "sourceUrl" in citation and "citedText" in citation and "articleReference" in citation
+    assert next(payload for event, payload in events if event == "citations")["citations"] == done["citations"]

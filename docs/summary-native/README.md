@@ -102,3 +102,48 @@ both scripts. Four-agent live E2E not executed; no quality claim inferred from m
 Future orchestrator owner must preserve carrier scope, time/history and model
 timeouts, choose routing/budgets and eventual Verify. No LangGraph/state/startup/API,
 Verify/Faith-Search/search-loop/retry-controller or crawler/schema/retrieval change.
+
+
+## Answer with citation basis (2026-12-08)
+
+Prompt `tillegal-summary-native-v2.7-focused-answer` asks Summary to synthesize
+usable evidence into direct answers, retain conditions/exceptions, avoid empty
+references to unspecified law, and place missing facts in issue-scoped limitations.
+It does not add knowledge or lift document-description/partial-coverage constraints.
+No additional model call or change to public JSON schemas is introduced.
+
+The final workflow projection now has answer, citation basis, citation verification,
+and limitations. Each basis entry preserves the citation ID, stored location and
+source URL. Long source excerpts are omitted from the chat body; full text remains
+in `citations[].citedText` in the API for citation details. `sourceUrl` remains an
+HTTP(S) URL for the FE's existing original-source link. The current FE does not
+linkify URLs inside plain content; Markdown/HTML cannot make those clickable
+without changing its renderer. This AI-only change does not modify that behavior.
+The immutable Summary renderer/snapshots are unchanged for Verify/revision replay.
+
+CLI headings are `Câu trả lời`, `Căn cứ pháp lý viện dẫn`,
+`Kết quả kiểm chứng citation`, `Giới hạn`. HTTP and SSE retain the legacy
+`Nguồn tham khảo` and `Kết quả kiểm chứng` section delimiters via
+`web_compatible=True`, because the existing FE uses these exact labels to separate
+answer text from source cards. Citation fields and stream event shapes are unchanged.
+Verification prose reflects each actual claim result and never equates supported
+content with completeness or eligibility in a particular user's situation.
+
+Only AI files are changed. Existing FE filtering by role, source-card styling,
+and BE persistence of citation wrappers are not modified by this change. Missing
+cards caused by BE/FE decoding cannot be fixed by having Summary invent links.
+Offline contract tests cover the projection, non-mutation and HTTP/SSE citation
+parity; they do not prove live model quality or legal correctness.
+
+Offline review validation is recorded in SUMMARY_REVIEW.md. The prompt wording is compacted to preserve the existing input budget. Fixture tests do not establish live model quality. No live API, database migration or push is performed for this review.
+
+
+### Focused wording update
+
+Prompt v2.7-focused-answer strengthens question-specific wording without lifting
+source_statement, partial coverage or document-description constraints. It asks
+for direct, non-repetitive subjects and leaves original citations unchanged.
+Final display collapses repeated incomplete-condition-list warnings only when
+issue scope, named document IDs, year and article references agree. Distinct
+scopes, legal identities and extra exception/temporal gaps remain visible.
+No source-version precedence or current-law conclusion is inferred by Summary.

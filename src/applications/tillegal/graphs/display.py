@@ -3,15 +3,15 @@
 import re
 from copy import deepcopy
 
-from src.applications.tillegal.agents.response.renderer import readable_limitations, render_sources
+from src.applications.tillegal.agents.response.presentation import answer_limitations, citation_basis
 from src.applications.tillegal.agents.verify.failure_display import failure_message
 
 
-def verification_summary(report, *, temporal_enabled=None):
+def verification_summary(report, *, temporal_enabled=None, web_compatible=False):
     """Compact public view; detailed dimensions/IDs remain in the bound report."""
     if temporal_enabled is None:
         temporal_enabled = report.get("schema_version") == "verify-temporal-v1"
-    lines = ["Kết quả kiểm chứng"]
+    lines = ["Kết quả kiểm chứng" if web_compatible else "Kết quả kiểm chứng citation"]
     state = report["run_status"]
     if state != "COMPLETE":
         message = {
@@ -21,36 +21,26 @@ def verification_summary(report, *, temporal_enabled=None):
         }
         lines.append("• " + message[state])
     claims = report["claim_reports"]
-    if claims and all(c.get("content_supported") is True for c in claims):
-        lines.append("• Các đoạn nguồn viện dẫn hỗ trợ nội dung câu trả lời trong phạm vi đã kiểm tra.")
-    else:
-        for index, claim in enumerate(claims, 1):
-            status = claim["verification_status"]
-            support = claim.get("content_supported")
-            detail = (
-                "phát hiện lỗi kiểm chứng; chưa nên dựa vào nội dung này."
-                if status == "INVALID"
-                else "không truy cập được nguồn để xác nhận nội dung."
-                if status == "UNAVAILABLE"
-                else "đoạn nguồn hỗ trợ nội dung."
-                if support is True
-                else "đoạn nguồn chưa hỗ trợ đầy đủ nội dung."
-                if support is False
-                else failure_message(claim) or "chưa đủ dữ liệu để xác nhận mức hỗ trợ của nguồn."
-            )
-            lines.append(f"• Ý {index}: " + detail)
-    # Never hide legal failures even when semantic content support is true.
-    if claims and all(c.get("content_supported") is True for c in claims):
-        for index, claim in enumerate(claims, 1):
-            if claim["verification_status"] in {"INVALID", "UNAVAILABLE"}:
-                lines.append(
-                    f"• Ý {index}: "
-                    + (
-                        "phát hiện lỗi kiểm chứng."
-                        if claim["verification_status"] == "INVALID"
-                        else "không truy cập được nguồn."
-                    )
-                )
+    for index, claim in enumerate(claims, 1):
+        status = claim["verification_status"]
+        support = claim.get("content_supported")
+        detail = (
+            "phát hiện lỗi kiểm chứng; chưa nên dựa vào nội dung này."
+            if status == "INVALID"
+            else "không truy cập được nguồn để xác nhận nội dung."
+            if status == "UNAVAILABLE"
+            else "đoạn nguồn hỗ trợ nội dung."
+            if support is True
+            else "đoạn nguồn chưa hỗ trợ đầy đủ nội dung."
+            if support is False
+            else failure_message(claim) or "chưa xác nhận được đầy đủ từ các đoạn nguồn đã kiểm tra."
+        )
+        lines.append(f"• Ý {index}: " + detail)
+    if claims:
+        lines.append(
+            "• Kết quả trên kiểm tra mức hỗ trợ nội dung câu trả lời của nguồn; "
+            "không tự xác nhận câu trả lời đã đầy đủ hoặc trường hợp cụ thể đã đủ điều kiện pháp lý."
+        )
     base = report.get("base_report", report)
     for index, entry in enumerate(base.get("expanded_claim_reports", []), 1):
         if entry.get("content_supported") is True and claims[index - 1].get("content_supported") is not True:
@@ -59,9 +49,7 @@ def verification_summary(report, *, temporal_enabled=None):
     # Only show temporal uncertainty here when temporal assessment is explicitly enabled.
     unresolved = [
         label
-        for key, label in (
-            ("temporal_validity", "hiệu lực"),
-        )
+        for key, label in (("temporal_validity", "hiệu lực"),)
         if (key != "temporal_validity" or temporal_enabled)
         and any(c["dimensions"][key]["outcome"] in {"UNKNOWN", "NOT_EVALUATED"} for c in claims)
     ]
@@ -77,7 +65,7 @@ def verification_summary(report, *, temporal_enabled=None):
     return "\n".join(lines)
 
 
-def render_workflow_display(output, *, temporal_enabled=None):
+def render_workflow_display(output, *, temporal_enabled=None, web_compatible=False):
     direct_reply = getattr(output, "direct_reply", None)
     if direct_reply:
         # Out-of-scope conversational input answered at the query stage itself;
@@ -96,8 +84,6 @@ def render_workflow_display(output, *, temporal_enabled=None):
     if temporal_enabled is None:
         temporal_enabled = bool(report and report.get("schema_version") == "verify-temporal-v1")
     lines = []
-    if output.judge_status == "INSUFFICIENT":
-        lines.append("Chưa đủ căn cứ để trả lời đầy đủ câu hỏi. Phần có căn cứ hiện có được trình bày dưới đây.")
     if report and any(
         c["verification_status"] == "INVALID" or c.get("content_supported") is False for c in report["claim_reports"]
     ):
@@ -110,18 +96,23 @@ def render_workflow_display(output, *, temporal_enabled=None):
             "chưa xác minh pháp lý và không phải kết luận nghĩa vụ hiện hành.",
         )
     if summary.get("citations"):
-        lines += ["", "Nguồn tham khảo"]
-        lines += render_sources(summary["citations"])
+        # FE recognizes this legacy source delimiter and renders cards from citations.
+        # CLI may use the requested human-facing heading without changing the payload.
+        lines += ["", "Nguồn tham khảo" if web_compatible else "Căn cứ pháp lý viện dẫn"]
+        lines += citation_basis(summary["citations"])
     lines += [
         "",
-        verification_summary(report, temporal_enabled=temporal_enabled)
+        verification_summary(report, temporal_enabled=temporal_enabled, web_compatible=web_compatible)
         if report
-        else "Kết quả kiểm chứng\n• Chưa thực hiện kiểm chứng claim và trích dẫn.",
+        else ("Kết quả kiểm chứng" if web_compatible else "Kết quả kiểm chứng citation")
+        + "\n• Chưa thực hiện kiểm chứng nội dung câu trả lời và trích dẫn.",
     ]
     projection = deepcopy(summary)
     # Strip code-owned round tags before filtering technical-only limitations.
     projection["limitations"] = [re.sub(r"^ROUND:[^:]+:", "", x) for x in summary.get("limitations", [])]
-    messages = readable_limitations(projection)
+    messages = answer_limitations(projection)
+    if output.judge_status == "INSUFFICIENT" and not messages:
+        messages.append("Chưa đủ căn cứ để trả lời đầy đủ câu hỏi.")
     raw = projection["limitations"]
     if temporal_enabled and not report and any("TEMPORAL" in x or "APPLICABILITY" in x for x in raw):
         messages.append("Chưa xác minh đầy đủ hiệu lực và khả năng áp dụng tại thời điểm yêu cầu.")
