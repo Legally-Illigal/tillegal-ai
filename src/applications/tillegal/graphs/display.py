@@ -3,7 +3,7 @@
 import re
 from copy import deepcopy
 
-from src.applications.tillegal.agents.response.presentation import answer_limitations, citation_basis
+from src.applications.tillegal.agents.response.presentation import answer_limitations, answer_text, citation_basis
 from src.applications.tillegal.agents.verify.failure_display import failure_message
 
 
@@ -88,7 +88,7 @@ def render_workflow_display(output, *, temporal_enabled=None, web_compatible=Fal
         c["verification_status"] == "INVALID" or c.get("content_supported") is False for c in report["claim_reports"]
     ):
         lines.append("Lưu ý: bản nháp còn nội dung chưa được nguồn hỗ trợ đầy đủ hoặc có lỗi kiểm chứng.")
-    lines += ["Câu trả lời", summary.get("answer_draft") or "Chưa có đủ căn cứ để tạo câu trả lời."]
+    lines += ["Câu trả lời", answer_text(summary) or "Chưa có đủ căn cứ để tạo câu trả lời."]
     if any(c.get("source_metadata", {}).get("document_lookup_scope") for c in summary.get("citations", [])):
         lines.insert(
             0,

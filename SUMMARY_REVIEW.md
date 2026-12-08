@@ -1,31 +1,40 @@
-# Summary AI — bản gom để review
+# Summary AI — bản review ổ C
 
-Ngày: 08/12/2026.
-Nhánh: codex/summary-answer-basis-review.
-Nền GitHub: main tại 2fe4d1accf0d43d984dc065aaa1e5355280d9cf7 (PR #31).
+Cập nhật 09/12/2026. Nhánh: codex/summary-answer-basis-review.
+Nền so sánh đã lấy từ GitHub: main tại 2fe4d1accf0d43d984dc065aaa1e5355280d9cf7 (PR #31).
+Commit trước: 025e32a; bản cập nhật tiếp theo chỉ bổ sung Summary mới từ bản web ổ D.
 
-## Thay đổi
+## Các thay đổi được gom
 
-- agents/response/prompts.py: yêu cầu tổng hợp trực tiếp theo câu hỏi, tránh lặp và liệt kê luật; chỉ dùng evidence, giữ điều kiện/ngoại lệ, coverage và statement_type. Rút gọn phần prompt mới để test revision vẫn nằm trong giới hạn đầu vào cũ.
-- agents/response/presentation.py (mới): dựng căn cứ riêng từng citation với tên, điều/khoản/điểm và URL có sẵn; không đổ trích đoạn dài vào nội dung chat. Lọc cảnh báo thiếu danh sách điều kiện bị lặp chỉ khi cùng issue, văn bản, năm và điều.
-- graphs/display.py: phần trả lời đi trước căn cứ, kết quả Verify từng ý và giới hạn. Không biến nguồn hỗ trợ nội dung thành kết luận đủ điều kiện pháp lý.
-- src/application/services/chat_service.py: truyền web_compatible=True để giữ delimiter mà FE hiện có đang đọc; không đổi payload citations hay SSE.
-- Ba file test: test_answer_with_basis.py (mới), test_final_display.py, test_consultation_stream.py; kiểm tra bất biến nguồn, trạng thái Verify và hợp đồng HTTP/SSE.
-- docs/summary-native/README.md: mô tả phạm vi và giới hạn.
+1. src/applications/tillegal/agents/response/prompts.py: v2.11-answer-selection; chọn kết luận trực tiếp theo câu hỏi, chỉ giải thích cần thiết, tránh lặp/định nghĩa ngoài trọng tâm, trả lời từng phần và giữ mọi giới hạn nguyên văn, coverage, application, revision.
+2. src/applications/tillegal/agents/response/presentation.py: căn cứ từng citation có tên/vị trí/URL, không đổ trích đoạn dài; dedup giới hạn có kiểm soát. Tách hai mẫu câu dẫn nhãn hiệu lặp đã quan sát ở lớp hiển thị khi cùng issue, source_statement và draft khớp claim; trường hợp không chắc giữ nguyên. Claim/answer_draft gốc không sửa.
+3. src/applications/tillegal/graphs/display.py: thứ tự trả lời, căn cứ, Verify từng ý, giới hạn; dùng projection hiển thị mà không sửa snapshot Verify.
+4. src/application/services/chat_service.py: web_compatible=True, giữ delimiter FE đang đọc và cấu trúc citations/HTTP/SSE cũ (đã có từ commit trước).
+5. tests/graph/test_answer_with_basis.py: kiểm tra không mất citation, không sửa snapshot, giữ scope/ngoại lệ và fallback an toàn khi không đủ điều kiện tách câu dẫn.
+6. tests/graph/test_final_display.py: cập nhật kỳ vọng hiển thị (commit trước).
+7. tests/integration/test_consultation_stream.py: hợp đồng citation HTTP/SSE (commit trước).
+8. docs/summary-native/README.md: phạm vi, kết quả rà lượt thực tế và tiêu chí đánh giá văn phong.
+9. SUMMARY_REVIEW.md: báo cáo này.
 
-## Không nằm trong commit
+## Không nằm trong các commit Summary
 
-FE, BE, Query, Judge/retry, conversation, runtime/config, .env, khóa API và launcher. Các thay đổi chưa commit ở repo C cũ và repo D được giữ nguyên. Renderer snapshot và schema công khai không đổi. Full source vẫn giữ trong citations[].citedText. Khả năng bấm link phụ thuộc FE sử dụng sourceUrl; thay đổi AI không bổ sung linkify cho phần nội dung thuần văn bản.
+Không gom FE/BE, Query, Judge/incremental, retry/backoff/timeout, pacing chung,
+conversation, runtime/config, launcher, .env, khóa API hoặc artifacts hội thoại.
+Các sửa đó vẫn ở bản D hoặc repo C gốc; không bị hoàn tác hay chuyển theo.
+Không sửa schema công khai, renderer snapshot hoặc cơ chế Verify binding.
+Chưa triển khai vị trí citation chi tiết đến Mẫu số/Mặt sau/Mục; không suy vị trí từ nội dung.
 
-## Kiểm tra thực tế
+## Kiểm tra và giới hạn
 
-- 88 test Summary/display/revision/HTTP/SSE pass (32.18 giây) trên bản review.
-- Ruff check bảy file Python thay đổi: pass.
-- git diff --check: pass.
-- Lượt đầu 87 pass, một test revision vượt SUMMARY_INPUT_LIMIT; đã rút gọn prompt mới, giữ nguyên giới hạn và chạy lại toàn bộ lựa chọn trên thành công.
-- Các test sử dụng fixture/mocks: không chứng minh chất lượng tổng hợp của model live hoặc độ chính xác pháp lý thực tế. Không gọi API live, migrations, ghi database hoặc push trong lần gom này.
+Bộ test offline Summary/display/revision/HTTP/SSE được chạy lại tại bản review ổ C.
+Kết quả: 90 test pass (34.72 giây); Ruff check pass; git diff --check pass.
+Các kiểm tra này dùng fixture/mocks và kiểm hợp đồng, không chứng minh chất lượng model.
+Lượt v2.11 quan sát trên web đã giảm bốn đoạn xuống hai nhưng vẫn diễn đạt gần nguyên văn;
+không báo rằng văn phong tổng hợp đã được giải quyết hoàn toàn.
+Lỗi Judge incremental làm rơi nguồn từng usable được ghi nhận nhưng không sửa trong gói này.
+Không gọi thêm API live, ghi database, migrations hoặc push trong lần gom.
 
-## Xem diff trước khi đưa lên GitHub
+## Xem thay đổi
 
 ```powershell
 git diff origin/main...HEAD --stat
@@ -33,4 +42,5 @@ git diff origin/main...HEAD
 git show --stat HEAD
 ```
 
-Chưa push. Nhánh feature/judge-refinement-citation-context cũ không còn trên remote; nội dung đã có trên main qua PR #31. Repo review là Git worktree trên ổ C và dùng chung metadata với repo tillegal-ai gốc ở ổ C; không di chuyển hoặc xóa thư mục thủ công.
+Đây là Git worktree ổ C, dùng chung metadata với repo tillegal-ai gốc ở ổ C.
+Không di chuyển/xóa thủ công thư mục worktree.

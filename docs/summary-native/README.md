@@ -147,3 +147,56 @@ Final display collapses repeated incomplete-condition-list warnings only when
 issue scope, named document IDs, year and article references agree. Distinct
 scopes, legal identities and extra exception/temporal gaps remain visible.
 No source-version precedence or current-law conclusion is inferred by Summary.
+
+
+### Partial-answer wording (2026-12-09)
+
+Prompt v2.9-partial-answer asks Summary to identify a partial list explicitly,
+answer the user's subject first within evidence scope, and avoid repeating the
+same rule as explanation. It distinguishes missing evidence from missing user
+facts, and does not demand a concrete sample for a general-conditions question.
+Document-description/verbatim, application, citation and revision restrictions
+remain unchanged. It cannot restore evidence omitted by the final Judge verdict.
+
+The unbound presentation recognizes two observed generic trademark-condition-list
+gap templates and merges repeats only with a known or uniquely matching scope.
+Distinct scopes, extra exceptions, time/version gaps and unknown-scope ambiguity
+remain visible; the bound Summary snapshot is not changed. This does not discard
+Judge's procedural gaps or change Query/Judge scope. Offline fixtures validate
+contract/display behavior, not live model writing quality.
+
+### Shared condition lead-in in final display
+
+The unbound answer_text projection factors the two observed repeated trademark
+condition lead-ins into a single neutral source-scoped heading and separate items.
+It applies only to multiple source_statement claims with identical issue lists,
+known citation IDs and a draft matching the original claim rendering exactly.
+Different scopes, application claims, document-lookup excerpts, additional
+qualifiers or an altered draft fall back to the original answer. Bound claim text,
+answer_draft, citations, Verify reports and revision snapshots remain unchanged.
+This is formatting, not evidence completion or a new legal conclusion.
+
+### Select the answer, not a sequence of source summaries (2026-12-09)
+
+Prompt v2.11-answer-selection explicitly separates the user's requested conclusion
+from supporting explanation. The first unit answers that conclusion within scope;
+independent claims keep separate units/citations. Definitions, adjacent rights,
+procedures and other usable evidence are optional unless needed to answer a real
+issue. No issue may be silently dropped. No extra rewrite call or schema change.
+
+Observed run consult-6606b429665f41ecb6d82a63c3de50d0 had SUFFICIENT/full Judge
+coverage with no context gaps, but Summary v2.10 emitted four source statements:
+registration, rights arising, the protected category, and a lengthy definition.
+This is an observed content-selection problem, not evidence missing at intake.
+
+Review future model runs against these criteria, rather than exact wording:
+- Registration question: answer mandatory/not mandatory first if evidenced; keep
+  the source's rights-arising conditions. Do not infer every photo is protected.
+- Multiple explicit questions: address each with its own grounded conclusion.
+- Partial conditions: answer supported parts and preserve missing scope; never
+  present a partial list as sufficient.
+- Document-description/verbatim constraints override paraphrasing guidance.
+- A definition appears only if it resolves an ambiguity relevant to the question.
+
+Offline regression tests check contracts, limits, binding and presentation only;
+the new prompt's live writing quality has not yet been evaluated.

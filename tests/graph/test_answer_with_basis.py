@@ -122,3 +122,80 @@ def test_duplicate_named_law_condition_list_gap_collapses_without_changing_snaps
     assert len(answer_limitations(summary)) == 2
     summary = {"limitations": [first, repeated]}
     assert len(answer_limitations(summary)) == 2
+
+
+def test_generic_condition_gaps_merge_only_unambiguous_scope_without_mutating_sources():
+    from src.applications.tillegal.agents.response.presentation import answer_limitations
+
+    first = "Chưa đủ khoản/danh sách các điều kiện chung đối với nhãn hiệu được bảo hộ theo quy định."
+    second = "Chưa đủ toàn bộ các khoản quy định về điều kiện chung đối với nhãn hiệu được bảo hộ theo quy định."
+    extra = "I:abc: Chưa xác định hiệu lực của văn bản."
+    summary = {
+        "issue_reports": [{"issue_id": "I:abc"}, {"issue_id": "I:def"}],
+        "limitations": [first, "I:abc: " + second, extra],
+    }
+    before = deepcopy(summary)
+    assert answer_limitations(summary) == [first, "Chưa xác định hiệu lực của văn bản."]
+    assert summary == before
+    summary["limitations"] = ["I:abc: " + first, "I:def: " + second]
+    assert len(answer_limitations(summary)) == 2
+    summary["limitations"] = [first, second]
+    assert len(answer_limitations(summary)) == 2  # No scope may be guessed.
+    summary["limitations"] = ["I:abc: " + first, "I:abc: " + second + " Thiếu ngoại lệ."]
+    assert len(answer_limitations(summary)) == 2
+
+
+def test_shared_condition_lead_in_is_display_only_and_preserves_each_reference():
+    from src.applications.tillegal.agents.response.presentation import answer_text
+
+    claims = [
+        {
+            "text": "Nhãn hiệu được bảo hộ nếu đáp ứng các điều kiện sau đây: Là dấu hiệu mẫu.",
+            "issue_ids": ["I:abc"],
+            "citation_ids": ["R1"],
+            "statement_type": "source_statement",
+        },
+        {
+            "text": "Nhãn hiệu được bảo hộ nếu đáp ứng điều kiện: Có khả năng phân biệt mẫu.",
+            "issue_ids": ["I:abc"],
+            "citation_ids": ["R2", "R3"],
+            "statement_type": "source_statement",
+        },
+    ]
+    summary = {
+        "claims": claims,
+        "citations": [citation(i) for i in (1, 2, 3)],
+        "answer_draft": "\n\n".join(
+            c["text"] + " " + " ".join("[" + r + "]" for r in c["citation_ids"]) for c in claims
+        ),
+        "limitations": ["Thiếu nguồn."],
+    }
+    before = deepcopy(summary)
+    text = answer_text(summary)
+    assert text.count("các điều kiện về nhãn hiệu") == 1
+    for claim in claims:
+        suffix = claim["text"].split(": ", 1)[1]
+        assert suffix in text
+        for ref in claim["citation_ids"]:
+            assert text.count("[" + ref + "]") == 1
+    output = SimpleNamespace(
+        summary_output=summary, verification_report=None, judge_status="INSUFFICIENT", recovery_info=None
+    )
+    for web in (False, True):
+        rendered = render_workflow_display(output, web_compatible=web)
+        assert text in rendered and "Thiếu nguồn." in rendered
+    assert summary == before
+    # Never factor different issues, application claims, altered draft or restricted excerpts.
+    for change in ("issue", "application", "qualifier", "draft", "lookup"):
+        other = deepcopy(summary)
+        if change == "issue":
+            other["claims"][1]["issue_ids"] = ["I:def"]
+        elif change == "application":
+            other["claims"][1]["statement_type"] = "application"
+        elif change == "qualifier":
+            other["claims"][1]["text"] = "Trong trường hợp riêng, " + other["claims"][1]["text"]
+        elif change == "draft":
+            other["answer_draft"] += " Nội dung khác."
+        else:
+            other["citations"][0]["source_metadata"] = {"document_lookup_scope": "DOCUMENT_DESCRIPTION_ONLY"}
+        assert answer_text(other) == other["answer_draft"]
