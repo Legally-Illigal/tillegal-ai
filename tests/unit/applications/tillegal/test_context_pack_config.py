@@ -10,7 +10,7 @@ def test_environment_optin_packing_does_not_override_search_or_token_budget(tmp_
     path.write_text("{}", encoding="utf-8")
     legacy = load_settings(path, environ={})
     assert not legacy.orchestrator.judge_context_pack_enabled
-    assert legacy.orchestrator.judge_input_token_limit == 10240
+    assert legacy.orchestrator.judge_input_token_limit == 15000
     configured = load_settings(
         path,
         environ={
