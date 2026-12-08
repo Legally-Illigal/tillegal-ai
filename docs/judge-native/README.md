@@ -88,3 +88,14 @@ All offline/mock/fake-port tests, not legal quality or live validation.
 No LangGraph/orchestrator/Summary/Verify/loop/startup/API change. Future orchestration
 must preserve request scope, maps, native context and actual history; Summary needs
 its own representation-aware input contract (not implemented here).
+
+
+## Bounded contract correction in direct multi-round Judge (2026-12-08)
+
+The orchestrator may retry an INVALID_OUTPUT_CONSISTENCY rejected by the local
+output validator, within the existing max_judge_retries budget and shared deadline.
+It reuses the same evidence archive and adds fixed consistency instructions to the
+next direct Judge prompt. There is no automatic relabeling or acceptance of the
+invalid response. A second invalid response still fails; validated model-reported
+ERROR codes cannot request this correction. Packed/prepared batch requests are not
+changed by this path. Provider-transient retry behavior is unchanged.

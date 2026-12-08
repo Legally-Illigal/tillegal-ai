@@ -31,7 +31,7 @@ def profile_for_mode(profile, mode):
     """Regular users take the fast lean pipeline; lawyers keep the full workflow."""
     if mode not in {"single_agent", "multi_agent"}:
         raise ValueError("QA_WORKFLOW_MODE_INVALID")
-    if mode == "single_agent":
+    if mode == "single_agent" and not profile.single_agent_full_enabled:
         from src.core.config import lean_orchestrator
 
         return lean_orchestrator(profile)
@@ -147,11 +147,10 @@ def build_live_workflow(
     )
     key = SecretStr(env["GOOGLE_API_KEY"])
 
-    batch_pacer = None
-    if profile.judge_context_pack_enabled and profile.judge_context_mode == "batch":
-        from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
+    # Share pacing across agents and concurrent requests, including direct Judge.
+    from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
 
-        batch_pacer = SHARED_BATCH_PACER
+    batch_pacer = SHARED_BATCH_PACER
 
     def completion(stage, output=4096, inputs=8000):
         return BudgetedGeminiCompletion(

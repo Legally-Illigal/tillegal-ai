@@ -1,4 +1,4 @@
-# Summary AI — bản review ổ C
+# AI web — bản review ổ C (Summary và runtime local)
 
 Cập nhật 09/12/2026. Nhánh: codex/summary-answer-basis-review.
 Nền so sánh đã lấy từ GitHub: main tại 2fe4d1accf0d43d984dc065aaa1e5355280d9cf7 (PR #31).
@@ -16,13 +16,27 @@ Commit trước: 025e32a; bản cập nhật tiếp theo chỉ bổ sung Summary
 8. docs/summary-native/README.md: phạm vi, kết quả rà lượt thực tế và tiêu chí đánh giá văn phong.
 9. SUMMARY_REVIEW.md: báo cáo này.
 
-## Không nằm trong các commit Summary
+## Bổ sung để chạy cùng hành vi AI local
 
-Không gom FE/BE, Query, Judge/incremental, retry/backoff/timeout, pacing chung,
-conversation, runtime/config, launcher, .env, khóa API hoặc artifacts hội thoại.
-Các sửa đó vẫn ở bản D hoặc repo C gốc; không bị hoàn tác hay chuyển theo.
-Không sửa schema công khai, renderer snapshot hoặc cơ chế Verify binding.
-Chưa triển khai vị trí citation chi tiết đến Mẫu số/Mặt sau/Mục; không suy vị trí từ nội dung.
+Theo yêu cầu tiếp theo, nhánh không còn chỉ chứa Summary:
+- agents/judge/agent.py và graphs/multi_round.py: correction feedback và retry hữu hạn khi
+  output sai reference/consistency, giữ schema/validator và không giả verdict thành công.
+- runtime_profile.py: pacing chung giữa các agent, cùng tùy chọn full pipeline single_agent.
+- core/config.py: khai báo và đọc ORCHESTRATOR_SINGLE_AGENT_FULL_ENABLED.
+- docs/judge-native/README.md, tests/graph/test_multi_round_workflow.py,
+  tests/unit/test_orchestrator_profile.py: tài liệu và regression tương ứng.
+- scripts/run_web_local.py: entry point cùng profile run-ai.py ngoài repo D,
+  không copy/generate secrets; AI_SERVICE_TOKEN phải được cấu hình khớp BE.
+- docs/web_local_runtime.md, tests/unit/test_web_local_launcher.py: cách chạy/test launcher.
+Context retry fix đã có trên main và giống D nên không tạo thay đổi mới cho nó.
+Giữ retry/timeout cũ và pacing chung theo yêu cầu; không đem backoff 5–10 giây hoặc
+cấu hình ép hai retry đã hoàn tác trở lại.
+
+Không chuyển FE/BE, .env, token, database, artifacts hay cấu hình riêng máy.
+Không hạ phiên bản các file khác đã có thay đổi trên main so với nền D cũ.
+Các file code AI được đồng bộ trong đợt này và Summary đã đối chiếu khớp bản D.
+Các sửa source-location chi tiết Mẫu số/Mặt sau/Mục chưa được triển khai.
+Push chỉ đưa code lên GitHub; chạy cùng hành vi cần đúng cấu hình/model/dữ liệu và FE/BE.
 
 ## Kiểm tra và giới hạn
 
@@ -31,7 +45,8 @@ Kết quả: 90 test pass (34.72 giây); Ruff check pass; git diff --check pass.
 Các kiểm tra này dùng fixture/mocks và kiểm hợp đồng, không chứng minh chất lượng model.
 Lượt v2.11 quan sát trên web đã giảm bốn đoạn xuống hai nhưng vẫn diễn đạt gần nguyên văn;
 không báo rằng văn phong tổng hợp đã được giải quyết hoàn toàn.
-Lỗi Judge incremental làm rơi nguồn từng usable được ghi nhận nhưng không sửa trong gói này.
+Lỗi Judge incremental làm rơi nguồn từng usable được ghi nhận nhưng chưa sửa; cơ chế đó vẫn giống local.
+Kiểm tra runtime bổ sung: 192 test offline pass (59.22 giây) và 2 test launcher pass; lint pass.
 Không gọi thêm API live, ghi database, migrations hoặc push trong lần gom.
 
 ## Xem thay đổi

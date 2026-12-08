@@ -3,6 +3,7 @@
 import asyncio
 import json
 import threading
+from copy import deepcopy
 from time import perf_counter
 from unittest.mock import AsyncMock
 
@@ -496,11 +497,12 @@ def test_explicit_live_opt_in_and_missing_refiner():
         MultiRoundWorkflow(pipeline, object(), object(), None)
 
 
-def test_model_reported_transient_code_cannot_trigger_technical_retry():
+@pytest.mark.parametrize("reported_code", ["GEMINI_SERVICE_UNAVAILABLE", "INVALID_OUTPUT_CONSISTENCY"])
+def test_model_reported_transient_code_cannot_trigger_technical_retry(reported_code):
     from src.applications.tillegal.agents.judge.schemas import error_result
 
     judge = FixtureJudge(1)
-    judge.generate = lambda messages: json.dumps(error_result("GEMINI_SERVICE_UNAVAILABLE"))
+    judge.generate = lambda messages: json.dumps(error_result(reported_code))
     output = run(setup(judge=judge))
     assert output.workflow_status == "ERROR" and output.counters.judge_attempts == 1
     assert output.counters.judge_retries == 0
@@ -698,3 +700,68 @@ def test_second_round_token_limit_returns_error_for_latest_carrier():
     assert output.judge_carrier["adapted"]["judge_input"]["search_rounds_completed"] == 2
     assert output.summary_output is None and not configured[4].inputs
     assert output.counters.judge_retries == 0
+
+
+@pytest.mark.parametrize("always_invalid", [False, True])
+def test_judge_consistency_correction_is_bounded_without_research(always_invalid):
+    judge = FixtureJudge(1)
+    generate = judge.generate
+    prompts = []
+
+    def inconsistent_first(messages):
+        prompts.append(deepcopy(messages))
+        raw = generate(messages)
+        if len(prompts) == 1 or always_invalid:
+            result = json.loads(raw)
+            result["status"] = "INSUFFICIENT"
+            # A full issue set with no missing items contradicts INSUFFICIENT.
+            result["missing_items"] = []
+            return json.dumps(result)
+        return raw
+
+    judge.generate = inconsistent_first
+    configured = setup(judge=judge, config={"retry_backoff_seconds": 0.0})
+    result = run(configured)
+    assert result.counters.judge_attempts == 2
+    assert result.counters.judge_retries == 1
+    assert len(configured[2].calls) == 1
+    assert prompts[0][1] == prompts[1][1]
+    assert "INVALID_OUTPUT_CONSISTENCY" in prompts[1][0]["content"]
+    if always_invalid:
+        assert result.workflow_status == "ERROR"
+        assert "INVALID_OUTPUT_CONSISTENCY" in result.errors
+        assert result.summary_output is None
+    else:
+        assert result.workflow_status == "COMPLETED"
+        assert result.stop_reason == "judge_sufficient"
+
+
+@pytest.mark.parametrize("always_invalid", [False, True])
+def test_judge_reference_correction_is_bounded_without_research(always_invalid):
+    judge = FixtureJudge(1)
+    generate = judge.generate
+    prompts = []
+
+    def invalid_reference_first(messages):
+        prompts.append(deepcopy(messages))
+        raw = generate(messages)
+        if len(prompts) == 1 or always_invalid:
+            result = json.loads(raw)
+            result["usable_evidence_ids"] = ["E:foreign-uuid"]
+            return json.dumps(result)
+        return raw
+
+    judge.generate = invalid_reference_first
+    configured = setup(judge=judge, config={"retry_backoff_seconds": 0.0})
+    result = run(configured)
+    assert result.counters.judge_attempts == 2
+    assert result.counters.judge_retries == 1
+    assert len(configured[2].calls) == 1
+    assert prompts[0][1] == prompts[1][1]
+    assert "INVALID_OUTPUT_REFERENCE" in prompts[1][0]["content"]
+    if always_invalid:
+        assert result.workflow_status == "ERROR"
+        assert "INVALID_OUTPUT_REFERENCE" in result.errors
+        assert result.summary_output is None
+    else:
+        assert result.workflow_status == "COMPLETED"
