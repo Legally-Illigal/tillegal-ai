@@ -94,6 +94,7 @@ def _page() -> VbplDocumentPage:
 
 def test_manual_only_preserves_verified_markdown(monkeypatch):
     from hashlib import sha256
+
     import pytest
 
     monkeypatch.setattr(
