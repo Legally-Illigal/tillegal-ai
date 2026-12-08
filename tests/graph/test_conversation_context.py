@@ -392,3 +392,13 @@ def test_output_limit_bypass_and_config_consistency():
         asyncio.run(resolver.resolve({"prompt": "long question"}))
     with pytest.raises(ValueError, match="CONTEXT_LIMITS_MISMATCH"):
         ConversationService(AsyncMock(), resolver=resolver, limits=ContextLimits())
+
+
+def test_invalid_context_then_valid_retry_records_two_attempts():
+    provider = AsyncMock(side_effect=["not json", json.dumps(proposal("Câu hỏi đã làm rõ"))])
+    resolver = ContextResolver(provider, "fixture/context")
+    result = asyncio.run(resolver.resolve(ConversationRequest(prompt="Vậy còn trường hợp đó?", history=history())))
+    assert result.provider_attempts == 2
+    assert result.resolved_question == "Câu hỏi đã làm rõ"
+    assert provider.await_count == 2
+    assert type(result).model_validate_json(result.model_dump_json()) == result
