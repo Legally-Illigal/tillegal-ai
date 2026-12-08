@@ -181,13 +181,3 @@ def test_temporal_optional_default_off_and_explicit_optin(tmp_path):
     assert not cli_profile(settings, parser().parse_args(["--full-profile"])).check_temporal
     assert cli_profile(settings, parser().parse_args(["--with-verify", "--check-temporal"])).check_temporal
     assert load_settings(path, environ={"ORCHESTRATOR_CHECK_TEMPORAL": "true"}).orchestrator.check_temporal
-
-
-def test_server_can_opt_in_to_full_workflow_for_regular_users():
-    settings = load_settings(environ={"ORCHESTRATOR_SINGLE_AGENT_FULL_ENABLED": "true"})
-    profile = profile_for_mode(settings.orchestrator, "single_agent")
-    assert profile == settings.orchestrator
-    assert profile.max_search_rounds > 1
-    assert profile.verify_enabled
-    with pytest.raises(ValueError):
-        profile_for_mode(settings.orchestrator, "invented")

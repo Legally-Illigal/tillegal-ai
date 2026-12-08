@@ -16,7 +16,7 @@ def test_local_web_entrypoint_loads_env_and_preserves_be_token(monkeypatch):
     monkeypatch.setattr(uvicorn, "run", launch)
     run_web_local.main()
     assert run_web_local.os.environ["AI_SERVICE_TOKEN"] == "fixture-token"
-    assert run_web_local.os.environ["ORCHESTRATOR_SINGLE_AGENT_FULL_ENABLED"] == "true"
+    assert "ORCHESTRATOR_SINGLE_AGENT_FULL_ENABLED" not in run_web_local.os.environ
     assert run_web_local.os.environ["SUPABASE_AUTO_MIGRATE"] == "false"
     assert run_web_local.os.environ["VBPL_API_WORKER_ENABLED"] == "false"
     assert run_web_local.os.environ["ORCHESTRATOR_JUDGE_INPUT_TOKEN_LIMIT"] == "15000"

@@ -31,7 +31,7 @@ def profile_for_mode(profile, mode):
     """Regular users take the fast lean pipeline; lawyers keep the full workflow."""
     if mode not in {"single_agent", "multi_agent"}:
         raise ValueError("QA_WORKFLOW_MODE_INVALID")
-    if mode == "single_agent" and not profile.single_agent_full_enabled:
+    if mode == "single_agent":
         from src.core.config import lean_orchestrator
 
         return lean_orchestrator(profile)

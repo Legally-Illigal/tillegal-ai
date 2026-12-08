@@ -21,11 +21,11 @@ Commit trước: 025e32a; bản cập nhật tiếp theo chỉ bổ sung Summary
 Theo yêu cầu tiếp theo, nhánh không còn chỉ chứa Summary:
 - agents/judge/agent.py và graphs/multi_round.py: correction feedback và retry hữu hạn khi
   output sai reference/consistency, giữ schema/validator và không giả verdict thành công.
-- runtime_profile.py: pacing chung giữa các agent, cùng tùy chọn full pipeline single_agent.
-- core/config.py: khai báo và đọc ORCHESTRATOR_SINGLE_AGENT_FULL_ENABLED.
+- runtime_profile.py: pacing chung giữa các agent; giữ user single/lean, lawyer multi/full như main.
+- Tùy chọn ORCHESTRATOR_SINGLE_AGENT_FULL_ENABLED đã được loại bỏ theo yêu cầu; config giữ như main.
 - docs/judge-native/README.md, tests/graph/test_multi_round_workflow.py,
   tests/unit/test_orchestrator_profile.py: tài liệu và regression tương ứng.
-- scripts/run_web_local.py: entry point cùng profile run-ai.py ngoài repo D,
+- scripts/run_web_local.py: entry point local với phân quyền giống main,
   không copy/generate secrets; AI_SERVICE_TOKEN phải được cấu hình khớp BE.
 - docs/web_local_runtime.md, tests/unit/test_web_local_launcher.py: cách chạy/test launcher.
 Context retry fix đã có trên main và giống D nên không tạo thay đổi mới cho nó.
@@ -34,7 +34,7 @@ cấu hình ép hai retry đã hoàn tác trở lại.
 
 Không chuyển FE/BE, .env, token, database, artifacts hay cấu hình riêng máy.
 Không hạ phiên bản các file khác đã có thay đổi trên main so với nền D cũ.
-Các file code AI được đồng bộ trong đợt này và Summary đã đối chiếu khớp bản D.
+Các phần Summary/Judge/pacing đã đối chiếu với D; phân quyền đã đưa về main, không ép user full.
 Các sửa source-location chi tiết Mẫu số/Mặt sau/Mục chưa được triển khai.
 Push chỉ đưa code lên GitHub; chạy cùng hành vi cần đúng cấu hình/model/dữ liệu và FE/BE.
 
@@ -59,3 +59,11 @@ git show --stat HEAD
 
 Đây là Git worktree ổ C, dùng chung metadata với repo tillegal-ai gốc ở ổ C.
 Không di chuyển/xóa thủ công thư mục worktree.
+
+## Điều chỉnh phân quyền theo main
+
+User giữ single_agent/lean; lawyer giữ multi_agent/full. Đã bỏ field ép full user,
+nhánh profile override và biến bật override trong launcher. src/core/config.py
+không còn khác main. Không sửa các logic phân quyền BE/FE. Bản D đang chạy không
+được tự khởi động lại hay sửa trong lần điều chỉnh nhánh chuẩn bị GitHub này.
+Kiểm tra lại: 39 test profile/launcher/API pass, Ruff và diff check pass.

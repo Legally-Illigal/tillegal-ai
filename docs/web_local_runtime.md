@@ -1,6 +1,6 @@
 # Chạy AI như bản tích hợp web local
 
-Nhánh này gồm Summary mới và các sửa AI runtime/Judge của bản web ổ D.
+Nhánh này gồm Summary mới và các sửa AI runtime/Judge của bản web ổ D; phân quyền giữ như main.
 Không chứa frontend/backend hoặc khóa, dữ liệu Supabase, launcher/config ngoài repo.
 Không bảo đảm model luôn trả cùng câu chữ hoặc hết 429/503.
 
@@ -19,8 +19,8 @@ Tên model và các biến còn lại theo .env của bạn; không tự đổi 
 ```
 
 Môi trường Python cần được cài dependencies theo pyproject.toml/uv.lock.
-Entry point nạp .env và áp dụng cùng profile với run-ai.py ngoài repo ở bản D:
-- Full pipeline cả single_agent lẫn multi_agent; live được bật có chủ ý.
+Entry point nạp .env và áp dụng profile local, nhưng giữ phân quyền theo main:
+- User dùng single_agent/lean; lawyer dùng multi_agent/full, như main. Live được bật có chủ ý.
 - Judge input limit 15.000 token.
 - Tắt auto migrations, crawl worker và checkpointer.
 - Bind 127.0.0.1:8000. BE cần trỏ AI BaseUrl vào địa chỉ này.

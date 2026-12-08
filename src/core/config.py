@@ -119,7 +119,6 @@ class VbplCrawlSettings(StrictConfig):
 
 
 class OrchestratorSettings(StrictConfig):
-    single_agent_full_enabled: bool = Field(default=False, strict=True)
     """Server-owned profile. Enabling features never authorizes live I/O."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
