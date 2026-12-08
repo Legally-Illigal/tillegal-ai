@@ -17,6 +17,53 @@ from src.applications.tillegal.agents.verify.recovery_policy import RecoveryActi
 from src.applications.tillegal.graphs.multi_round import MultiRoundNodes, remaining_time
 
 
+async def assess_recovery_sources(nodes, state, batch_events=None):
+    """Use the configured Judge context policy after recovery changes the archive."""
+    enabled = nodes.config.judge_context_pack_enabled
+    adapted = adapt_rounds(state["aggregate"], for_packing=enabled)
+    packer = nodes.judge_agent.context_packer
+    if enabled:
+        from src.applications.tillegal.agents.judge.context_pack import PackingError
+
+        if packer is None:
+            raise PackingError("JUDGE_PACK_SERVICE_REQUIRED")
+        if nodes.config.judge_context_mode == "batch":
+            from src.applications.tillegal.agents.judge.related_batches import RelationConfig, assess_batches
+
+            async def emit(phase, **fields):
+                remaining_time(state)
+                event = await nodes.emit(state, "recovery_judge", phase, **fields)
+                if batch_events is not None:
+                    batch_events.append(event)
+                return event
+
+            return await assess_batches(
+                adapted,
+                nodes.judge_agent,
+                packer,
+                emit,
+                relation_config=RelationConfig(
+                    max_overlap_tokens=nodes.config.judge_batch_max_overlap_tokens,
+                    max_cross_checks=nodes.config.judge_batch_max_cross_checks,
+                    max_cross_requests=nodes.config.judge_batch_max_cross_requests,
+                ),
+            )
+        adapted, prepared = await packer.pack(adapted)
+        remaining_time(state)
+    else:
+        prepared = None
+    telemetry = {}
+    result = await asyncio.to_thread(
+        nodes.judge_agent.evaluate,
+        deepcopy(adapted.judge_input),
+        telemetry=telemetry,
+        **({"prepared_request": prepared} if enabled else {}),
+    )
+    if enabled:
+        telemetry["context_manifest"] = deepcopy(adapted.native_context["manifest"])
+    return NativeJudgeResult(adapted, result, telemetry)
+
+
 class RecoveryConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     max_draft_revisions: int = Field(default=1, ge=0, le=3, strict=True)
@@ -263,15 +310,13 @@ class RecoveryNodes(MultiRoundNodes):
                 return self.stop(updated, "NO_NEW_RECOVERY_CONTEXT", recovery_counts=counts)
 
             # Search changed the whole evidence bundle: evaluate actual sufficiency, never fake a Judge result.
+            batch_events = []
+
             async def judge():
-                adapted = adapt_rounds(updated["aggregate"])
-                telemetry = {}
-                result = await asyncio.to_thread(
-                    self.judge_agent.evaluate, deepcopy(adapted.judge_input), telemetry=telemetry
-                )
-                return NativeJudgeResult(adapted, result, telemetry)
+                return await assess_recovery_sources(self, updated, batch_events)
 
             carrier, events = await self.run(updated, "recovery_judge", judge, {"round_count": len(updated["rounds"])})
+            events = [*events[:-1], *batch_events, events[-1]]
             updated["judge_attempts"] += 1
             if carrier.judge_result["status"] == "ERROR":
                 return self.stop(updated, "RECOVERY_JUDGE_ERROR", technical=True, recovery_counts=counts, events=events)
@@ -366,7 +411,14 @@ def validate_recovery_envelope(output):
     if output.judge_carrier is not None:
         carrier = restore_judge_carrier(output.judge_carrier)
         native = carrier.adapted.native_context
-        if native.get("schema_version") != "multi-round-v1":
+        if native.get("schema_version") not in {
+            "multi-round-v1",
+            "multi-round-packed-v1",
+            "multi-round-batched-v1",
+            "multi-round-batched-v2",
+            "multi-round-batched-v3",
+            "multi-round-batched-v4",
+        }:
             raise ValueError("RECOVERY_REQUIRES_NATIVE_ROUND_PROVENANCE")
         rounds = native["aggregate"]["search_rounds"]
         if rounds != output.search_rounds[: len(rounds)]:

@@ -43,7 +43,7 @@ class SummaryAgent:
         self.provider = provider
         self.limits = limits or SummaryLimits()
 
-    def summarize(self, value, *, telemetry=None):
+    def summarize(self, value, *, telemetry=None, correction_feedback=None):
         started, stage, limitations = perf_counter(), "input", ["DRAFT_NOT_VERIFIED"]
         info = {
             "prompt_version": PROMPT_VERSION,
@@ -68,7 +68,7 @@ class SummaryAgent:
                     context_gaps,
                 )
             stage = "prompt"
-            messages = summary_messages(value, selected, context, self.limits)
+            messages = summary_messages(value, selected, context, self.limits, correction_feedback=correction_feedback)
             info["input_bytes"] = len(canonical_json(messages))
             stage = "provider"
             check_provider_schema(self.provider)
@@ -88,6 +88,8 @@ class SummaryAgent:
             try:
                 model_output = validate_llm_output(parsed, value, [e["evidence_id"] for e in selected], context_gaps)
             except SummaryError as exc:
+                if exc.diagnostic:
+                    info["scope_diagnostic"] = deepcopy(exc.diagnostic)
                 if exc.code == "SUMMARY_INVALID_OUTPUT_REFERENCE":
                     allowed_issues = {i["issue_id"] for i in value["query_plan"]["issues"]}
                     allowed_evidence = {e["evidence_id"] for e in selected}
@@ -103,6 +105,9 @@ class SummaryAgent:
                         or not set(unit["evidence_ids"]) <= allowed_evidence
                     ]
                 raise
+
+            if any(e["native"].get("document_binding") for e in value["carrier"]["adapted"]["evidence_map"].values()):
+                info["model_limitations_not_published"] = len(model_output["limitations"])
 
             # Deterministic removal guard only; paraphrase faithfulness needs future Verify.
             if value["verification_report"] is not None:

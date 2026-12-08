@@ -62,7 +62,7 @@ def test_stream_success_event_sequence():
             "sourceUrl",
             "citedText",
             "validityStatus",
-            "reportedValidity",
+            "evidenceScope",
         }
 
 

@@ -19,8 +19,9 @@ from src.core.config import AppSettings, OrchestratorSettings, load_settings
 
 def test_defaults_and_shared_modes():
     p = OrchestratorSettings()
-    assert (p.retrieval_mode, p.top_k, p.max_search_rounds, p.timeout_seconds) == ("bm25", 10, 5, 240)
-    assert p.verify_enabled and p.expand_verify_context and p.check_temporal and p.repair_enabled
+    assert (p.retrieval_mode, p.top_k, p.max_search_rounds, p.timeout_seconds) == ("bm25", 5, 5, 240)
+    assert p.verify_enabled and p.expand_verify_context and p.repair_enabled
+    assert not p.check_temporal
     assert not p.live_enabled
     # Regular users (single_agent) take the fast lean pipeline; lawyers (multi_agent) keep full.
     lean = profile_for_mode(p, "single_agent")
@@ -83,7 +84,7 @@ def test_typed_validation(values):
 
 def test_offline_loader_never_reads_dotenv(monkeypatch):
     monkeypatch.setattr("src.core.config.load_dotenv", lambda **kw: pytest.fail("dotenv read"))
-    assert load_settings(environ={}).orchestrator.top_k == 10
+    assert load_settings(environ={}).orchestrator.top_k == 5
 
 
 def test_factory_requires_explicit_live_before_any_io(tmp_path):
@@ -141,7 +142,7 @@ def test_factory_owner_loop_and_budget_path(monkeypatch, tmp_path):
         assert result["recovery_config"].max_post_verify_searches == 2
 
     asyncio.run(execute())
-    assert captures[0].top_k == 10
+    assert captures[0].top_k == 5
 
 
 def test_search_phase_budgets_environment_and_cli(tmp_path):
@@ -166,3 +167,13 @@ def test_search_phase_budgets_environment_and_cli(tmp_path):
     assert graph_config(profile).max_judge_searches == 2
     assert graph_config(profile).max_search_rounds == 5
     assert recovery_config(profile).max_post_verify_searches == 2
+
+
+def test_temporal_optional_default_off_and_explicit_optin(tmp_path):
+    path = tmp_path / "app.yaml"
+    path.write_text("{}", encoding="utf-8")
+    settings = load_settings(path, environ={})
+    assert not settings.orchestrator.check_temporal
+    assert not cli_profile(settings, parser().parse_args(["--full-profile"])).check_temporal
+    assert cli_profile(settings, parser().parse_args(["--with-verify", "--check-temporal"])).check_temporal
+    assert load_settings(path, environ={"ORCHESTRATOR_CHECK_TEMPORAL": "true"}).orchestrator.check_temporal

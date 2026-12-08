@@ -9,9 +9,10 @@ from src.applications.tillegal.agents.judge.support import ContractError, canoni
 
 
 class SummaryError(ContractError):
-    def __init__(self, code):
+    def __init__(self, code, diagnostic=None):
         super().__init__(code)
         self.code = code
+        self.diagnostic = diagnostic
 
 
 def text(limit=4000, nullable=False):
@@ -57,6 +58,23 @@ CLAIM_SCHEMA = obj(
         "citation_ids": array(ID, 32, 1, True),
         "origin": {"enum": ["draft"]},
         "statement_type": {"enum": ["source_statement", "application"]},
+        "evidence_support": array(
+            obj(
+                {
+                    "kind": {"enum": ["HISTORICAL_COMMENCEMENT_TEXT"]},
+                    "value": DATE,
+                    "evidence_id": ID,
+                    "source_document_id": ID,
+                    "chunk_id": ID,
+                    "content_sha256": text(64),
+                    "quote": text(6000),
+                    "start": {"type": "integer", "minimum": 0},
+                    "end": {"type": "integer", "minimum": 0},
+                    "legal_validity": {"enum": ["UNVERIFIED"]},
+                }
+            ),
+            32,
+        ),
     },
     required=["claim_id", "text", "issue_ids", "citation_ids", "origin"],
 )
@@ -171,25 +189,131 @@ def _unique(items, field):
 def validate_llm_output(value, summary_input, allowed_ids, context_gaps=None):
     try:
         check_shape(value, LLM_OUTPUT_SCHEMA)
+        from .grounding import remove_unsupported_commencement
+
+        value = remove_unsupported_commencement(value, summary_input)
         if value["abstain"] != (not value["units"]) or (value["abstain"] and not value["limitations"]):
             raise SummaryError("SUMMARY_INVALID_ABSTENTION")
         issues = {i["issue_id"] for i in summary_input["query_plan"]["issues"]}
         checks = {c["issue_id"]: set(c["evidence_ids"]) for c in summary_input["judge_result"]["issue_checks"]}
         partial = {c["issue_id"] for c in summary_input["judge_result"]["issue_checks"] if c["coverage"] != "full"}
         affected = {eid for g in context_gaps or [] for eid in g["evidence_ids"]}
-        for unit in value["units"]:
+        violations = []
+        for unit_index, unit in enumerate(value["units"]):
+            native = summary_input.get("carrier", {}).get("adapted", {}).get("evidence_map", {})
+            descriptions = [
+                native[e]["native"]
+                for e in unit["evidence_ids"]
+                if e in native and native[e]["native"].get("document_binding")
+            ]
+            replacement = any(
+                "Tìm chứng cứ văn bản thay thế" in summary_input["query_plan"]["issues"][i]["text"]
+                for i in range(len(summary_input["query_plan"]["issues"]))
+                if summary_input["query_plan"]["issues"][i]["issue_id"] in unit["issue_ids"]
+            )
+            if replacement:
+                from src.applications.tillegal.agents.query.document import NUMBER, number_key
+
+                targets = {number_key(m.group()) for m in NUMBER.finditer(summary_input["question"])}
+                sources = [native[e]["native"] for e in unit["evidence_ids"] if e in native]
+                if unit.get("statement_type") != "source_statement" or not any(
+                    unit["text"] in e["content"]
+                    and targets.intersection(number_key(m.group()) for m in NUMBER.finditer(unit["text"]))
+                    for e in sources
+                ):
+                    violations.append(
+                        {
+                            "code": "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+                            "unit_index": unit_index,
+                            "rule": "REPLACEMENT_REQUIRES_VERBATIM_TARGET_QUOTE",
+                        }
+                    )
+            if descriptions:
+                if unit.get("statement_type") != "source_statement":
+                    violations.append(
+                        {
+                            "code": "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+                            "unit_index": unit_index,
+                            "rule": "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+                            **{
+                                "unit_index": unit_index,
+                                "rule": "DESCRIPTION_CANNOT_APPLY_CURRENT_LAW",
+                                "evidence_ids": [eid for eid in unit["evidence_ids"] if eid in native],
+                            },
+                        }
+                    )
+                from .grounding import commencement_support
+
+                entries = [
+                    (eid, native[eid]["native"])
+                    for eid in unit["evidence_ids"]
+                    if eid in native and native[eid]["native"].get("document_binding")
+                ]
+                if not any(unit["text"] in e["content"] for e in descriptions) and not commencement_support(
+                    unit["text"], entries
+                ):
+                    violations.append(
+                        {
+                            "code": "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+                            "unit_index": unit_index,
+                            "rule": "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+                            **{
+                                "unit_index": unit_index,
+                                "rule": "PARAPHRASE_NOT_BOUND_TO_HISTORICAL_TEXT_FACT",
+                                "evidence_ids": [eid for eid in unit["evidence_ids"] if eid in native],
+                            },
+                        }
+                    )
             if "[" in unit["text"] or "]" in unit["text"]:
-                raise SummaryError("SUMMARY_MODEL_CITATION_MARKER")
+                violations.append(
+                    {
+                        "code": "SUMMARY_MODEL_CITATION_MARKER",
+                        "unit_index": unit_index,
+                        "rule": "SUMMARY_MODEL_CITATION_MARKER",
+                        **{},
+                    }
+                )
             if re.search(r"https?://|www\.", unit["text"], re.IGNORECASE):
-                raise SummaryError("SUMMARY_MODEL_SOURCE_URL")
+                violations.append(
+                    {
+                        "code": "SUMMARY_MODEL_SOURCE_URL",
+                        "unit_index": unit_index,
+                        "rule": "SUMMARY_MODEL_SOURCE_URL",
+                        **{},
+                    }
+                )
             if not set(unit["issue_ids"]) <= issues or not set(unit["evidence_ids"]) <= set(allowed_ids):
-                raise SummaryError("SUMMARY_INVALID_OUTPUT_REFERENCE")
-            if any(not set(unit["evidence_ids"]).intersection(checks[i]) for i in unit["issue_ids"]):
-                raise SummaryError("SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH")
+                violations.append(
+                    {
+                        "code": "SUMMARY_INVALID_OUTPUT_REFERENCE",
+                        "unit_index": unit_index,
+                        "rule": "SUMMARY_INVALID_OUTPUT_REFERENCE",
+                        **{},
+                    }
+                )
+            if any(not set(unit["evidence_ids"]).intersection(checks.get(i, set())) for i in unit["issue_ids"]):
+                violations.append(
+                    {
+                        "code": "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
+                        "unit_index": unit_index,
+                        "rule": "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
+                        **{},
+                    }
+                )
             if (
                 set(unit["issue_ids"]).intersection(partial) or set(unit["evidence_ids"]).intersection(affected)
             ) and unit.get("statement_type") != "source_statement":
-                raise SummaryError("SUMMARY_CONTEXT_SCOPE_REQUIRED")
+                violations.append(
+                    {
+                        "code": "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+                        "unit_index": unit_index,
+                        "rule": "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+                        **{},
+                    }
+                )
+        if violations:
+            first = violations[0]
+            raise SummaryError(first["code"], {**first, "violations": violations})
         return deepcopy(value)
     except SummaryError:
         raise

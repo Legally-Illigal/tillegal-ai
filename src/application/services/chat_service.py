@@ -165,14 +165,47 @@ class ChatService:
                             "articleReference": "; ".join(source_location(item)) or None,
                             "sourceUrl": safe_source_url(item.get("source_url")),
                             "citedText": item.get("content"),
-                            "validityStatus": citation_validity(output.verification_report, item["citation_id"]),
+                            "evidenceScope": {
+                                **item.get("source_metadata", {}).get(
+                                    "document_lookup_scope",
+                                    item.get("source_metadata", {}).get(
+                                        "evidence_objective",
+                                        {"role": "CURRENT_ADVICE_CANDIDATE", "legal_validity": "UNVERIFIED"},
+                                    ),
+                                ),
+                                "issue_ids": list(
+                                    dict.fromkeys(
+                                        i
+                                        for claim in output.summary_output["claims"]
+                                        if item["citation_id"] in claim["citation_ids"]
+                                        for i in claim["issue_ids"]
+                                    )
+                                ),
+                                "historical_text_facts": [
+                                    {"claim_id": claim["claim_id"], **support}
+                                    for claim in output.summary_output["claims"]
+                                    for support in claim.get("evidence_support", [])
+                                    if support["evidence_id"] == item["evidence_id"]
+                                ],
+                            },
+                            "validityStatus": (
+                                citation_validity(output.verification_report, item["citation_id"])
+                                if profile.check_temporal
+                                else "unknown"
+                            ),
                             "reportedValidity": citation_reported_validity(
                                 output.verification_report, item, date.fromisoformat(str(output.as_of_date))
-                            ),
+                            )
+                            if profile.check_temporal
+                            else None,
                         }
                     )
             return ConsultationResponse(
-                content=render_workflow_display(output) if output else result.resolution.clarification,
+                content=(
+                    render_workflow_display(output, temporal_enabled=profile.check_temporal)
+                    if output
+                    else result.resolution.clarification
+                ),
                 citations=citations,
                 request_id=result.request_id,
                 run_id=result.run_id,
@@ -195,9 +228,7 @@ class ChatService:
         except Exception as exc:
             # Known configuration failures are isolated to the construction boundary.
             if not (building and isinstance(exc, ValueError)):
-                logging.getLogger("tillegal.consultation").exception(
-                    "consultation internal error run_id=%s", run_id
-                )
+                logging.getLogger("tillegal.consultation").exception("consultation internal error run_id=%s", run_id)
             raise ConsultationExecutionError(
                 UNAVAILABLE if building and isinstance(exc, ValueError) else INTERNAL, run_id=run_id
             ) from None
@@ -280,9 +311,7 @@ class ChatService:
             yield ("error", self._error_payload(failure_for_codes([exc.code]), request_id, run_id))
             return
         except Exception:
-            logging.getLogger("tillegal.consultation").exception(
-                "consultation stream internal error run_id=%s", run_id
-            )
+            logging.getLogger("tillegal.consultation").exception("consultation stream internal error run_id=%s", run_id)
             yield ("error", self._error_payload(INTERNAL, request_id, run_id))
             return
         finally:

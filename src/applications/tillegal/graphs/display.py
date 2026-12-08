@@ -3,12 +3,14 @@
 import re
 from copy import deepcopy
 
-from src.applications.tillegal.agents.response.renderer import readable_limitations, source_location, source_url_line
+from src.applications.tillegal.agents.response.renderer import readable_limitations, render_sources
 from src.applications.tillegal.agents.verify.failure_display import failure_message
 
 
-def verification_summary(report):
+def verification_summary(report, *, temporal_enabled=None):
     """Compact public view; detailed dimensions/IDs remain in the bound report."""
+    if temporal_enabled is None:
+        temporal_enabled = report.get("schema_version") == "verify-temporal-v1"
     lines = ["Kết quả kiểm chứng"]
     state = report["run_status"]
     if state != "COMPLETE":
@@ -53,14 +55,15 @@ def verification_summary(report):
     for index, entry in enumerate(base.get("expanded_claim_reports", []), 1):
         if entry.get("content_supported") is True and claims[index - 1].get("content_supported") is not True:
             lines.append(f"• Ý {index}: có hỗ trợ khi đọc thêm ngữ cảnh; trích dẫn gốc vẫn chưa hỗ trợ đầy đủ.")
+    # Default UNKNOWN source/version fields are internal limitations, not executed checks.
+    # Only show temporal uncertainty here when temporal assessment is explicitly enabled.
     unresolved = [
         label
         for key, label in (
             ("temporal_validity", "hiệu lực"),
-            ("legal_version", "phiên bản văn bản"),
-            ("source_authority", "thẩm quyền nguồn"),
         )
-        if any(c["dimensions"][key]["outcome"] in {"UNKNOWN", "NOT_EVALUATED"} for c in claims)
+        if (key != "temporal_validity" or temporal_enabled)
+        and any(c["dimensions"][key]["outcome"] in {"UNKNOWN", "NOT_EVALUATED"} for c in claims)
     ]
     if unresolved:
         day = report.get("binding", {}).get("as_of_date")
@@ -74,7 +77,7 @@ def verification_summary(report):
     return "\n".join(lines)
 
 
-def render_workflow_display(output):
+def render_workflow_display(output, *, temporal_enabled=None):
     direct_reply = getattr(output, "direct_reply", None)
     if direct_reply:
         # Out-of-scope conversational input answered at the query stage itself;
@@ -90,6 +93,8 @@ def render_workflow_display(output):
     if summary.get("status") == "ERROR":
         return "Chưa thể tạo câu trả lời do lỗi xử lý."
     report = output.verification_report
+    if temporal_enabled is None:
+        temporal_enabled = bool(report and report.get("schema_version") == "verify-temporal-v1")
     lines = []
     if output.judge_status == "INSUFFICIENT":
         lines.append("Chưa đủ căn cứ để trả lời đầy đủ câu hỏi. Phần có căn cứ hiện có được trình bày dưới đây.")
@@ -98,17 +103,18 @@ def render_workflow_display(output):
     ):
         lines.append("Lưu ý: bản nháp còn nội dung chưa được nguồn hỗ trợ đầy đủ hoặc có lỗi kiểm chứng.")
     lines += ["Câu trả lời", summary.get("answer_draft") or "Chưa có đủ căn cứ để tạo câu trả lời."]
+    if any(c.get("source_metadata", {}).get("document_lookup_scope") for c in summary.get("citations", [])):
+        lines.insert(
+            0,
+            "Phần trích văn bản được hỏi chỉ mô tả nội dung nguồn; "
+            "chưa xác minh pháp lý và không phải kết luận nghĩa vụ hiện hành.",
+        )
     if summary.get("citations"):
         lines += ["", "Nguồn tham khảo"]
-        for citation in summary["citations"]:
-            location = "; ".join(source_location(citation)) or "chưa xác định điều/khoản/điểm từ dữ liệu nguồn"
-            lines.append(
-                f"[{citation['citation_id']}] {citation.get('title') or 'Chưa xác định tên văn bản'} — {location}."
-            )
-            lines.append(source_url_line(citation))
+        lines += render_sources(summary["citations"])
     lines += [
         "",
-        verification_summary(report)
+        verification_summary(report, temporal_enabled=temporal_enabled)
         if report
         else "Kết quả kiểm chứng\n• Chưa thực hiện kiểm chứng claim và trích dẫn.",
     ]
@@ -117,7 +123,7 @@ def render_workflow_display(output):
     projection["limitations"] = [re.sub(r"^ROUND:[^:]+:", "", x) for x in summary.get("limitations", [])]
     messages = readable_limitations(projection)
     raw = projection["limitations"]
-    if not report and any("TEMPORAL" in x or "APPLICABILITY" in x for x in raw):
+    if temporal_enabled and not report and any("TEMPORAL" in x or "APPLICABILITY" in x for x in raw):
         messages.append("Chưa xác minh đầy đủ hiệu lực và khả năng áp dụng tại thời điểm yêu cầu.")
     if any("EXPERIMENTAL_ONLY" in x for x in raw):
         messages.append("Nguồn dữ liệu hiện được sử dụng trong phạm vi thử nghiệm.")
@@ -142,7 +148,7 @@ def render_workflow_display(output):
             messages.append(reasons[info["stop_reason"]])
     if messages:
         lines += ["", "Giới hạn", *["• " + x for x in dict.fromkeys(messages)]]
-    if report and report.get("temporal_assessments"):
+    if temporal_enabled and report and report.get("temporal_assessments"):
         from src.applications.tillegal.agents.verify.temporal_report import display_temporal
 
         lines += ["", display_temporal(report)]

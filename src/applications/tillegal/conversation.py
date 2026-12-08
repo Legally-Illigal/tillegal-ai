@@ -113,11 +113,13 @@ class ContextProposal(Contract):
 class ContextResult(ContextProposal):
     schema_version: Literal["conversation-context-v1"] = POLICY_VERSION
     user_prompt: StrictStr
-    provider_attempts: int = Field(ge=0, le=1)
+    provider_attempts: int = Field(ge=0, le=2)
 
     @model_validator(mode="after")
     def consistent_bypass(self):
-        if self.provider_attempts != (0 if self.reason_code == "NO_HISTORY" else 1):
+        if (self.reason_code == "NO_HISTORY" and self.provider_attempts != 0) or (
+            self.reason_code != "NO_HISTORY" and self.provider_attempts not in (1, 2)
+        ):
             raise ValueError("Provider attempt count differs")
         if self.reason_code == "NO_HISTORY" and self.resolved_question != self.user_prompt:
             raise ValueError("Bypass must preserve prompt")

@@ -20,6 +20,7 @@ from src.applications.tillegal.agents.evidence.accumulator import (
     validate_aggregate,
 )
 from src.applications.tillegal.agents.judge.adapter import NativeJudgeResult, restore_judge_carrier
+from src.applications.tillegal.agents.judge.context_pack import PackingError
 from src.applications.tillegal.agents.judge.multiround import adapt_rounds
 from src.applications.tillegal.agents.query.agent import QueryInputError
 from src.applications.tillegal.agents.query.refine import QueryRefineError, normalize_query
@@ -65,6 +66,11 @@ class MultiRoundConfig(BaseModel):
     max_summary_retries: int = Field(default=1, ge=0, le=3, strict=True)
     no_progress_patience: int = Field(default=2, ge=1, le=16, strict=True)
     retry_backoff_seconds: float = Field(default=0.1, ge=0, le=10, strict=True)
+    judge_batch_max_overlap_tokens: int = Field(default=2000, ge=0, le=8000, strict=True)
+    judge_batch_max_cross_checks: int = Field(default=8, ge=1, le=16, strict=True)
+    judge_batch_max_cross_requests: int = Field(default=4, ge=0, le=8, strict=True)
+    judge_context_mode: Literal["selection", "batch"] = "batch"
+    judge_context_pack_enabled: bool = Field(default=False, strict=True)
 
 
 class RunCounters(BaseModel):
@@ -135,8 +141,10 @@ class MultiRoundOutput(SinglePassOutput):
                 raise ValueError("Summary failure cannot complete")
         elif self.draft_version is not None:
             raise ValueError("No draft version without Summary")
-        if self.workflow_status == "COMPLETED" and self.direct_reply is None and (
-            self.summary_output is None or self.judge_status == "ERROR"
+        if (
+            self.workflow_status == "COMPLETED"
+            and self.direct_reply is None
+            and (self.summary_output is None or self.judge_status == "ERROR")
         ):
             raise ValueError("Completed request requires successful Summary")
         if self.counters.search_rounds_completed != len(self.search_rounds):
@@ -185,6 +193,9 @@ class MultiRoundOutput(SinglePassOutput):
 
 
 class MultiRoundState(SinglePassState, total=False):
+    last_assessed_carrier: NativeJudgeResult | None
+    judge_batch_retry_code: str | None
+    judge_batch_checkpoint: dict | None
     recovery_history: list[dict]
     recovery_counts: dict
     recovery_stop: str
@@ -420,6 +431,7 @@ class MultiRoundNodes:
             "accumulate",
             aggregate=archive,
             judge_attempt_in_round=0,
+            judge_batch_checkpoint=None,
             events=events,
             status="ERROR" if failed else "SEARCH_COMPLETED",
             decision="finalize" if failed else "judge",
@@ -436,7 +448,14 @@ class MultiRoundNodes:
     async def judge(self, state):
         remaining_time(state)
         try:
-            adapted = adapt_rounds(state["aggregate"])
+            adapted = adapt_rounds(state["aggregate"], for_packing=self.config.judge_context_pack_enabled)
+            prepared_request = None
+            if self.config.judge_context_pack_enabled:
+                if self.judge_agent.context_packer is None:
+                    raise PackingError("JUDGE_PACK_SERVICE_REQUIRED")
+                if self.config.judge_context_mode == "selection":
+                    adapted, prepared_request = await self.judge_agent.context_packer.pack(adapted)
+                remaining_time(state)
         except (AccumulationError, ValueError) as exc:
             return self.update(
                 state,
@@ -445,52 +464,104 @@ class MultiRoundNodes:
                 stop_reason="judge_error",
                 decision="finalize",
                 errors=[getattr(exc, "code", "JUDGE_ADAPTER_ERROR")],
+                **({"judge_carrier": None} if self.config.judge_context_pack_enabled else {}),
                 events=[
                     *state["events"],
-                    await self.emit(state, "judge", "failed", code=getattr(exc, "code", "JUDGE_ADAPTER_ERROR")),
+                    await self.emit(
+                        state,
+                        "judge",
+                        "failed",
+                        code=getattr(exc, "code", "JUDGE_ADAPTER_ERROR"),
+                        diagnostic={
+                            "assessment_scope": "NO_VERDICT_FOR_CURRENT_ROUND",
+                            "unassessed_evidence_ids": sorted(state["aggregate"].evidence_store),
+                            **getattr(exc, "diagnostic", {}),
+                        },
+                    ),
                 ],
             )
         attempt = state["judge_attempt_in_round"] + 1
 
         def evaluate():
             telemetry = {}
-            result = self.judge_agent.evaluate(deepcopy(adapted.judge_input), telemetry=telemetry)
+            result = self.judge_agent.evaluate(
+                deepcopy(adapted.judge_input),
+                telemetry=telemetry,
+                prepared_request=prepared_request,
+                **(
+                    {"previous_assessment": state.get("last_assessed_carrier"), "current_adapted": adapted}
+                    if not self.config.judge_context_pack_enabled
+                    else {}
+                ),
+            )
+            if self.config.judge_context_pack_enabled:
+                telemetry["context_manifest"] = deepcopy(adapted.native_context["manifest"])
             return NativeJudgeResult(adapted, result, telemetry)
 
+        batch_events = []
+
         async def invoke():
+            if self.config.judge_context_pack_enabled and self.config.judge_context_mode == "batch":
+                from src.applications.tillegal.agents.judge.related_batches import RelationConfig, assess_batches
+
+                async def emit_batch(phase, **fields):
+                    remaining_time(state)
+                    batch_events.append(await self.emit(state, "judge", phase, **fields))
+
+                return await assess_batches(
+                    adapted,
+                    self.judge_agent,
+                    self.judge_agent.context_packer,
+                    emit_batch,
+                    checkpoint=state.get("judge_batch_checkpoint"),
+                    relation_config=RelationConfig(
+                        max_overlap_tokens=self.config.judge_batch_max_overlap_tokens,
+                        max_cross_checks=self.config.judge_batch_max_cross_checks,
+                        max_cross_requests=self.config.judge_batch_max_cross_requests,
+                    ),
+                )
             return await asyncio.to_thread(evaluate)
 
-        carrier, events = await self.run(state, "judge", invoke, adapted.judge_input, attempt=attempt)
+        try:
+            carrier, events = await self.run(state, "judge", invoke, adapted.judge_input, attempt=attempt)
+            events = [*events[:-1], *batch_events, events[-1]]
+        except PackingError as exc:
+            # Retry only classified provider transients after the batch worker returned.
+            # Keep validated batch work for this unchanged archive; no final verdict is reused.
+            retry = (
+                exc.code in {"GEMINI_SERVICE_UNAVAILABLE", "GEMINI_RATE_LIMITED"}
+                and exc.diagnostic.get("failure_stage") == "provider"
+                and state["judge_retries"] < self.config.max_judge_retries
+            )
+            return self.update(
+                state,
+                "judge",
+                status="JUDGE_RETRY" if retry else "ERROR",
+                decision="judge_retry" if retry else "finalize",
+                stop_reason="judge_error",
+                errors=[] if retry else [exc.code],
+                judge_carrier=None,
+                judge_batch_retry_code=exc.code if retry else None,
+                judge_batch_checkpoint=deepcopy(exc.diagnostic.get("checkpoint")) if retry else None,
+                judge_attempts=state["judge_attempts"] + 1,
+                judge_attempt_in_round=attempt,
+                events=[
+                    *state["events"],
+                    *batch_events,
+                    await self.emit(state, "judge", "failed", code=exc.code, diagnostic=exc.diagnostic),
+                ],
+            )
         result = carrier.judge_result
         values = {
             "judge_carrier": carrier,
+            "judge_batch_checkpoint": None,
             "judge_attempts": state["judge_attempts"] + 1,
             "judge_attempt_in_round": attempt,
             "events": events,
         }
         if result["status"] == "ERROR":
             code = result["error_code"]
-            prior = state.get("judge_carrier")
-            prior_result = getattr(prior, "judge_result", None) or {}
-            if (
-                code == "GEMINI_INPUT_TOKEN_LIMIT"
-                and prior_result.get("status") in ("SUFFICIENT", "INSUFFICIENT")
-            ):
-                # The judge prompt outgrew its input budget as evidence
-                # accumulated across rounds. A previous round already produced
-                # a usable verdict: degrade to it and summarize instead of
-                # failing the whole run with an upstream error.
-                values["judge_carrier"] = prior
-                values["judge_attempt_in_round"] = state["judge_attempt_in_round"] - 1
-                events.append(await self.emit(state, "judge", "input_limit_degraded", code=code))
-                return self.update(
-                    state,
-                    "judge",
-                    **values,
-                    status="JUDGE_COMPLETED",
-                    stop_reason="search_budget_exhausted",
-                    decision="summary",
-                )
+            # A previous-round verdict cannot validate the latest evidence archive.
             retry = (
                 code in RETRYABLE_JUDGE_CODES
                 and carrier.telemetry.get("stage") == "provider"
@@ -507,6 +578,7 @@ class MultiRoundNodes:
                 **({} if retry else {"errors": [code]}),
             )
         snapshot = progress_snapshot(state["aggregate"], result)
+        values["last_assessed_carrier"] = carrier
         change = compare_progress(state.get("progress_snapshot"), snapshot)
         streak = 0 if any(change.values()) else state["no_progress_streak"] + 1
         events.append(await self.emit(state, "progress", "assessed", **change, no_progress_streak=streak))
@@ -526,7 +598,10 @@ class MultiRoundNodes:
             # A retry is possible only after evaluate's worker has actually returned.
             # Timeouts and generic provider errors are deliberately not allowlisted.
             await asyncio.sleep(min(self.config.retry_backoff_seconds, remaining_time(state)))
-            return {"error_code": state["judge_carrier"].judge_result["error_code"]}
+            carrier = state.get("judge_carrier")
+            return {
+                "error_code": (carrier.judge_result["error_code"] if carrier else state.get("judge_batch_retry_code"))
+            }
 
         _, events = await self.run(state, "judge_retry", invoke, {"retry_number": state["judge_retries"] + 1})
         return self.update(state, "judge_retry", judge_retries=state["judge_retries"] + 1, events=events)
@@ -597,7 +672,26 @@ class MultiRoundNodes:
 
         def generate():
             telemetry = {}
-            result = self.summary_agent.summarize(deepcopy(value), telemetry=telemetry)
+            kwargs = {}
+            previous = state.get("summary_telemetry", {})
+            history = deepcopy(previous.get("prior_attempt_diagnostics", []))
+            if state["summary_retries"]:
+                history.append(
+                    {
+                        k: deepcopy(previous.get(k))
+                        for k in ("stage", "error_code", "scope_diagnostic", "reference_diagnostics")
+                    }
+                )
+            correction = next((item for item in reversed(history) if item.get("stage") == "output"), None)
+            if correction:
+                kwargs["correction_feedback"] = {
+                    "error_code": correction.get("error_code"),
+                    "diagnostic": deepcopy(correction.get("scope_diagnostic")),
+                    "reference_diagnostics": deepcopy(correction.get("reference_diagnostics", [])),
+                }
+            result = self.summary_agent.summarize(deepcopy(value), telemetry=telemetry, **kwargs)
+            if history:
+                telemetry["prior_attempt_diagnostics"] = history
             return {"result": result, "telemetry": telemetry}
 
         async def invoke():
@@ -606,21 +700,28 @@ class MultiRoundNodes:
         data, events = await self.run(state, "summary", invoke, value, attempt=state["summary_attempts"] + 1)
         result = data["result"]
         failed = result["status"] == "ERROR"
+        contract_codes = {
+            "SUMMARY_INVALID_OUTPUT_REFERENCE",
+            "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
+            "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+        }
+
+        def retry_kind(item):
+            if item.get("stage") == "provider" and item.get("error_code") in RETRYABLE_JUDGE_CODES:
+                return "service"
+            if item.get("stage") == "output" and item.get("error_code") in contract_codes:
+                return "contract"
+            return None
+
+        kind = retry_kind(data["telemetry"])
+        history = data["telemetry"].get("prior_attempt_diagnostics", [])
         retry = (
             failed
-            and (
-                (result["error"]["code"] in RETRYABLE_JUDGE_CODES and data["telemetry"].get("stage") == "provider")
-                or (
-                    result["error"]["code"]
-                    in {
-                        "SUMMARY_INVALID_OUTPUT_REFERENCE",
-                        "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
-                    }
-                    and data["telemetry"].get("stage") == "output"
-                )
-            )
+            and kind is not None
+            and not any(retry_kind(item) == kind for item in history)
             and data["telemetry"].get("provider_calls") == 1
-            and state["summary_retries"] < self.config.max_summary_retries
+            and self.config.max_summary_retries > 0
+            and state["summary_attempts"] < 2
         )
         return self.update(
             state,
@@ -654,6 +755,11 @@ class MultiRoundNodes:
         direct_reply = state.get("direct_reply")
         reason = "off_topic" if direct_reply else "clarification_required" if clarification else state["stop_reason"]
         limits = [] if state.get("verification_report") is not None else ["VERIFY_NOT_RUN"]
+        if any(code.startswith("JUDGE_PACK_") for code in state.get("errors", [])):
+            limits.append(
+                "Không tạo được đánh giá Judge cho vòng hiện tại trong ngân sách context; "
+                "evidence vẫn được giữ nguyên và chưa có verdict cho vòng này."
+            )
         if carrier:
             limits += carrier.adapted.judge_input["context"]["limitations"] + carrier.judge_result["missing_items"]
             if carrier.judge_result["status"] == "INSUFFICIENT":
@@ -901,7 +1007,7 @@ class MultiRoundWorkflow:
                 config={
                     "recursion_limit": 8
                     + 6 * self.config.max_search_rounds
-                    + 2 * (self.config.max_judge_retries + self.config.max_summary_retries)
+                    + 2 * (self.config.max_judge_retries + (2 if self.config.max_summary_retries else 0))
                     + (8 * self.recovery_config.max_recovery_steps if self.recovery_config is not None else 0)
                 },
             )

@@ -35,8 +35,18 @@ vbpl:
   embedding_batch_size: 32
 
 orchestrator:
+  # Direct Judge for supplemental-query experiments; packing/batch remain opt-in.
+  judge_context_mode: batch
+  judge_batch_max_overlap_tokens: 2000
+  judge_batch_max_cross_checks: 8
+  judge_batch_max_cross_requests: 4
+  judge_context_pack_enabled: false
+  judge_input_token_limit: 15000
+  judge_pack_reserve_tokens: 512
+  judge_pack_max_counts: 12
+  judge_pack_timeout_seconds: 30.0
   retrieval_mode: bm25
-  top_k: 10
+  top_k: 5
   max_search_rounds: 5
   max_judge_searches: 2
   max_judge_retries: 1
@@ -46,9 +56,11 @@ orchestrator:
   max_post_verify_searches: 2
   max_verify_retries: 1
   timeout_seconds: 240
+  # Verify and recovery stay enabled; only Judge packing/batch are disabled.
   verify_enabled: true
   expand_verify_context: true
-  check_temporal: true
+  # Optional advanced temporal verification; Search date filters remain active.
+  check_temporal: false
   repair_enabled: true
   live_enabled: false
   max_inflight: 2

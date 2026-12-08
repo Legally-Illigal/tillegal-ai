@@ -8,10 +8,31 @@ from .schemas import empty_result, validate_public_output
 
 
 def render_draft(value, model_output, limitations, context_gaps=None):
+    evidence = value["carrier"]["adapted"]["evidence_map"]
+    if any(e["native"].get("document_binding") for e in evidence.values()):
+        # Recompute at Verify intake too. Free model prose cannot smuggle a legal
+        # assertion through limitations or manufacture an applicability conclusion.
+        from .adapter import collect_limitations, select_context
+
+        selected, _, _ = select_context(value, value["carrier"]["adapted"]["judge_input"])
+        limitations = collect_limitations(value, selected)
+        model_output = deepcopy(model_output)
+        model_output["limitations"] = [] if model_output["units"] else ["Chưa đủ chứng cứ để kết luận."]
+    if value["carrier"]["adapted"]["native_context"].get("schema_version") in {
+        "multi-round-packed-v1",
+        "multi-round-batched-v1",
+        "multi-round-batched-v2",
+        "multi-round-batched-v3",
+        "multi-round-batched-v4",
+    }:
+        # Omission/scope limitations are code-owned at generation AND Verify replay.
+        from .adapter import collect_limitations, select_context
+
+        selected, _, _ = select_context(value, value["carrier"]["adapted"]["judge_input"])
+        limitations = list(dict.fromkeys(limitations + collect_limitations(value, selected)))
     result = empty_result(value, limitations=list(dict.fromkeys(limitations + model_output["limitations"])))
     result["schema_version"] = "2" if value["draft_version"] == 1 else "3"
     prefix = "" if value["draft_version"] == 1 else str(value["draft_version"]) + "_"
-    evidence = value["carrier"]["adapted"]["evidence_map"]
     refs = {}
     for unit in model_output["units"]:
         ids = []
@@ -52,6 +73,17 @@ def render_draft(value, model_output, limitations, context_gaps=None):
                 **({"statement_type": unit["statement_type"]} if "statement_type" in unit else {}),
             }
         )
+        from .grounding import commencement_support
+
+        entries = [
+            (eid, evidence[eid]["native"])
+            for eid in unit["evidence_ids"]
+            if evidence[eid]["native"].get("document_binding")
+        ]
+        if entries and not any(unit["text"] in e["content"] for _, e in entries):
+            support = commencement_support(unit["text"], entries)
+            if support:
+                result["claims"][-1]["evidence_support"] = support
     if result["claims"]:
         result["status"] = "DRAFT_UNVERIFIED"
         result["answer_draft"] = "\n\n".join(
@@ -103,9 +135,78 @@ def safe_source_url(value):
     return value
 
 
+def source_scope(citation):
+    """Retain known chapter/section navigation without inventing article locators."""
+    breadcrumb = (citation.get("chunk_metadata") or {}).get("breadcrumb")
+    if not isinstance(breadcrumb, str):
+        return []
+    labels = []
+    for segment in breadcrumb.split(">"):
+        match = re.match(
+            r"^\s*(Chương\s+(?:[IVXLCDM]+|\d+)|Tiểu mục\s+(?:[IVXLCDM]+|\d+)|Mục\s+(?:[IVXLCDM]+|\d+))(?=\s|[.:–—-]|$)",
+            segment,
+            re.I,
+        )
+        if match:
+            labels.append(match.group(1).strip())
+    return list(dict.fromkeys(labels))
+
+
 def source_url_line(citation):
     url = safe_source_url(citation.get("source_url"))
     return "   URL: " + url if url else "   URL nguồn chưa có."
+
+
+def render_sources(citations):
+    """Group display only; never merge underlying citation IDs or evidence."""
+    groups = {}
+    for item in citations:
+        # Require a stored document identity; never group unrelated missing IDs.
+        key = (
+            item.get("document_id") or item["citation_id"],
+            item.get("document_version_id"),
+            item.get("title"),
+            item.get("source_url"),
+            item.get("issued_on"),
+            item.get("effective_from"),
+            item.get("effective_to"),
+        )
+        groups.setdefault(key, []).append(item)
+    lines = []
+    for items in groups.values():
+        first = items[0]
+        title = first.get("title") or "Chưa xác định tên văn bản"
+        locations = [source_location(item) for item in items]
+        if len(items) > 1 and all(locations):
+            common = []
+            for labels in zip(*locations):
+                if len(set(labels)) != 1:
+                    break
+                common.append(labels[0])
+            tails = [location[len(common) :] for location in locations]
+            if common and all(
+                not tail or (len(tail) == 1 and tail[0].casefold().startswith("điểm ")) for tail in tails
+            ):
+                points = list(dict.fromkeys(tail[0].split()[-1] for tail in tails if tail))
+                suffix = "; ".join(common) + ("; các điểm " + ", ".join(points) if points else "")
+                markers = " ".join("[" + item["citation_id"] + "]" for item in items)
+                lines.append(markers + " " + title + " — " + suffix + ".")
+                lines.append(source_url_line(first))
+                continue
+        if len(items) > 1:
+            lines.append(title)
+        for item, location in zip(items, locations):
+            scope = source_scope(item)
+            suffix = (
+                "; ".join(location)
+                if location
+                else (("; ".join(scope) + " — " if scope else "") + "chưa xác định điều/khoản/điểm từ dữ liệu nguồn")
+            )
+            prefix = "   " if len(items) > 1 else ""
+            label = "" if len(items) > 1 else title + " — "
+            lines.append(prefix + "[" + item["citation_id"] + "] " + label + suffix + ".")
+        lines.append(source_url_line(first))
+    return lines
 
 
 def render_display_response(result):
@@ -116,12 +217,7 @@ def render_display_response(result):
     citations = result.get("citations", [])
     if citations:
         lines += ["", "Nguồn tham khảo"]
-        for item in citations:
-            title = item.get("title") or "Chưa xác định tên văn bản"
-            location = source_location(item)
-            suffix = "; ".join(location) if location else "chưa xác định điều/khoản/điểm từ dữ liệu nguồn"
-            lines.append("[" + item["citation_id"] + "] " + title + " — " + suffix + ".")
-            lines.append(source_url_line(item))
+        lines += render_sources(citations)
     messages = readable_limitations(result)
     raw_limits = result.get("limitations", [])
     if any("TEMPORAL" in x or "APPLICABILITY" in x for x in raw_limits):

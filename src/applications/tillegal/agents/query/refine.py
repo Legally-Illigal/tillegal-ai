@@ -1,6 +1,7 @@
 """Standalone bounded Query refinement. No retrieval, graph changes or retries."""
 
 import asyncio
+import re
 import unicodedata
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
@@ -29,6 +30,60 @@ class QueryRefineError(RuntimeError):
 def normalize_query(text: str) -> str:
     """NFC, collapse Unicode whitespace, casefold; keep Vietnamese accents."""
     return " ".join(unicodedata.normalize("NFC", text).split()).casefold()
+
+
+def observed_locations(rebuilt, result, incomplete):
+    """Bounded source locators only; never pass raw archive text to the planner."""
+    by_issue = {c["issue_id"]: set(c["evidence_ids"]) for c in result["issue_checks"] if c["issue_id"] in incomplete}
+    rows, seen = [], set()
+    question_words = re.findall(r"\w+", normalize_query(rebuilt.judge_input.get("question", "")))
+    supplied = {e["evidence_id"] for e in rebuilt.judge_input["evidence"]}
+    for eid, entry in rebuilt.evidence_map.items():
+        issues = sorted(iid for iid, ids in by_issue.items() if eid in ids)
+        if not issues or eid not in supplied:
+            continue
+        native = entry["native"]
+        metadata = native.get("chunk_metadata") or {}
+        breadcrumb = metadata.get("breadcrumb")
+        if not isinstance(breadcrumb, str) or not breadcrumb.strip():
+            continue
+        # Strip the point from the locator: missing siblings belong to the parent clause.
+        parts = breadcrumb.split(" > ")
+        if parts and parts[-1].strip().casefold().startswith("điểm "):
+            parts.pop()
+        parent = " > ".join(parts)[:1600]
+        title = str(native.get("title") or "")[:500]
+        identity = (str(native.get("source_document_id") or ""), parent, tuple(issues))
+        if identity in seen:
+            continue
+        seen.add(identity)
+        clause = re.search(r"\bKhoản\s+(\d+[a-zđ]?)\b", parent, re.IGNORECASE)
+        article = re.search(r"\bĐiều\s+(\d+[a-zđ]?)\b", parent, re.IGNORECASE)
+        lookup = (
+            f"Toàn bộ khoản {clause[1]} Điều {article[1]} {title}"
+            if clause and article and breadcrumb != parent
+            else None
+        )
+        content_words = " " + " ".join(re.findall(r"\w+", normalize_query(native.get("content", "")))) + " "
+        overlap = sum(
+            size
+            for size in range(3, min(8, len(question_words) + 1))
+            for start in range(len(question_words) - size + 1)
+            if " " + " ".join(question_words[start : start + size]) + " " in content_words
+        )
+        rows.append(
+            {
+                "evidence_id": eid,
+                "issue_ids": issues,
+                "title": title,
+                "parent_location": parent,
+                "parent_lookup_query": lookup,
+                "question_phrase_overlap": overlap,
+            }
+        )
+    # Prefer observed wording matching the requested object, not the first source ID.
+    # This is a lexical planning hint, never a legal-support judgment.
+    return sorted(rows, key=lambda row: -row["question_phrase_overlap"])[:16]
 
 
 class RefineCandidate(SemanticModel):
@@ -75,7 +130,8 @@ class RefineResult(SemanticModel):
     reason_code: Literal["NEW_GAP_QUERIES", "ALL_QUERIES_REPEATED", "NO_SEARCHABLE_GAP", "MISSING_USER_FACTS"]
     plan: QueryPlan | None
     audit: list[RefineAudit]
-    prompt_version: Literal["query-refine-v1"] = REFINE_PROMPT_VERSION
+    prompt_version: Literal["query-refine-v1", "query-refine-v2-source-gaps"] = REFINE_PROMPT_VERSION
+    planning_source: Literal["refiner", "judge_hint_fallback", "source_location_fallback"] = "refiner"
     model: StrictStr
 
     @model_validator(mode="after")
@@ -123,7 +179,14 @@ def _context(original_question, previous_plan, carrier, as_of_date, query_histor
         rebuilt = restored.adapted
         native = rebuilt.native_context
         ji = rebuilt.judge_input
-        if native.get("schema_version") == "multi-round-v1":
+        if native.get("schema_version") in {
+            "multi-round-v1",
+            "multi-round-packed-v1",
+            "multi-round-batched-v1",
+            "multi-round-batched-v2",
+            "multi-round-batched-v3",
+            "multi-round-batched-v4",
+        }:
             states = [r["native_state"] for r in native["aggregate"]["search_rounds"]]
         else:
             states = [native]
@@ -147,6 +210,7 @@ def _context(original_question, previous_plan, carrier, as_of_date, query_histor
             "missing_items": result["missing_items"],
             "next_queries": result["next_queries"],
             "executed_query_history": history,
+            "observed_source_locations": observed_locations(rebuilt, result, incomplete),
         }
         return plan, rebuilt.issue_map, incomplete, executed, user
     except QueryRefineError:
@@ -207,8 +271,38 @@ class QueryRefiner:
             if not isinstance(raw, str) or len(raw) > self.limits.max_output_chars:
                 raise ValueError("Output size/type")
             proposal = RefineProposal.model_validate(strict_json(raw))
+            planning_source = "refiner"
             if any(not set(c.issue_ids) <= incomplete for c in proposal.candidates):
                 raise ValueError("Unknown or already covered issue")
+            # A model may declare no gap despite a new, already validated Judge hint.
+            # Reuse only those hints, without an extra LLM call or invented legal locator.
+            if not proposal.candidates and proposal.reason_code == "NO_SEARCHABLE_GAP":
+                fallback = []
+                targeted = set()
+                for location in user["observed_source_locations"]:
+                    text = location["parent_lookup_query"]
+                    ids = [iid for iid in location["issue_ids"] if iid not in targeted]
+                    if text and ids and normalize_query(text) not in executed:
+                        fallback.append(RefineCandidate(text=text, purpose="lookup", issue_ids=ids))
+                        targeted.update(ids)
+                    if len(fallback) == 4:
+                        break
+                for hint in user["next_queries"]:
+                    if len(fallback) == 4:
+                        break
+                    if hint["target_issue_id"] in targeted:
+                        continue
+                    if hint["target_issue_id"] in incomplete and normalize_query(hint["text"]) not in executed:
+                        fallback.append(
+                            RefineCandidate(
+                                text=hint["text"],
+                                purpose="lookup",
+                                issue_ids=[hint["target_issue_id"]],
+                            )
+                        )
+                if fallback:
+                    proposal = RefineProposal(candidates=fallback, reason_code="GAP_SEARCH")
+                    planning_source = "source_location_fallback" if targeted else "judge_hint_fallback"
             kept, links, seen, audit = [], [], {}, []
             for index, candidate in enumerate(proposal.candidates):
                 key = normalize_query(candidate.text)
@@ -259,6 +353,7 @@ class QueryRefiner:
                 if new_plan
                 else ("ALL_QUERIES_REPEATED" if proposal.candidates else proposal.reason_code),
                 model=self.model,
+                planning_source=planning_source,
             )
         except (ValueError, TypeError, KeyError, RecursionError, OverflowError):
             raise QueryRefineError("QUERY_REFINE_INVALID_RESPONSE") from None

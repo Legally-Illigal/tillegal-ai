@@ -64,6 +64,22 @@ def provider_schema(value):
     return value
 
 
+def build_request(*, system: str, user: str, schema: dict, max_output_tokens: int) -> dict:
+    """Single secret-free wire representation for packing, countTokens and generation."""
+    return {
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": {
+            "temperature": 0,
+            "candidateCount": 1,
+            "maxOutputTokens": max_output_tokens,
+            "thinkingConfig": {"thinkingLevel": "MINIMAL"},
+            "responseMimeType": "application/json",
+            "responseJsonSchema": provider_schema(schema),
+        },
+    }
+
+
 @dataclass
 class GenerationBudget:
     path: Path
@@ -172,6 +188,7 @@ class BudgetedGeminiCompletion:
     max_input_tokens: int = 4000
     max_output_tokens: int = 2048
     audit_content: bool = False
+    generation_pacer: object | None = None
     transient_retries: int = 2
 
     def __post_init__(self):
@@ -185,18 +202,49 @@ class BudgetedGeminiCompletion:
     async def __call__(self, *, model: str, system: str, user: str, schema: dict) -> str:
         if model not in RATES or not re.fullmatch(r"[a-z0-9.-]+", model):
             raise GeminiProviderError("GEMINI_PRICE_UNBOUNDED")
-        request = {
-            "systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": "user", "parts": [{"text": user}]}],
-            "generationConfig": {
-                "temperature": 0,
-                "candidateCount": 1,
-                "maxOutputTokens": self.max_output_tokens,
-                "thinkingConfig": {"thinkingLevel": "MINIMAL"},
-                "responseMimeType": "application/json",
-                "responseJsonSchema": provider_schema(schema),
-            },
-        }
+        request = self.build_request(system=system, user=user, schema=schema)
+        return await self.generate_request(model=model, request=request)
+
+    def build_request(self, *, system, user, schema):
+        return build_request(system=system, user=user, schema=schema, max_output_tokens=self.max_output_tokens)
+
+    async def count_request(self, request, *, model):
+        # Packing preflight only: never generates text or reserves generation budget.
+        if model not in RATES:
+            raise GeminiProviderError("GEMINI_PRICE_UNBOUNDED")
+        async with asyncio.timeout(self.timeout_seconds):
+            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+                for retry in range(self.transient_retries + 1):
+                    try:
+                        counted = await client.post(
+                            BASE_URL + model + ":countTokens",
+                            headers={"x-goog-api-key": self.api_key.get_secret_value()},
+                            json={"generateContentRequest": {"model": "models/" + model, **request}},
+                        )
+                    except httpx.TransportError as exc:
+                        code = ("GEMINI_COUNTER_TIMEOUT" if isinstance(exc, httpx.TimeoutException)
+                                else "GEMINI_COUNTER_NETWORK_ERROR")
+                        if retry == self.transient_retries:
+                            raise GeminiProviderError(code) from None
+                    else:
+                        if counted.status_code == 200:
+                            try:
+                                tokens = counted.json().get("totalTokens")
+                            except (ValueError, AttributeError):
+                                raise GeminiProviderError("GEMINI_COUNTER_RESPONSE_INVALID", 200) from None
+                            if type(tokens) is not int or tokens <= 0:
+                                raise GeminiProviderError("GEMINI_COUNTER_RESPONSE_INVALID", 200)
+                            return tokens
+                        if counted.status_code not in (429, 500, 502, 503, 504, 529) or retry == self.transient_retries:
+                            raise GeminiProviderError("GEMINI_TOKEN_PREFLIGHT_FAILED", counted.status_code)
+                    await asyncio.sleep(min(5 * 2**retry, 20))
+
+    async def generate_request(self, *, model, request):
+        if model not in RATES or not re.fullmatch(r"[a-z0-9.-]+", model):
+            raise GeminiProviderError("GEMINI_PRICE_UNBOUNDED")
+        # Detach once; the same body is counted and posted, including wire schema/config.
+        from copy import deepcopy
+        request = deepcopy(request)
         headers = {"x-goog-api-key": self.api_key.get_secret_value()}
         attempt = None
         info = {"state": "INTERRUPTED_UNKNOWN_USAGE", "error_code": "GEMINI_INTERRUPTED", "usage": None}
@@ -248,6 +296,8 @@ class BudgetedGeminiCompletion:
                     # total number of attempts is bounded and each attempt is still one POST.
                     response = None
                     for retry in range(self.transient_retries + 1):
+                        if self.generation_pacer is not None:
+                            await self.generation_pacer.acquire(model)
                         response = await client.post(
                             BASE_URL + model + ":generateContent", headers=headers, json=request
                         )

@@ -70,6 +70,9 @@ def create_retrieval_service(
 
     dsn = settings.database_url
     check_exact_database_identity(settings.url, dsn)
+    from src.application.services.document_lookup import DocumentLookup
+    from src.integrations.database.repositories.document_lookup_repository import DocumentLookupRepository
+
     return RetrievalService(
         SparseRetrievalRepository(client),
         ChunkRepository(client),
@@ -77,6 +80,7 @@ def create_retrieval_service(
         SparseIndexRepository(client),
         tokenize_sparse_text,
         exact_lookup=ExactLookup(ExactLookupRepository(dsn)) if dsn else None,
+        document_lookup=DocumentLookup(DocumentLookupRepository(dsn)) if dsn else None,
         candidate_prefilter_cap=True,
         sparse_index_name=DEFAULT_SPARSE_INDEX,
         dense_retriever=dense_retriever,
