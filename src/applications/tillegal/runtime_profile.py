@@ -147,11 +147,10 @@ def build_live_workflow(
     )
     key = SecretStr(env["GOOGLE_API_KEY"])
 
-    batch_pacer = None
-    if profile.judge_context_pack_enabled and profile.judge_context_mode == "batch":
-        from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
+    # Share pacing across agents and concurrent requests, including direct Judge.
+    from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
 
-        batch_pacer = SHARED_BATCH_PACER
+    batch_pacer = SHARED_BATCH_PACER
 
     def completion(stage, output=4096, inputs=8000):
         return BudgetedGeminiCompletion(

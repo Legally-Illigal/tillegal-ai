@@ -489,6 +489,16 @@ class MultiRoundNodes:
                 telemetry=telemetry,
                 prepared_request=prepared_request,
                 **(
+                    {"correction_code": state["judge_carrier"].telemetry["contract_validation_error"]}
+                    if not self.config.judge_context_pack_enabled
+                    and attempt > 1
+                    and state.get("judge_carrier") is not None
+                    and state["judge_carrier"].telemetry.get("stage") == "output"
+                    and state["judge_carrier"].telemetry.get("contract_validation_error")
+                    in {"INVALID_OUTPUT_CONSISTENCY", "INVALID_OUTPUT_REFERENCE"}
+                    else {}
+                ),
+                **(
                     {"previous_assessment": state.get("last_assessed_carrier"), "current_adapted": adapted}
                     if not self.config.judge_context_pack_enabled
                     else {}
@@ -563,8 +573,15 @@ class MultiRoundNodes:
             code = result["error_code"]
             # A previous-round verdict cannot validate the latest evidence archive.
             retry = (
-                code in RETRYABLE_JUDGE_CODES
-                and carrier.telemetry.get("stage") == "provider"
+                (
+                    (code in RETRYABLE_JUDGE_CODES and carrier.telemetry.get("stage") == "provider")
+                    or (
+                        not self.config.judge_context_pack_enabled
+                        and code in {"INVALID_OUTPUT_CONSISTENCY", "INVALID_OUTPUT_REFERENCE"}
+                        and carrier.telemetry.get("stage") == "output"
+                        and carrier.telemetry.get("contract_validation_error") == code
+                    )
+                )
                 and carrier.telemetry.get("provider_calls") == 1
                 and state["judge_retries"] < self.config.max_judge_retries
             )

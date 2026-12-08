@@ -138,6 +138,10 @@ def test_factory_owner_loop_and_budget_path(monkeypatch, tmp_path):
         assert result["judge_provider"].loop is loop
         assert result["verify_agent"].verifier.loop is loop
         assert result["judge_provider"].complete.timeout_seconds == 90
+        assert result["judge_provider"].timeout_seconds > result["judge_provider"].complete.timeout_seconds
+        assert result["judge_provider"].complete.transient_retries == 2
+        judge_pacer = result["judge_provider"].complete.generation_pacer
+        assert judge_pacer is not None and judge_pacer is result["summary_provider"].complete.generation_pacer
         assert result["verify_agent"].verifier.timeout_seconds == 60
         assert result["recovery_config"].max_post_verify_searches == 2
 

@@ -202,7 +202,7 @@ class ChatService:
                     )
             return ConsultationResponse(
                 content=(
-                    render_workflow_display(output, temporal_enabled=profile.check_temporal)
+                    render_workflow_display(output, temporal_enabled=profile.check_temporal, web_compatible=True)
                     if output
                     else result.resolution.clarification
                 ),

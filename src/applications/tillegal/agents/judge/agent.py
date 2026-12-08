@@ -107,7 +107,16 @@ class JudgeAgent:
             if k in {"requested_model", "returned_model", "usage", "stop_reason", "http_status", "latency_ms"}
         }
 
-    def evaluate(self, value, *, telemetry=None, prepared_request=None, previous_assessment=None, current_adapted=None):
+    def evaluate(
+        self,
+        value,
+        *,
+        telemetry=None,
+        prepared_request=None,
+        previous_assessment=None,
+        current_adapted=None,
+        correction_code=None,
+    ):
         """Return Judge output only; optional caller-owned telemetry dict is separate.
 
         No automatic retry. The provider must enforce its I/O timeout. A custom
@@ -143,6 +152,27 @@ class JudgeAgent:
                 if len(canonical_json(messages)) > self.limits.max_input_bytes:
                     raise JudgeError("JUDGE_INPUT_LIMIT")
                 info["incremental_context"] = manifest
+            if correction_code is not None:
+                if prepared_request is not None or correction_code not in {
+                    "INVALID_OUTPUT_CONSISTENCY",
+                    "INVALID_OUTPUT_REFERENCE",
+                }:
+                    raise JudgeError("JUDGE_CORRECTION_INVALID")
+                messages[0]["content"] += (
+                    f"\nLượt trước bị validator từ chối vì {correction_code}. "
+                    "Sao chép nguyên vẹn issue_id/evidence_id từ đầu vào; không dùng chunk_id, UUID, "
+                    "không rút gọn hay tạo ID. next_queries.target_issue_id phải là issue_id đã cấp. "
+                    "Đánh giá lại cùng evidence, không thay nhãn để ép đạt: coverage=none phải có "
+                    "evidence_ids=[]; coverage=partial/full phải có nguồn hỗ trợ liên quan. "
+                    "usable_evidence_ids chỉ được nằm trong các issue_checks. SUFFICIENT chỉ khi "
+                    "mọi issue full, không missing_items/next_queries và toàn bộ nguồn tham chiếu "
+                    "đều usable; INSUFFICIENT phải có missing_items và ít nhất một issue chưa full. "
+                    "Không tự sửa thành full hay usable nếu nội dung không hỗ trợ. "
+                    "Trả JSON đầy đủ theo schema; không thêm lời giải thích ngoài JSON."
+                )
+                if len(canonical_json(messages)) > self.limits.max_input_bytes:
+                    raise JudgeError("JUDGE_INPUT_LIMIT")
+                info["correction_code"] = correction_code
             info["input_bytes"] = len(canonical_json(messages))
             if not validated["evidence"]:
                 result = {
@@ -207,10 +237,7 @@ class JudgeAgent:
             result, query_policy = accept_generated_output(parsed, validated)
             if incremental is not None and result["status"] != "ERROR":
                 report_only = set(manifest["report_only_evidence_ids"])
-                prior = {
-                    c["issue_id"]: set(c["evidence_ids"])
-                    for c in payload["previous_assessment"]["issue_checks"]
-                }
+                prior = {c["issue_id"]: set(c["evidence_ids"]) for c in payload["previous_assessment"]["issue_checks"]}
                 if any(
                     (set(c["evidence_ids"]) & report_only) - prior.get(c["issue_id"], set())
                     for c in result["issue_checks"]
@@ -221,6 +248,8 @@ class JudgeAgent:
             info["error_code"] = result["error_code"]
             return result
         except JudgeError as exc:
+            if stage == "output":
+                info["contract_validation_error"] = exc.code
             if exc.code == "JUDGE_PACK_SCOPE_VIOLATION":
                 info["policy_outcome"] = "REJECTED_MODEL_SCOPE_VERDICT;NO_LABEL_REPAIR"
             info["error_code"] = exc.code

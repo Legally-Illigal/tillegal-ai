@@ -22,7 +22,8 @@ def test_final_projection_keeps_answer_and_binding_inputs():
     assert "Kết quả kiểm chứng" in text
     assert "Nội dung nguyên bản. [R1]" in text
     assert "Thiếu tên cơ quan." in text
-    assert "Chưa đủ căn cứ để trả lời đầy đủ" in text
+    assert text.startswith("Câu trả lời\n" + summary["answer_draft"])
+    assert "Chưa đủ căn cứ để trả lời đầy đủ" not in text
     assert "ROUND:" not in text and "TEMPORAL_METADATA" not in text
     assert "chưa được kiểm chứng claim" not in text
     assert (summary, report) == before
