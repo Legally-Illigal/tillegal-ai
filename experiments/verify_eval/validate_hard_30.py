@@ -176,6 +176,7 @@ def main() -> None:
     # Offline bind_native() check across all 30 cases
     try:
         from eval_verify import build_native_bundle  # type: ignore
+
         from applications.tillegal.agents.verify.adapter import bind_native
 
         for c in cases:

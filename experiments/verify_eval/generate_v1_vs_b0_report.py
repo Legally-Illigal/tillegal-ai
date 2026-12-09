@@ -223,7 +223,7 @@ def main() -> None:
     lines.extend(
         [
             "",
-            f"## 5. Phân tích Case Study chi tiết",
+            "## 5. Phân tích Case Study chi tiết",
             "",
             f"### 5.1. Các ca `V1` sửa đúng so với `B0` ({len(fixed)} ca)",
             "",

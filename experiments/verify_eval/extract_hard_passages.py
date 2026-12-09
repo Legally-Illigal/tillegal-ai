@@ -11,7 +11,6 @@ import hashlib
 import json
 import os
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,8 +18,8 @@ DIR = Path(__file__).resolve().parent
 DEV_PASSAGES_PATH = DIR / "source_passages.json"
 OUT_PATH = DIR / "hard_source_passages.json"
 
-from dotenv import load_dotenv
 import psycopg
+from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
 UNSEEN_DOCS = ("17/2023/NĐ-CP", "06/VBHN-BKHCN")

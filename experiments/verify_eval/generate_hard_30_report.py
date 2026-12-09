@@ -17,6 +17,7 @@ if str(DIR) not in sys.path:
     sys.path.insert(0, str(DIR))
 
 from analyze_b0_recovery import ACTIONS, LABELS, reconstruct_report  # type: ignore
+
 from applications.tillegal.agents.verify.recovery_policy import propose_recovery
 
 PRED_COLS = [*LABELS, "ERROR/NONE"]
@@ -150,7 +151,6 @@ def main() -> None:
     dev_lex = json.loads((RESULTS / "b_lexical_v1_1.json").read_text(encoding="utf-8"))
     dev_b0 = json.loads((RESULTS / "b0_v1_1_flash_lite.json").read_text(encoding="utf-8"))
     dev_v1 = json.loads((RESULTS / "v1_v1_1_flash_lite.json").read_text(encoding="utf-8"))
-    dev_rec = json.loads((RESULTS / "recovery_comparison_b0_vs_v1.json").read_text(encoding="utf-8"))
 
     hard_lex = json.loads((RESULTS / "hard30_b_lexical.json").read_text(encoding="utf-8"))
     hard_b0 = json.loads((RESULTS / "hard30_b0.json").read_text(encoding="utf-8"))
@@ -215,10 +215,10 @@ def main() -> None:
         "",
         "### Đối chiếu Trực tiếp 2 Ngưỡng Target của Project 9",
         "",
-        f"- **Target 1 — Citation Precision (`SUPPORTED` Precision `>= 90%`) + Exact Quote Match (`100%`):**",
+        "- **Target 1 — Citation Precision (`SUPPORTED` Precision `>= 90%`) + Exact Quote Match (`100%`):**",
         f"  - **Dev-50 (`V1`):** `SUPPORTED` Precision = **{fmt_pct(d_v1['sup_precision'])}** (11/12), Exact Quote Match = **100.00%** → **{'PASS' if p9_t1_dev else 'FAIL'}** (so với `B0`: {fmt_pct(d_b0['sup_precision'])} — FAIL).",
         f"  - **Hard-Blind-30 (`V1`):** `SUPPORTED` Precision = **{fmt_pct(h_v1['sup_precision'])}** (6/8; vượt `B0` {fmt_pct(h_b0['sup_precision'])} tới **+20.45 pp**), Exact Quote Match = **100.00%** → **{'PASS' if p9_t1_hard else 'PARTIAL / BELOW 90%'}**. Lưu ý khoa học quan trọng: cả **2/2 ca False Positive** hạ `SUPPORTED` Precision xuống 75% (`VLV-H27`, `VLV-H28`) đều thuộc nhóm `HI1_real_cross_ref` (rò rỉ tri thức tham số nội tại về Luật SHTT trên dẫn chiếu ngoài), **KHÔNG phải** lọt lỗi `CONTRADICTED`/`PARTIALLY_SUPPORTED`/`NOT_SUPPORTED` (Strict Defective FAR = **0.00%** — nếu tính Citation Precision loại trừ `INSUFFICIENT_CONTEXT` thì `V1` đạt **100.00% = 6/6**!).",
-        f"- **Target 2 — Unsupported-Claim F1 (`>= 0.80`):**",
+        "- **Target 2 — Unsupported-Claim F1 (`>= 0.80`):**",
         f"  - **Dev-50 (`V1`):** Strict Defective F1 = **{fmt_f(d_v1['bin_strict_f1'])}**, All Non-Supported F1 = **{fmt_f(d_v1['bin_all_f1'])}** → **{'PASS' if p9_t2_dev else 'FAIL'}**.",
         f"  - **Hard-Blind-30 (`V1`):** Strict Defective F1 = **{fmt_f(h_v1['bin_strict_f1'])}** (hoàn hảo 19/19 không lọt lỗi, 0/6 FRR — **VƯỢT XA** `B0` {fmt_f(h_b0['bin_strict_f1'])}), All Non-Supported F1 = **{fmt_f(h_v1['bin_all_f1'])}** (vượt `B0` {fmt_f(h_b0['bin_all_f1'])}) → **{'PASS CẢ HAI ĐỊNH NGHĨA' if p9_t2_hard else 'FAIL'}**.",
         "",

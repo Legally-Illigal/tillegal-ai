@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 from dotenv import load_dotenv
 from pydantic import SecretStr, ValidationError
 
-from experiments.verify_eval.eval_verify import LABELS, TRANSIENT_CODES, build_native_bundle, compute_metrics
+from experiments.verify_eval.eval_verify import LABELS, build_native_bundle, compute_metrics
 from experiments.verify_eval.verify_v1_semantic import SYSTEM_V2, WireAssessmentV2
 from src.applications.tillegal.agents.verify.adapter import bind_native, canonical_plan
 from src.applications.tillegal.agents.verify.binding import strict_loads

@@ -89,13 +89,6 @@ def build_native_bundle(case: dict) -> tuple[dict, NativeJudgeResult, dict[str, 
         as_of_date=AS_OF_DATE,
         allowed_usage_policies=("EXPERIMENTAL_ONLY",),
     )
-    req = RetrievalRequest(
-        query=plan["subqueries"][0]["text"],
-        mode=RetrievalMode.BM25,
-        top_k=5,
-        as_of_date=AS_OF_DATE,
-        allowed_usage_policies=("EXPERIMENTAL_ONLY",),
-    )
 
     evidences: list[UnifiedEvidence] = []
     for rank, cit in enumerate(case["citations"], start=1):
@@ -544,7 +537,6 @@ async def run_eval(args: argparse.Namespace) -> None:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     report_path = Path(args.report) if args.report else out_path.with_name(out_path.stem + "_report.md")
-    ledger_path = out_path.with_name(out_path.stem + "_budget_ledger.json")
 
     existing: dict[str, dict] = {}
     if args.resume and out_path.is_file():

@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dotenv import dotenv_values, load_dotenv
 import httpx
 import psycopg
+from dotenv import dotenv_values, load_dotenv
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 from supabase import create_client

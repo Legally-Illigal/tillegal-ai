@@ -31,7 +31,6 @@ def main() -> None:
     v3 = json.loads(V3_PATH.read_text(encoding="utf-8"))
 
     v1_map = {r["case_id"]: r for r in v1["results"]}
-    v2_map = {r["case_id"]: r for r in v2["results"]}
 
     mv1, mv2 = v1["metrics"], v2["metrics"]
     fc1, fc2 = mv1["five_class"], mv2["five_class"]

@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = Path(__file__).resolve().parent / "source_passages.json"
 
-from dotenv import load_dotenv
 import psycopg
+from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
 # Primary IP Law consolidated & implementing decrees

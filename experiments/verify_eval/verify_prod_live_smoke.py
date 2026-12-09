@@ -18,9 +18,9 @@ if str(ROOT) not in sys.path:
 if str(DIR) not in sys.path:
     sys.path.insert(0, str(DIR))
 
+from eval_verify import build_native_bundle
 from pydantic import SecretStr
 
-from eval_verify import build_native_bundle
 from src.applications.tillegal.agents.verify.agent import VerifyAgent
 from src.applications.tillegal.agents.verify.recovery_policy import propose_recovery
 from src.applications.tillegal.agents.verify.semantic import PROMPT_VERSION, GeminiSemanticVerifier
