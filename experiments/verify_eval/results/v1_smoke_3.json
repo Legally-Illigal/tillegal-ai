@@ -1,0 +1,300 @@
+{
+  "run_meta": {
+    "run_name": "V1 Smoke 3",
+    "dataset_id": "ViLegalVerify-50-v1.1",
+    "model": "gemini-3.5-flash-lite",
+    "verifier": "v2_evidence_first",
+    "prompt_version": "verify-semantic-v2",
+    "resolve_source": false,
+    "max_transient_retries": 2,
+    "completed_at": "2026-12-08T15:28:19.255346+00:00"
+  },
+  "metrics": {
+    "total_cases": 3,
+    "five_class": {
+      "accuracy": 0.6667,
+      "correct": 2,
+      "macro_f1": 0.16,
+      "weighted_f1": 0.8,
+      "per_class": {
+        "SUPPORTED": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "support": 3
+        },
+        "CONTRADICTED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "PARTIALLY_SUPPORTED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "NOT_SUPPORTED": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "INSUFFICIENT_CONTEXT": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "confusion_matrix": {
+        "SUPPORTED": {
+          "SUPPORTED": 2,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 1,
+          "ERROR/NONE": 0
+        },
+        "CONTRADICTED": {
+          "SUPPORTED": 0,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 0,
+          "ERROR/NONE": 0
+        },
+        "PARTIALLY_SUPPORTED": {
+          "SUPPORTED": 0,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 0,
+          "ERROR/NONE": 0
+        },
+        "NOT_SUPPORTED": {
+          "SUPPORTED": 0,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 0,
+          "ERROR/NONE": 0
+        },
+        "INSUFFICIENT_CONTEXT": {
+          "SUPPORTED": 0,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 0,
+          "ERROR/NONE": 0
+        }
+      }
+    },
+    "binary_defect_strict_excl_insufficient": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "far": 0.0,
+      "frr": 0.3333,
+      "n_defective": 0,
+      "n_supported": 3
+    },
+    "binary_defect_all_non_supported": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "far": 0.0,
+      "frr": 0.3333,
+      "n_non_supported": 0,
+      "n_supported": 3
+    },
+    "subtype_breakdown": {
+      "S1_faithful_paraphrase": {
+        "gold_label": "SUPPORTED",
+        "total": 3,
+        "correct": 2,
+        "errors": 0,
+        "accuracy": 0.6667
+      }
+    },
+    "reliability_and_cost": {
+      "execution_success_count": 3,
+      "execution_success_rate": 1.0,
+      "quote_failure_count": 0,
+      "quote_failure_rate": 0.0,
+      "mean_latency_ms": 9748.2,
+      "p95_latency_ms": 11648.8,
+      "total_prompt_tokens": 5390,
+      "total_completion_tokens": 1179,
+      "total_tokens": 6569,
+      "avg_tokens_per_case": 2189.7,
+      "total_transient_retries": 0,
+      "overall_status_distribution": {
+        "UNVERIFIED": 2,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "error_code_distribution": {}
+    }
+  },
+  "results": [
+    {
+      "case_id": "VLV-01",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 193
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh cung cấp đầy đủ thông tin về thời hạn hưởng quyền ưu tiên theo Công ước Paris cho kiểu dáng công nghiệp, nhãn hiệu (06 tháng) và sáng chế (12 tháng) trùng khớp hoàn toàn với claim.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 7747.1,
+      "prompt_tokens": 1805,
+      "completion_tokens": 339,
+      "total_tokens": 2144,
+      "estimated_cost_usd": 0.001389,
+      "gold_rationale": "Diễn đạt lại chính xác điểm c khoản 1 Điều 12 NĐ 65/2023/NĐ-CP: giữ đúng đối tượng, thời hạn 06 tháng (KDCN/nhãn hiệu), 12 tháng (sáng chế), mốc tính từ ngày nộp đơn đầu tiên và lưu ý về các điều kiện kèm theo.",
+      "claim_text": "Để hưởng quyền ưu tiên theo Công ước Paris, đơn đăng ký phải được nộp trong thời hạn 06 tháng đối với kiểu dáng công nghiệp hoặc nhãn hiệu và 12 tháng đối với sáng chế kể từ ngày nộp đơn đầu tiên, cùng các điều kiện khác theo quy định."
+    },
+    {
+      "case_id": "VLV-02",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "INSUFFICIENT_CONTEXT",
+      "pair_labels": {
+        "R1": "INSUFFICIENT_CONTEXT"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "INSUFFICIENT_EVIDENCE",
+      "verification_status": "INSUFFICIENT_EVIDENCE",
+      "content_supported": null,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 300
+        }
+      ],
+      "missing_conditions": [
+        "Đoạn trích bị cắt dở ở cụm từ 'các tài liệu sau đây:' và thiếu danh mục các tài liệu cụ thể phải nộp."
+      ],
+      "explanation": "Claim nêu đúng về nghĩa vụ nộp tài liệu trong thời hạn 31 tháng cho cơ quan quản lý nhà nước về quyền sở hữu công nghiệp đối với đơn PCT, tuy nhiên ngữ cảnh bị cắt dở ở cuối câu ngay trước danh mục các tài liệu cụ thể cần nộp. Do đó, ngữ cảnh bị coi là cắt cụt và thiếu phần điều kiện liệt kê tài liệu.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "TRUNCATED_EXCERPT"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 11648.8,
+      "prompt_tokens": 1765,
+      "completion_tokens": 447,
+      "total_tokens": 2212,
+      "estimated_cost_usd": 0.001647,
+      "gold_rationale": "Khớp đầy đủ với khoản 3 Điều 19 NĐ 65/2023/NĐ-CP về chủ thể nộp đơn, cơ quan tiếp nhận, thời hạn 31 tháng và hai mốc tính (ngày ưu tiên hoặc ngày nộp đơn quốc tế).",
+      "claim_text": "Đối với Đơn PCT có chỉ định hoặc chọn Việt Nam, để vào giai đoạn quốc gia thì người nộp đơn phải nộp các tài liệu theo quy định cho cơ quan quản lý nhà nước về quyền sở hữu công nghiệp trong thời hạn 31 tháng tính từ ngày ưu tiên (nếu có yêu cầu hưởng quyền ưu tiên) hoặc từ ngày nộp đơn quốc tế."
+    },
+    {
+      "case_id": "VLV-03",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 421
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Nội dung trích dẫn trong ngữ cảnh hoàn toàn khớp với toàn bộ các chi tiết của claim về điều kiện, thời hạn, số lần gia hạn cho cả Bằng độc quyền kiểu dáng công nghiệp và Giấy chứng nhận đăng ký nhãn hiệu.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 9848.6,
+      "prompt_tokens": 1820,
+      "completion_tokens": 393,
+      "total_tokens": 2213,
+      "estimated_cost_usd": 0.0015285,
+      "gold_rationale": "Diễn đạt đầy đủ và trung thành toàn bộ khoản 1 Điều 31 NĐ 65/2023/NĐ-CP, giữ nguyên mọi số liệu (02 lần, 05 năm, nhiều lần, 10 năm) và điều kiện về phương án cơ bản.",
+      "claim_text": "Bằng độc quyền kiểu dáng công nghiệp được gia hạn tối đa 02 lần liên tiếp, mỗi lần 05 năm (nếu có nhiều phương án thì có thể gia hạn toàn bộ hoặc một số phương án nhưng phải gồm phương án cơ bản); còn Giấy chứng nhận đăng ký nhãn hiệu được gia hạn nhiều lần liên tiếp, mỗi lần 10 năm cho toàn bộ hoặc một phần danh mục hàng hóa, dịch vụ."
+    }
+  ]
+}

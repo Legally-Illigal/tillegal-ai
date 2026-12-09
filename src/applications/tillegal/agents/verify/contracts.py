@@ -70,11 +70,20 @@ class QuoteSpan(StrictModel):
     context_sha256: str | None = None
 
 
+class SlotAnalysis(StrictModel):
+    subject_authority: Literal["MATCH", "MISMATCH", "MISSING_IN_CONTEXT", "NOT_APPLICABLE"]
+    numeric_temporal: Literal["MATCH", "MISMATCH", "MISSING_IN_CONTEXT", "NOT_APPLICABLE"]
+    negation_modality: Literal["MATCH", "MISMATCH", "MISSING_IN_CONTEXT", "NOT_APPLICABLE"]
+    conditions_exceptions: Literal["COMPLETE", "OMITTED_IN_CLAIM", "MISSING_IN_CONTEXT", "NOT_APPLICABLE"]
+    context_closure: Literal["SELF_CONTAINED", "UNRESOLVED_CROSS_REF", "TRUNCATED_EXCERPT"]
+
+
 class SemanticAssessment(StrictModel):
     label: Label
     explanation: str = Field(min_length=1, max_length=2000)
     quotes: tuple[QuoteSpan, ...]
     missing_conditions: tuple[str, ...] = ()
+    slot_analysis: SlotAnalysis | None = None
 
 
 @dataclass(frozen=True)

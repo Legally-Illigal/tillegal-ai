@@ -29,8 +29,6 @@ class ContextVerifier(FixtureVerifier):
                 {
                     "citation_id": citation["citation_id"],
                     "assessment": {
-                        "label": "SUPPORTED" if extra else "PARTIALLY_SUPPORTED",
-                        "explanation": "Synthetic context fixture; no legal conclusion.",
                         "quotes": [
                             {
                                 "context_id": context.context_id,
@@ -38,7 +36,16 @@ class ContextVerifier(FixtureVerifier):
                                 "quote": context.text,
                             }
                         ],
+                        "slot_analysis": {
+                            "subject_authority": "MATCH",
+                            "numeric_temporal": "NOT_APPLICABLE",
+                            "negation_modality": "MATCH",
+                            "conditions_exceptions": "COMPLETE" if extra else "OMITTED_IN_CLAIM",
+                            "context_closure": "SELF_CONTAINED",
+                        },
                         "missing_conditions": [] if extra else ["Missing exception context"],
+                        "explanation": "Synthetic context fixture; no legal conclusion.",
+                        "label": "SUPPORTED" if extra else "PARTIALLY_SUPPORTED",
                     },
                 }
             )

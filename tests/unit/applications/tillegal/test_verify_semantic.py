@@ -33,10 +33,17 @@ def reply(text="A phải nộp trong 30 ngày.", label="SUPPORTED"):
             {
                 "citation_id": "R1",
                 "assessment": {
-                    "label": label,
-                    "explanation": "Test",
                     "quotes": [{"context_id": "ctx", "evidence_id": "E1", "quote": text}],
+                    "slot_analysis": {
+                        "subject_authority": "MATCH",
+                        "numeric_temporal": "MATCH",
+                        "negation_modality": "MATCH",
+                        "conditions_exceptions": "COMPLETE",
+                        "context_closure": "SELF_CONTAINED",
+                    },
                     "missing_conditions": [],
+                    "explanation": "Test",
+                    "label": label,
                 },
             }
         ]
@@ -204,3 +211,63 @@ def test_live_projection_keeps_audit_metadata_out_of_model_prompt():
     assert "source_metadata_json" not in captured["contexts"][0]
     assert "irrelevant_crawler_blob" not in json.dumps(captured)
     assert c.source_metadata_json and captured["contexts"][0]["text"] == c.text
+
+
+def test_v2_schema_evidence_first_field_order_and_prompt_version():
+    from src.applications.tillegal.agents.verify.semantic import PROMPT_VERSION, output_schema
+
+    assert PROMPT_VERSION == "verify-semantic-v2"
+    schema = output_schema([{"citation_id": "R1"}, {"citation_id": "R2"}])
+    expected_order = ["quotes", "slot_analysis", "missing_conditions", "explanation", "label"]
+    pair_assessment = schema["properties"]["pairs"]["items"]["properties"]["assessment"]
+    joint_assessment = schema["properties"]["joint"]
+    assert list(pair_assessment["properties"].keys()) == expected_order
+    assert pair_assessment["required"] == expected_order
+    assert list(joint_assessment["properties"].keys()) == expected_order
+    assert joint_assessment["required"] == expected_order
+
+
+@pytest.mark.parametrize(
+    "field,bad_value",
+    [
+        ("subject_authority", "UNKNOWN"),
+        ("numeric_temporal", "PARTIAL"),
+        ("negation_modality", "INVALID"),
+        ("conditions_exceptions", "MISMATCH"),
+        ("context_closure", "OPEN"),
+    ],
+)
+def test_v2_slot_analysis_enum_validation_rejects_invalid_values(field, bad_value):
+    r = reply()
+    r["pairs"][0]["assessment"]["slot_analysis"][field] = bad_value
+    with pytest.raises(VerifyError) as exc_info:
+        guard_reply(r, [{"citation_id": "R1"}], (context(),))
+    assert exc_info.value.code == "VERIFY_INVALID_SEMANTIC_OUTPUT"
+
+
+@pytest.mark.parametrize(
+    "source,quote,expected_code",
+    [
+        ("A phải nộp trong 30 ngày.", "không tồn tại", "VERIFY_QUOTE_NOT_FOUND"),
+        ("A nộp. A nộp.", "A nộp.", "VERIFY_QUOTE_AMBIGUOUS"),
+    ],
+)
+def test_v2_guard_reply_preserves_quote_error_codes(source, quote, expected_code):
+    r = reply(text=quote)
+    with pytest.raises(VerifyError) as exc_info:
+        guard_reply(r, [{"citation_id": "R1"}], (context(source),))
+    assert exc_info.value.code == expected_code
+
+
+def test_v2_guard_reply_wrong_context_and_persists_slot_analysis():
+    r = reply()
+    pairs, joint = guard_reply(r, [{"citation_id": "R1"}], (context(),))
+    assert pairs["R1"].slot_analysis is not None
+    assert pairs["R1"].slot_analysis.context_closure == "SELF_CONTAINED"
+    assert joint.slot_analysis == pairs["R1"].slot_analysis
+
+    r_wrong = reply()
+    r_wrong["pairs"][0]["assessment"]["quotes"][0]["context_id"] = "other_ctx"
+    with pytest.raises(VerifyError) as exc_info:
+        guard_reply(r_wrong, [{"citation_id": "R1"}], (context(),))
+    assert exc_info.value.code == "VERIFY_QUOTE_WRONG_CONTEXT"
