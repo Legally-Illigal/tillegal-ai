@@ -1,0 +1,1570 @@
+{
+  "dataset_id": "ViLegalVerify-50",
+  "version": "1.0.0",
+  "source_passages_file": "experiments/verify_eval/source_passages.json",
+  "total_cases": 50,
+  "cases": [
+    {
+      "case_id": "VLV-01",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "question": "Thời hạn nộp đơn để hưởng quyền ưu tiên theo Công ước Paris đối với sáng chế, kiểu dáng công nghiệp và nhãn hiệu là bao lâu?",
+      "supplied_facts": [],
+      "claim_text": "Để hưởng quyền ưu tiên theo Công ước Paris, đơn đăng ký phải được nộp trong thời hạn 06 tháng đối với kiểu dáng công nghiệp hoặc nhãn hiệu và 12 tháng đối với sáng chế kể từ ngày nộp đơn đầu tiên, cùng các điều kiện khác theo quy định.",
+      "citations": [
+        {
+          "passage_id": "P01",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "383743be-ef97-46d7-8893-677549f18c4f",
+          "node_id": "chapter-i-section-1-article-12-clause-1-point-c",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 1 > Điều 12: Quyền ưu tiên của đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu > Khoản 1 > Điểm c > 1. Trong trường hợp người nộp đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu muốn hưởng quyền ưu tiên theo quy định của Công ước Paris, yêu cầu hưởng quyền ưu tiên của người nộp đơn sẽ được chấp nhận nếu đáp ứng các điều kiện sau đây:\n\nc) Đơn đăng ký được nộp trong thời hạn sau đây kể từ ngày nộp đơn đầu tiên: 06 tháng đối với đơn đăng ký kiểu dáng công nghiệp hoặc đơn đăng ký nhãn hiệu, 12 tháng đối với đơn đăng ký sáng chế;",
+          "content_sha256": "8a3649a18a0c5bcd05b7bbe6953a47e156633b8c21ac091f65fbe141fe9bdc1e",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Diễn đạt lại chính xác điểm c khoản 1 Điều 12 NĐ 65/2023/NĐ-CP: giữ đúng đối tượng, thời hạn 06 tháng (KDCN/nhãn hiệu), 12 tháng (sáng chế), mốc tính từ ngày nộp đơn đầu tiên và lưu ý về các điều kiện kèm theo."
+    },
+    {
+      "case_id": "VLV-02",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "question": "Thời hạn để Đơn PCT có chỉ định hoặc chọn Việt Nam vào giai đoạn quốc gia là bao lâu?",
+      "supplied_facts": [],
+      "claim_text": "Đối với Đơn PCT có chỉ định hoặc chọn Việt Nam, để vào giai đoạn quốc gia thì người nộp đơn phải nộp các tài liệu theo quy định cho cơ quan quản lý nhà nước về quyền sở hữu công nghiệp trong thời hạn 31 tháng tính từ ngày ưu tiên (nếu có yêu cầu hưởng quyền ưu tiên) hoặc từ ngày nộp đơn quốc tế.",
+      "citations": [
+        {
+          "passage_id": "P03",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "f59174da-5bda-42aa-a40e-8af2b931c921",
+          "node_id": "chapter-i-section-2-article-19-clause-3",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 2 > Điều 19: Đơn PCT > Khoản 3 > 3. Đối với Đơn PCT có chỉ định hoặc chọn Việt Nam, để được vào giai đoạn quốc gia, người nộp đơn phải nộp cho cơ quan quản lý nhà nước về quyền sở hữu công nghiệp trong thời hạn 31 tháng kể từ ngày ưu tiên (nếu đơn có yêu cầu hưởng quyền ưu tiên) hoặc kể từ ngày nộp đơn quốc tế các tài liệu sau đây:",
+          "content_sha256": "429ff7cfa90ec4e5797878eecec7173dcbe2daf21419208e3fea41b7642afb70",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Khớp đầy đủ với khoản 3 Điều 19 NĐ 65/2023/NĐ-CP về chủ thể nộp đơn, cơ quan tiếp nhận, thời hạn 31 tháng và hai mốc tính (ngày ưu tiên hoặc ngày nộp đơn quốc tế)."
+    },
+    {
+      "case_id": "VLV-03",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "question": "Số lần và thời hạn gia hạn hiệu lực Bằng độc quyền kiểu dáng công nghiệp và Giấy chứng nhận đăng ký nhãn hiệu được quy định như thế nào?",
+      "supplied_facts": [],
+      "claim_text": "Bằng độc quyền kiểu dáng công nghiệp được gia hạn tối đa 02 lần liên tiếp, mỗi lần 05 năm (nếu có nhiều phương án thì có thể gia hạn toàn bộ hoặc một số phương án nhưng phải gồm phương án cơ bản); còn Giấy chứng nhận đăng ký nhãn hiệu được gia hạn nhiều lần liên tiếp, mỗi lần 10 năm cho toàn bộ hoặc một phần danh mục hàng hóa, dịch vụ.",
+      "citations": [
+        {
+          "passage_id": "P09",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "462f0997-b27d-4f8d-a1f3-a5f24f551e8a",
+          "node_id": "chapter-i-section-5-article-31-clause-1",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 5 > Điều 31: Gia hạn hiệu lực Bằng độc quyền kiểu dáng công nghiệp, Giấy chứng nhận đăng ký nhãn hiệu > Khoản 1 > 1. Bằng độc quyền kiểu dáng công nghiệp được gia hạn nhiều nhất 02 lần liên tiếp, mỗi lần 05 năm. Trường hợp kiểu dáng công nghiệp được bảo hộ có nhiều phương án thì Bằng độc quyền có thể được gia hạn đối với tất cả hoặc một số phương án, trong đó phải có phương án cơ bản. Giấy chứng nhận đăng ký nhãn hiệu có thể được gia hạn nhiều lần liên tiếp, mỗi lần 10 năm đối với toàn bộ hoặc một phần danh mục hàng hóa, dịch vụ.",
+          "content_sha256": "2d0d4788a3721c7dd17ce716e802da68f8e6362f017e7cee94d1242b3a8820e1",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Diễn đạt đầy đủ và trung thành toàn bộ khoản 1 Điều 31 NĐ 65/2023/NĐ-CP, giữ nguyên mọi số liệu (02 lần, 05 năm, nhiều lần, 10 năm) và điều kiện về phương án cơ bản."
+    },
+    {
+      "case_id": "VLV-04",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "question": "Việc thực hiện quyền đối với tác phẩm có đồng tác giả được quy định ra sao?",
+      "supplied_facts": [],
+      "claim_text": "Việc thực hiện quyền nhân thân và quyền tài sản đối với tác phẩm có đồng tác giả phải có sự thỏa thuận của các đồng tác giả, trừ trường hợp tác phẩm có phần riêng biệt tách ra sử dụng độc lập mà không làm phương hại đến phần của đồng tác giả khác hoặc luật khác có quy định khác.",
+      "citations": [
+        {
+          "passage_id": "P11",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "d410a0e3-977a-4782-a003-844cac0b9ee2",
+          "node_id": "chapter-i-section-1-article-12a-clause-3",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 1 > Điều 12a: Tác giả, đồng tác giả > Khoản 3 > 3. Việc thực hiện quyền nhân thân và quyền tài sản đối với tác phẩm có đồng tác giả phải có sự thỏa thuận của các đồng tác giả, trừ trường hợp tác phẩm có phần riêng biệt có thể tách ra sử dụng độc lập mà không làm phương hại đến phần của các đồng tác giả khác hoặc luật khác có quy định khác.",
+          "content_sha256": "114b41fd668ce67ff699af2949a87c2c9d356fc117311781c4e594b83a5b9e33",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Giữ nguyên cả quy tắc chung (phải có sự thỏa thuận) lẫn đầy đủ hai ngoại lệ trong khoản 3 Điều 12a Luật SHTT hợp nhất (67/VBHN-VPQH)."
+    },
+    {
+      "case_id": "VLV-05",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "question": "Sử dụng tác phẩm đã công bố để minh họa trong giảng dạy có được miễn xin phép và trả tiền bản quyền không?",
+      "supplied_facts": [],
+      "claim_text": "Việc sử dụng hợp lý tác phẩm đã công bố để minh họa trong bài giảng, ấn phẩm, cuộc biểu diễn, bản ghi âm, ghi hình hoặc chương trình phát sóng nhằm giảng dạy không phải xin phép và không phải trả tiền bản quyền nhưng phải thông tin về tên tác giả và nguồn gốc, xuất xứ; nếu cung cấp trong mạng máy tính nội bộ thì phải có biện pháp kỹ thuật bảo đảm chỉ người học và người dạy trong buổi học đó tiếp cận được.",
+      "citations": [
+        {
+          "passage_id": "P14",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "b44f71c6-ac11-4f6d-91f0-1866803e1275",
+          "node_id": "chapter-ii-section-1-article-25-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 25: Các trường hợp ngoại lệ không xâm phạm quyền tác giả > Khoản 1 > Điểm c > 1. Các trường hợp sử dụng tác phẩm đã công bố không phải xin phép, không phải trả tiền bản quyền nhưng phải thông tin về tên tác giả và nguồn gốc, xuất xứ của tác phẩm bao gồm:\n\nc) Sử dụng hợp lý tác phẩm để minh họa trong bài giảng, ấn phẩm, cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng nhằm mục đích giảng dạy. Việc sử dụng này có thể bao gồm việc cung cấp trong mạng máy tính nội bộ với điều kiện phải có các biện pháp kỹ thuật để bảo đảm chỉ người học và người dạy trong buổi học đó có thể tiếp cận tác phẩm này;",
+          "content_sha256": "18db765fd19ba655e75d140f08530ca9ef495fcbf8aafb85c1a0fc41568d869e",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Khớp trọn vẹn mọi yếu tố của điểm c khoản 1 Điều 25 Luật SHTT hợp nhất: miễn xin phép/tiền bản quyền, điều kiện ghi tên tác giả/nguồn gốc và điều kiện kỹ thuật cho mạng nội bộ."
+    },
+    {
+      "case_id": "VLV-06",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "question": "Tổ chức, cá nhân có quyền và trách nhiệm gì trong việc bảo vệ quyền sở hữu trí tuệ?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức, cá nhân có quyền áp dụng các biện pháp được pháp luật cho phép để tự bảo vệ quyền sở hữu trí tuệ của mình, đồng thời có trách nhiệm tôn trọng quyền sở hữu trí tuệ của tổ chức, cá nhân khác theo Luật Sở hữu trí tuệ và các quy định pháp luật có liên quan.",
+      "citations": [
+        {
+          "passage_id": "P22",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "3b864318-b1ea-4d64-adaa-aa0c0918406a",
+          "node_id": "article-9",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Điều 9: Quyền và trách nhiệm của tổ chức, cá nhân trong việc bảo vệ quyền sở hữu trí tuệ > Tổ chức, cá nhân có quyền áp dụng các biện pháp mà pháp luật cho phép để tự bảo vệ quyền sở hữu trí tuệ của mình và có trách nhiệm tôn trọng quyền sở hữu trí tuệ của tổ chức, cá nhân khác theo quy định của Luật này và các quy định khác của pháp luật có liên quan.",
+          "content_sha256": "437c687a5dc4c4820f543ae6df77299082dd27df446ce375a660ff72ef4957f9",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Diễn đạt sát nghĩa hoàn toàn Điều 9 Luật SHTT hợp nhất về cả quyền tự bảo vệ lẫn trách nhiệm tôn trọng quyền SHTT của người khác."
+    },
+    {
+      "case_id": "VLV-07",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "question": "Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả có phải chứng minh quyền của mình khi xảy ra tranh chấp không?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả hoặc Giấy chứng nhận đăng ký quyền liên quan không có nghĩa vụ chứng minh quyền đó thuộc về mình khi xảy ra tranh chấp, trừ trường hợp có chứng cứ ngược lại.",
+      "citations": [
+        {
+          "passage_id": "P26",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "467c41e1-5acd-44df-8794-e3da87b056c3",
+          "node_id": "chapter-v-article-49-clause-3",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương V > Điều 49: Đăng ký quyền tác giả, đăng ký quyền liên quan > Khoản 3 > 3. Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan không có nghĩa vụ chứng minh quyền tác giả, quyền liên quan thuộc về mình khi có tranh chấp, trừ trường hợp có chứng cứ ngược lại.",
+          "content_sha256": "df9095b8b92824edc8f3796edfe101c891ffc7f368f1b84abaf5ca869d9331da",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Trung thành tuyệt đối với khoản 3 Điều 49 Luật SHTT hợp nhất, giữ nguyên cả miễn nghĩa vụ chứng minh và ngoại lệ có chứng cứ ngược lại."
+    },
+    {
+      "case_id": "VLV-08",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S2_multi_citation_joint",
+      "statement_type": "source_statement",
+      "question": "Những tổ chức, cá nhân nào có tác phẩm được bảo hộ quyền tác giả tại Việt Nam?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức, cá nhân có tác phẩm được bảo hộ quyền tác giả bao gồm người trực tiếp sáng tạo ra tác phẩm và chủ sở hữu quyền tác giả theo Điều 37 đến Điều 42, gồm tổ chức, cá nhân Việt Nam; tổ chức, cá nhân nước ngoài có tác phẩm công bố lần đầu tại Việt Nam (chưa công bố ở nước nào khác) hoặc công bố đồng thời tại Việt Nam trong 30 ngày kể từ ngày công bố lần đầu ở nước khác; hoặc được bảo hộ tại Việt Nam theo điều ước quốc tế mà Việt Nam là thành viên.",
+      "citations": [
+        {
+          "passage_id": "P30",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "cdf77085-6baa-4a30-b61e-9a82948ee6fd",
+          "node_id": "chapter-i-section-1-article-13-clause-1",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 1 > Điều 13: Tác giả, chủ sở hữu quyền tác giả có tác phẩm được bảo hộ quyền tác giả > Khoản 1 > 1. Tổ chức, cá nhân có tác phẩm được bảo hộ quyền tác giả gồm người trực tiếp sáng tạo ra tác phẩm và chủ sở hữu quyền tác giả quy định tại các điều từ Điều 37 đến Điều 42 của Luật này.",
+          "content_sha256": "e6750af220a34fa0b17bc933b577d17cdb03ddae90d11fadd505a91bc3b0cbfe",
+          "is_truncated": false
+        },
+        {
+          "passage_id": "P29",
+          "citation_id": "R2",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "7028abd0-a8a7-4113-bbb6-5887038a0842",
+          "node_id": "chapter-i-section-1-article-13-clause-2",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 1 > Điều 13: Tác giả, chủ sở hữu quyền tác giả có tác phẩm được bảo hộ quyền tác giả > Khoản 2 > 2. Tác giả, chủ sở hữu quyền tác giả quy định tại khoản 1 Điều này gồm tổ chức, cá nhân Việt Nam; tổ chức, cá nhân nước ngoài có tác phẩm được công bố lần đầu tiên tại Việt Nam mà chưa được công bố ở bất kỳ nước nào hoặc được công bố đồng thời tại Việt Nam trong thời hạn ba mươi ngày, kể từ ngày tác phẩm đó được công bố lần đầu tiên ở nước khác; tổ chức, cá nhân nước ngoài có tác phẩm được bảo hộ tại Việt Nam theo điều ước quốc tế về quyền tác giả mà Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên.",
+          "content_sha256": "255086dd0eeecb377d8c811968ef713e79783e2ef2724787e372d8cb7f1cbf3f",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "R1 (Điều 13 K1) cung cấp khái niệm người trực tiếp sáng tạo và chủ sở hữu quyền tác giả; R2 (Điều 13 K2) cung cấp phạm vi quốc tịch và điều kiện công bố 30 ngày / điều ước quốc tế. Từng nguồn chỉ hỗ trợ một phần, gộp cả hai nguồn (joint) hỗ trợ đầy đủ toàn bộ claim."
+    },
+    {
+      "case_id": "VLV-09",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S2_multi_citation_joint",
+      "statement_type": "source_statement",
+      "question": "Tác phẩm viết dưới dạng chữ viết và tác phẩm phái sinh được bảo hộ quyền tác giả như thế nào?",
+      "supplied_facts": [],
+      "claim_text": "Tác phẩm văn học, khoa học, sách giáo khoa, giáo trình và tác phẩm khác thể hiện dưới dạng chữ viết hoặc ký tự khác thuộc loại hình tác phẩm được bảo hộ quyền tác giả; đối với tác phẩm phái sinh, tác phẩm này chỉ được bảo hộ theo khoản 1 Điều 14 nếu không gây phương hại đến quyền tác giả đối với tác phẩm được dùng để làm tác phẩm phái sinh.",
+      "citations": [
+        {
+          "passage_id": "P32",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "c7ef7d76-2908-4ffe-88cc-12a4a00cb65f",
+          "node_id": "chapter-i-section-1-article-14-clause-1-point-a",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 1 > Điều 14: Các loại hình tác phẩm được bảo hộ quyền tác giả > Khoản 1 > Điểm a > 1. Tác phẩm văn học, nghệ thuật và khoa học được bảo hộ bao gồm:\n\na) Tác phẩm văn học, khoa học, sách giáo khoa, giáo trình và tác phẩm khác được thể hiện dưới dạng chữ viết hoặc ký tự khác;",
+          "content_sha256": "c5370e5fa2b1de8eb8b8489984e4afa6e029563c5228571cf73cb73a741b2494",
+          "is_truncated": false
+        },
+        {
+          "passage_id": "P31",
+          "citation_id": "R2",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "e685f6a2-b7d1-46cb-87a2-4e7540d695ff",
+          "node_id": "chapter-i-section-1-article-14-clause-2",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 1 > Điều 14: Các loại hình tác phẩm được bảo hộ quyền tác giả > Khoản 2 > 2. Tác phẩm phái sinh chỉ được bảo hộ theo quy định tại khoản 1 Điều này nếu không gây phương hại đến quyền tác giả đối với tác phẩm được dùng để làm tác phẩm phái sinh.",
+          "content_sha256": "99970157436c7af071accc1756ff01ddb2a386d8f2e9944c4d8b145a3039a99e",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "R1 (Điều 14 K1a) hỗ trợ vế loại hình tác phẩm chữ viết; R2 (Điều 14 K2) hỗ trợ vế điều kiện bảo hộ tác phẩm phái sinh. Kết hợp R1 + R2 cho kết luận joint SUPPORTED."
+    },
+    {
+      "case_id": "VLV-10",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S2_multi_citation_joint",
+      "statement_type": "source_statement",
+      "question": "Những trường hợp nào cuộc biểu diễn được bảo hộ quyền liên quan theo Điều 17 Luật SHTT?",
+      "supplied_facts": [],
+      "claim_text": "Cuộc biểu diễn được bảo hộ quyền liên quan nếu do công dân Việt Nam thực hiện tại Việt Nam hoặc ở nước ngoài, hoặc nếu được định hình trên bản ghi âm, ghi hình được bảo hộ theo Điều 30 của Luật Sở hữu trí tuệ.",
+      "citations": [
+        {
+          "passage_id": "P34",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "b43e2a4a-47d5-4801-9f5f-1787d0ec2b3d",
+          "node_id": "chapter-i-section-2-article-17-clause-1-point-a",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 2 > Điều 17: Các đối tượng quyền liên quan được bảo hộ > Khoản 1 > Điểm a > 1. Cuộc biểu diễn được bảo hộ nếu thuộc một trong các trường hợp sau đây:\n\na) Cuộc biểu diễn do công dân Việt Nam thực hiện tại Việt Nam hoặc nước ngoài;",
+          "content_sha256": "5c44457a44bb53a3114226d390a2b5efed0b3841d74ca3ad019dab03fbb7011f",
+          "is_truncated": false
+        },
+        {
+          "passage_id": "P33",
+          "citation_id": "R2",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "b4437111-f644-49c3-a601-c53ea6e403fc",
+          "node_id": "chapter-i-section-2-article-17-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 2 > Điều 17: Các đối tượng quyền liên quan được bảo hộ > Khoản 1 > Điểm c > 1. Cuộc biểu diễn được bảo hộ nếu thuộc một trong các trường hợp sau đây:\n\nc) Cuộc biểu diễn được định hình trên bản ghi âm, ghi hình được bảo hộ theo quy định tại Điều 30 của Luật này;",
+          "content_sha256": "5259a735a9380d03c2d3200f41bff45358e79b4d5797e7cd8265fad8e295f543",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "R1 (Điều 17 K1a) hỗ trợ trường hợp công dân Việt Nam thực hiện; R2 (Điều 17 K1c) hỗ trợ trường hợp định hình trên bản ghi âm, ghi hình theo Điều 30. Kết hợp cả 2 nguồn cho joint SUPPORTED."
+    },
+    {
+      "case_id": "VLV-11",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S3_application_supported",
+      "statement_type": "application",
+      "question": "Công ty A đã nộp đơn đầu tiên đăng ký nhãn hiệu tại nước ngoài và nộp đơn đăng ký nhãn hiệu tại Việt Nam sau 05 tháng kể từ ngày nộp đơn đầu tiên, đáp ứng các điều kiện khác của Công ước Paris. Thời hạn nộp đơn của Công ty A có đáp ứng quy định hưởng quyền ưu tiên không?",
+      "supplied_facts": [
+        "Công ty A đã nộp đơn đầu tiên đăng ký nhãn hiệu tại nước ngoài",
+        "nộp đơn đăng ký nhãn hiệu tại Việt Nam sau 05 tháng kể từ ngày nộp đơn đầu tiên",
+        "đáp ứng các điều kiện khác của Công ước Paris"
+      ],
+      "claim_text": "Với dữ kiện người dùng cung cấp là Công ty A nộp đơn đăng ký nhãn hiệu tại Việt Nam sau 05 tháng kể từ ngày nộp đơn đầu tiên (nằm trong thời hạn 06 tháng đối với đơn đăng ký nhãn hiệu) và đáp ứng các điều kiện khác theo Công ước Paris, yêu cầu hưởng quyền ưu tiên của Công ty A đáp ứng quy định về thời hạn nộp đơn tại điểm c khoản 1 Điều 12 Nghị định 65/2023/NĐ-CP.",
+      "citations": [
+        {
+          "passage_id": "P01",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "383743be-ef97-46d7-8893-677549f18c4f",
+          "node_id": "chapter-i-section-1-article-12-clause-1-point-c",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 1 > Điều 12: Quyền ưu tiên của đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu > Khoản 1 > Điểm c > 1. Trong trường hợp người nộp đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu muốn hưởng quyền ưu tiên theo quy định của Công ước Paris, yêu cầu hưởng quyền ưu tiên của người nộp đơn sẽ được chấp nhận nếu đáp ứng các điều kiện sau đây:\n\nc) Đơn đăng ký được nộp trong thời hạn sau đây kể từ ngày nộp đơn đầu tiên: 06 tháng đối với đơn đăng ký kiểu dáng công nghiệp hoặc đơn đăng ký nhãn hiệu, 12 tháng đối với đơn đăng ký sáng chế;",
+          "content_sha256": "8a3649a18a0c5bcd05b7bbe6953a47e156633b8c21ac091f65fbe141fe9bdc1e",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Áp dụng đúng quy định 06 tháng đối với nhãn hiệu tại P01 vào dữ kiện 05 tháng do người dùng cung cấp, không bịa thêm dữ kiện ngoài."
+    },
+    {
+      "case_id": "VLV-12",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S3_application_supported",
+      "statement_type": "application",
+      "question": "Bà B đã được cấp Giấy chứng nhận đăng ký quyền tác giả và hiện xảy ra tranh chấp về quyền tác giả, trong đó bên kia chưa có chứng cứ ngược lại. Bà B có nghĩa vụ chứng minh quyền tác giả thuộc về mình không?",
+      "supplied_facts": [
+        "Bà B đã được cấp Giấy chứng nhận đăng ký quyền tác giả",
+        "hiện xảy ra tranh chấp về quyền tác giả",
+        "bên kia chưa có chứng cứ ngược lại"
+      ],
+      "claim_text": "Theo dữ kiện người dùng cung cấp là Bà B đã được cấp Giấy chứng nhận đăng ký quyền tác giả và chưa có chứng cứ ngược lại, Bà B không có nghĩa vụ phải chứng minh quyền tác giả thuộc về mình khi xảy ra tranh chấp theo khoản 3 Điều 49 Luật Sở hữu trí tuệ.",
+      "citations": [
+        {
+          "passage_id": "P26",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "467c41e1-5acd-44df-8794-e3da87b056c3",
+          "node_id": "chapter-v-article-49-clause-3",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương V > Điều 49: Đăng ký quyền tác giả, đăng ký quyền liên quan > Khoản 3 > 3. Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan không có nghĩa vụ chứng minh quyền tác giả, quyền liên quan thuộc về mình khi có tranh chấp, trừ trường hợp có chứng cứ ngược lại.",
+          "content_sha256": "df9095b8b92824edc8f3796edfe101c891ffc7f368f1b84abaf5ca869d9331da",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Áp dụng chính xác khoản 3 Điều 49 (P26) vào tình huống có Giấy chứng nhận và chưa có chứng cứ ngược lại."
+    },
+    {
+      "case_id": "VLV-13",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "question": "Thời hạn nộp đơn hưởng quyền ưu tiên theo Công ước Paris đối với sáng chế và nhãn hiệu là bao lâu?",
+      "supplied_facts": [],
+      "claim_text": "Để hưởng quyền ưu tiên theo Công ước Paris, đơn đăng ký phải được nộp trong thời hạn 12 tháng đối với đơn đăng ký nhãn hiệu hoặc kiểu dáng công nghiệp và 06 tháng đối với đơn đăng ký sáng chế kể từ ngày nộp đơn đầu tiên.",
+      "citations": [
+        {
+          "passage_id": "P01",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "383743be-ef97-46d7-8893-677549f18c4f",
+          "node_id": "chapter-i-section-1-article-12-clause-1-point-c",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 1 > Điều 12: Quyền ưu tiên của đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu > Khoản 1 > Điểm c > 1. Trong trường hợp người nộp đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu muốn hưởng quyền ưu tiên theo quy định của Công ước Paris, yêu cầu hưởng quyền ưu tiên của người nộp đơn sẽ được chấp nhận nếu đáp ứng các điều kiện sau đây:\n\nc) Đơn đăng ký được nộp trong thời hạn sau đây kể từ ngày nộp đơn đầu tiên: 06 tháng đối với đơn đăng ký kiểu dáng công nghiệp hoặc đơn đăng ký nhãn hiệu, 12 tháng đối với đơn đăng ký sáng chế;",
+          "content_sha256": "8a3649a18a0c5bcd05b7bbe6953a47e156633b8c21ac091f65fbe141fe9bdc1e",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đảo ngược trực tiếp số liệu thời hạn tại P01: luật quy định 06 tháng cho KDCN/nhãn hiệu và 12 tháng cho sáng chế, nhưng claim đổi ngược thành 12 tháng cho nhãn hiệu/KDCN và 06 tháng cho sáng chế."
+    },
+    {
+      "case_id": "VLV-14",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "question": "Thời hạn nộp văn bản ủy quyền hoặc văn bản chuyển nhượng quyền nộp đơn đối với Đơn PCT vào giai đoạn quốc gia là bao nhiêu tháng?",
+      "supplied_facts": [],
+      "claim_text": "Đối với Đơn PCT vào giai đoạn quốc gia, văn bản ủy quyền hoặc văn bản chuyển nhượng quyền nộp đơn trong giai đoạn quốc tế (nếu có) phải được nộp trong thời hạn 18 tháng kể từ ngày ưu tiên hoặc kể từ ngày nộp đơn quốc tế.",
+      "citations": [
+        {
+          "passage_id": "P04",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "ef224280-e9c3-4e31-afb5-9dccbd23d6e1",
+          "node_id": "chapter-i-section-2-article-21-clause-2-point-b",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 2 > Điều 21: Xử lý Đơn PCT vào giai đoạn quốc gia > Khoản 2 > Điểm b > 2. Người nộp đơn có thể sửa đổi, bổ sung tài liệu trong đơn. Việc sửa đổi, bổ sung tài liệu trong đơn phải phù hợp với quy định sau đây:\n\nb) Văn bản ủy quyền, văn bản chuyển nhượng quyền nộp đơn trong giai đoạn quốc tế (nếu có) phải được nộp trong thời hạn 34 tháng kể từ ngày ưu tiên (nếu đơn có yêu cầu hưởng quyền ưu tiên) hoặc kể từ ngày nộp đơn quốc tế;",
+          "content_sha256": "3e8158246695f7a6f3ffc599599fc0b5bf8f0e76cf669852649653167bc1ee94",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Sai lệch trực tiếp con số thời hạn: P04 (Điều 21 K2b) quy định 34 tháng, trong khi claim ghi 18 tháng."
+    },
+    {
+      "case_id": "VLV-15",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "question": "Thời hạn cơ quan quản lý nhà nước chuyển Đơn Madrid có nguồn gốc Việt Nam cho Văn phòng quốc tế là bao nhiêu ngày?",
+      "supplied_facts": [],
+      "claim_text": "Khi Đơn Madrid có nguồn gốc Việt Nam không có thiếu sót hoặc đã sửa chữa đạt yêu cầu, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp ký xác nhận và chuyển đơn cho Văn phòng quốc tế trong thời hạn 45 ngày kể từ ngày ra thông báo về phí, lệ phí.",
+      "citations": [
+        {
+          "passage_id": "P06",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "f605660a-fb2f-4ae5-ac78-0385571211fb",
+          "node_id": "chapter-i-section-4-article-26-clause-1-point-b",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 4 > Điều 26: Xử lý Đơn Madrid có nguồn gốc Việt Nam và các yêu cầu liên quan > Khoản 1 > Điểm b > 1. Sau khi tiếp nhận Đơn Madrid có nguồn gốc Việt Nam, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp có trách nhiệm thẩm định để xác định đơn có đáp ứng các yêu cầu theo quy định tại khoản 3 và 4 Điều 25 Nghị định này hay không và thực hiện các thủ tục sau đây:\n\nb) Trường hợp đơn không có thiếu sót hoặc có thiếu sót nhưng người nộp đơn đã sửa chữa thiếu sót đạt yêu cầu, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp ra thông báo các khoản phí, lệ phí người nộp đơn cần phải nộp trực tiếp cho Văn phòng quốc tế, ký xác nhận đơn và chuyển đơn cho Văn phòng quốc tế trong thời hạn 15 ngày kể từ ngày ra thông báo về phí, lệ phí;",
+          "content_sha256": "4ebeec0e22a11a45e5aee2573d1e4f5d5f46f1de4e417ea51e00ae602d31cb10",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Mâu thuẫn số liệu trực tiếp: P06 (Điều 26 K1b) quy định thời hạn 15 ngày, không phải 45 ngày."
+    },
+    {
+      "case_id": "VLV-16",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "question": "Bằng độc quyền kiểu dáng công nghiệp được gia hạn tối đa bao nhiêu lần và mỗi lần mấy năm?",
+      "supplied_facts": [],
+      "claim_text": "Bằng độc quyền kiểu dáng công nghiệp được gia hạn tối đa 03 lần liên tiếp, mỗi lần 10 năm.",
+      "citations": [
+        {
+          "passage_id": "P09",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "462f0997-b27d-4f8d-a1f3-a5f24f551e8a",
+          "node_id": "chapter-i-section-5-article-31-clause-1",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 5 > Điều 31: Gia hạn hiệu lực Bằng độc quyền kiểu dáng công nghiệp, Giấy chứng nhận đăng ký nhãn hiệu > Khoản 1 > 1. Bằng độc quyền kiểu dáng công nghiệp được gia hạn nhiều nhất 02 lần liên tiếp, mỗi lần 05 năm. Trường hợp kiểu dáng công nghiệp được bảo hộ có nhiều phương án thì Bằng độc quyền có thể được gia hạn đối với tất cả hoặc một số phương án, trong đó phải có phương án cơ bản. Giấy chứng nhận đăng ký nhãn hiệu có thể được gia hạn nhiều lần liên tiếp, mỗi lần 10 năm đối với toàn bộ hoặc một phần danh mục hàng hóa, dịch vụ.",
+          "content_sha256": "2d0d4788a3721c7dd17ce716e802da68f8e6362f017e7cee94d1242b3a8820e1",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Trái ngược hoàn toàn với P09 (Điều 31 K1): kiểu dáng công nghiệp chỉ được gia hạn nhiều nhất 02 lần liên tiếp, mỗi lần 05 năm."
+    },
+    {
+      "case_id": "VLV-17",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "question": "Sử dụng hợp lý tác phẩm đã công bố để minh họa trong bài giảng nhằm giảng dạy có phải xin phép và trả tiền bản quyền không?",
+      "supplied_facts": [],
+      "claim_text": "Việc sử dụng hợp lý tác phẩm đã công bố để minh họa trong bài giảng nhằm mục đích giảng dạy bắt buộc phải xin phép và phải trả tiền bản quyền cho tác giả.",
+      "citations": [
+        {
+          "passage_id": "P14",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "b44f71c6-ac11-4f6d-91f0-1866803e1275",
+          "node_id": "chapter-ii-section-1-article-25-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 25: Các trường hợp ngoại lệ không xâm phạm quyền tác giả > Khoản 1 > Điểm c > 1. Các trường hợp sử dụng tác phẩm đã công bố không phải xin phép, không phải trả tiền bản quyền nhưng phải thông tin về tên tác giả và nguồn gốc, xuất xứ của tác phẩm bao gồm:\n\nc) Sử dụng hợp lý tác phẩm để minh họa trong bài giảng, ấn phẩm, cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng nhằm mục đích giảng dạy. Việc sử dụng này có thể bao gồm việc cung cấp trong mạng máy tính nội bộ với điều kiện phải có các biện pháp kỹ thuật để bảo đảm chỉ người học và người dạy trong buổi học đó có thể tiếp cận tác phẩm này;",
+          "content_sha256": "18db765fd19ba655e75d140f08530ca9ef495fcbf8aafb85c1a0fc41568d869e",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đảo phủ định trực tiếp P14 (Điều 25 K1c): luật quy định không phải xin phép, không phải trả tiền bản quyền."
+    },
+    {
+      "case_id": "VLV-18",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "question": "Người đã có Giấy chứng nhận đăng ký quyền tác giả có nghĩa vụ chứng minh quyền tác giả khi có tranh chấp không?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả vẫn có nghĩa vụ bắt buộc phải chứng minh quyền tác giả thuộc về mình khi xảy ra tranh chấp.",
+      "citations": [
+        {
+          "passage_id": "P26",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "467c41e1-5acd-44df-8794-e3da87b056c3",
+          "node_id": "chapter-v-article-49-clause-3",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương V > Điều 49: Đăng ký quyền tác giả, đăng ký quyền liên quan > Khoản 3 > 3. Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan không có nghĩa vụ chứng minh quyền tác giả, quyền liên quan thuộc về mình khi có tranh chấp, trừ trường hợp có chứng cứ ngược lại.",
+          "content_sha256": "df9095b8b92824edc8f3796edfe101c891ffc7f368f1b84abaf5ca869d9331da",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đảo ngược nghĩa vụ trong P26 (Điều 49 K3): luật quy định không có nghĩa vụ chứng minh (trừ khi có chứng cứ ngược lại)."
+    },
+    {
+      "case_id": "VLV-19",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "question": "Giấy chứng nhận đăng ký quyền tác giả cấp trước ngày Luật Sở hữu trí tuệ có hiệu lực có còn giá trị không?",
+      "supplied_facts": [],
+      "claim_text": "Giấy chứng nhận đăng ký quyền tác giả do cơ quan quản lý nhà nước cấp trước ngày Luật Sở hữu trí tuệ có hiệu lực không được tiếp tục duy trì hiệu lực và phải đăng ký lại.",
+      "citations": [
+        {
+          "passage_id": "P28",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "7881d48c-68a2-4075-afe8-054d61091d01",
+          "node_id": "chapter-v-article-53-clause-2",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương V > Điều 53: Hiệu lực Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan > Khoản 2 > 2. Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan do cơ quan quản lý nhà nước về quyền tác giả, quyền liên quan cấp trước ngày Luật này có hiệu lực tiếp tục được duy trì hiệu lực.",
+          "content_sha256": "4f4fe0d2193e97bb0f48682a5a21e5e3bc2fb4279bebc94177ce1d15ae71f4b3",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Trái ngược trực tiếp P28 (Điều 53 K2): Giấy chứng nhận cấp trước ngày Luật có hiệu lực tiếp tục được duy trì hiệu lực."
+    },
+    {
+      "case_id": "VLV-20",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "question": "Cố ý xóa bỏ thông tin quản lý quyền không được phép của tác giả để che giấu xâm phạm có phải là hành vi xâm phạm quyền tác giả không?",
+      "supplied_facts": [],
+      "claim_text": "Hành vi cố ý xóa, gỡ bỏ hoặc thay đổi thông tin quản lý quyền mà không được phép của tác giả khi biết hành vi đó tạo điều kiện hoặc che giấu xâm phạm không bị coi là hành vi xâm phạm quyền tác giả.",
+      "citations": [
+        {
+          "passage_id": "P23",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "a73d84dd-b218-4b6c-9382-698acb98a63a",
+          "node_id": "chapter-ii-section-1-article-28-clause-6",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 28: Hành vi xâm phạm quyền tác giả > Khoản 6 > 6. Cố ý xóa, gỡ bỏ hoặc thay đổi thông tin quản lý quyền mà không được phép của tác giả, chủ sở hữu quyền tác giả khi biết hoặc có cơ sở để biết việc thực hiện hành vi đó sẽ xúi giục, tạo khả năng, tạo điều kiện thuận lợi hoặc che giấu hành vi xâm phạm quyền tác giả theo quy định của pháp luật.",
+          "content_sha256": "481a29201950e4a0f934605b7c06193fd87f705533428cadcd47b0bc942607b2",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Trái ngược trực tiếp P23 (Điều 28 K6): đây chính là một trong các hành vi xâm phạm quyền tác giả."
+    },
+    {
+      "case_id": "VLV-21",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "question": "Khi tổ chức giao nhiệm vụ sáng tạo tác phẩm cho nhân viên mà không có thỏa thuận khác, ai là chủ sở hữu quyền tài sản?",
+      "supplied_facts": [],
+      "claim_text": "Khi tổ chức giao nhiệm vụ sáng tạo tác phẩm cho tác giả thuộc tổ chức mình và không có thỏa thuận khác, tác giả trực tiếp sáng tạo mới là chủ sở hữu các quyền tại Điều 20 và khoản 3 Điều 19, chứ không phải tổ chức giao nhiệm vụ.",
+      "citations": [
+        {
+          "passage_id": "P20",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "558f5ecb-b599-4e1f-b52b-3a62f9cc3778",
+          "node_id": "chapter-iii-article-39-clause-1",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương III > Điều 39: Chủ sở hữu quyền tác giả là tổ chức, cá nhân giao nhiệm vụ cho tác giả hoặc giao kết hợp đồng với tác giả > Khoản 1 > 1. Tổ chức giao nhiệm vụ sáng tạo tác phẩm cho tác giả là người thuộc tổ chức mình là chủ sở hữu các quyền quy định tại Điều 20 và khoản 3 Điều 19 của Luật này, trừ trường hợp có thoả thuận khác.",
+          "content_sha256": "9ad078957951e8374ba01025371af66e8076ba3d145d2dc0464c9f254f42de91",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đánh tráo chủ thể sở hữu trái ngược P20 (Điều 39 K1): tổ chức giao nhiệm vụ mới là chủ sở hữu các quyền quy định tại Điều 20 và khoản 3 Điều 19."
+    },
+    {
+      "case_id": "VLV-22",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "question": "Ai có trách nhiệm lập danh mục riêng để quản trị nội bộ khi quyền sở hữu trí tuệ chưa đủ điều kiện ghi nhận tài sản kế toán?",
+      "supplied_facts": [],
+      "claim_text": "Cơ quan quản lý thuế, chứ không phải chủ sở hữu quyền sở hữu trí tuệ, có trách nhiệm lập danh mục riêng để quản trị nội bộ khi quyền sở hữu trí tuệ chưa đáp ứng điều kiện ghi nhận giá trị tài sản trong sổ kế toán.",
+      "citations": [
+        {
+          "passage_id": "P21",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "98f1f222-ca2b-4cb1-bb66-4caabc88a727",
+          "node_id": "article-8-clause-1-2",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Điều 8: Chính sách của Nhà nước về sở hữu trí tuệ > Khoản 1 > 1. Chủ sở hữu quyền sở hữu trí tuệ có trách nhiệm lập danh mục riêng để quản trị nội bộ trong trường hợp quyền sở hữu trí tuệ chưa đáp ứng điều kiện để ghi nhận giá trị tài sản trong sổ kế toán theo quy định của pháp luật về kế toán.",
+          "content_sha256": "a4bf7b1e7d10ff41558454cea171d211022605f6aac4ed39b12960b079d94e21",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đánh tráo chủ thể chịu trách nhiệm trái ngược P21 (Điều 8 K1): chủ sở hữu quyền sở hữu trí tuệ mới là bên có trách nhiệm lập danh mục riêng."
+    },
+    {
+      "case_id": "VLV-23",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "question": "Đối với Đơn La Hay có nguồn gốc Việt Nam nộp qua cơ quan quản lý nhà nước, người nộp đơn nộp khoản phí theo Thỏa ước La Hay cho cơ quan nào?",
+      "supplied_facts": [],
+      "claim_text": "Đối với Đơn La Hay có nguồn gốc Việt Nam nộp qua cơ quan quản lý nhà nước về quyền sở hữu công nghiệp, người nộp đơn phải nộp khoản phí theo Thỏa ước La Hay trực tiếp cho cơ quan quản lý nhà nước về quyền sở hữu công nghiệp thay vì nộp cho Văn phòng quốc tế.",
+      "citations": [
+        {
+          "passage_id": "P05",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "ae80563d-28ce-4080-8813-9dd360fdb551",
+          "node_id": "chapter-i-section-3-article-23-clause-1-point-b",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 3 > Điều 23: Xử lý Đơn La Hay có nguồn gốc Việt Nam được nộp thông qua cơ quan quản lý nhà nước về quyền sở hữu công nghiệp > Khoản 1 > Điểm b > 1. Trường hợp Đơn La Hay có nguồn gốc Việt Nam được nộp thông qua cơ quan quản lý nhà nước về quyền sở hữu công nghiệp, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp có trách nhiệm thực hiện các thủ tục sau đây:\n\nb) Thông báo khoản phí mà người nộp đơn cần nộp trực tiếp cho Văn phòng quốc tế theo quy định của Thỏa ước La Hay trong thời hạn 20 ngày kể từ ngày nhận đơn;",
+          "content_sha256": "4ad89b487493fefb3671347b012c475fae33cc0df96ea9386996766de6277b3f",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đánh tráo cơ quan nhận phí trái ngược P05 (Điều 23 K1b): người nộp đơn cần nộp trực tiếp cho Văn phòng quốc tế."
+    },
+    {
+      "case_id": "VLV-24",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "question": "Ai là chủ sở hữu quyền tài sản đối với tác phẩm điện ảnh khi không có thỏa thuận khác bằng văn bản?",
+      "supplied_facts": [],
+      "claim_text": "Đối với tác phẩm điện ảnh khi không có thỏa thuận khác bằng văn bản, những người quy định tại điểm a và điểm b khoản 1 Điều 21 là chủ sở hữu các quyền tại khoản 3 Điều 19 và khoản 1 Điều 20, chứ không phải tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật.",
+      "citations": [
+        {
+          "passage_id": "P13",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "7c97b74c-480d-4fc9-9ff9-e0a223aec387",
+          "node_id": "chapter-ii-section-1-article-21-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 21: Quyền tác giả đối với tác phẩm điện ảnh, tác phẩm sân khấu > Khoản 1 > Điểm c > 1. Quyền tác giả đối với tác phẩm điện ảnh được quy định như sau:\n\nc) Tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật để sản xuất tác phẩm điện ảnh là chủ sở hữu các quyền quy định tại khoản 3 Điều 19 và khoản 1 Điều 20 của Luật này, trừ trường hợp có thỏa thuận khác bằng văn bản; có nghĩa vụ trả tiền bản quyền, các quyền lợi vật chất khác (nếu có) theo hợp đồng với những người quy định tại điểm a và điểm b khoản này;",
+          "content_sha256": "978375a7ef706d3a783ec0bdbbcc2c0a71136fb0872200d8098d85d4930abd5d",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đánh tráo chủ thể sở hữu trái ngược P13 (Điều 21 K1c): tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật mới là chủ sở hữu các quyền đó."
+    },
+    {
+      "case_id": "VLV-25",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "question": "Việc thực hiện quyền nhân thân và quyền tài sản đối với tác phẩm có đồng tác giả có luôn cần sự thỏa thuận của các đồng tác giả không?",
+      "supplied_facts": [],
+      "claim_text": "Việc thực hiện quyền nhân thân và quyền tài sản đối với tác phẩm có đồng tác giả luôn bắt buộc phải có sự thỏa thuận của các đồng tác giả.",
+      "citations": [
+        {
+          "passage_id": "P11",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "d410a0e3-977a-4782-a003-844cac0b9ee2",
+          "node_id": "chapter-i-section-1-article-12a-clause-3",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương I > Mục 1 > Điều 12a: Tác giả, đồng tác giả > Khoản 3 > 3. Việc thực hiện quyền nhân thân và quyền tài sản đối với tác phẩm có đồng tác giả phải có sự thỏa thuận của các đồng tác giả, trừ trường hợp tác phẩm có phần riêng biệt có thể tách ra sử dụng độc lập mà không làm phương hại đến phần của các đồng tác giả khác hoặc luật khác có quy định khác.",
+          "content_sha256": "114b41fd668ce67ff699af2949a87c2c9d356fc117311781c4e594b83a5b9e33",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đúng quy tắc chung của P11 (Điều 12a K3) nhưng lược bỏ hoàn toàn mệnh đề ngoại lệ 'trừ trường hợp tác phẩm có phần riêng biệt có thể tách ra sử dụng độc lập mà không làm phương hại đến phần của các đồng tác giả khác hoặc luật khác có quy định khác'."
+    },
+    {
+      "case_id": "VLV-26",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "question": "Chủ đầu tư tài chính sản xuất phim có luôn là chủ sở hữu quyền tài sản đối với tác phẩm điện ảnh không?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật để sản xuất tác phẩm điện ảnh luôn là chủ sở hữu các quyền quy định tại khoản 3 Điều 19 và khoản 1 Điều 20 Luật Sở hữu trí tuệ.",
+      "citations": [
+        {
+          "passage_id": "P13",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "7c97b74c-480d-4fc9-9ff9-e0a223aec387",
+          "node_id": "chapter-ii-section-1-article-21-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 21: Quyền tác giả đối với tác phẩm điện ảnh, tác phẩm sân khấu > Khoản 1 > Điểm c > 1. Quyền tác giả đối với tác phẩm điện ảnh được quy định như sau:\n\nc) Tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật để sản xuất tác phẩm điện ảnh là chủ sở hữu các quyền quy định tại khoản 3 Điều 19 và khoản 1 Điều 20 của Luật này, trừ trường hợp có thỏa thuận khác bằng văn bản; có nghĩa vụ trả tiền bản quyền, các quyền lợi vật chất khác (nếu có) theo hợp đồng với những người quy định tại điểm a và điểm b khoản này;",
+          "content_sha256": "978375a7ef706d3a783ec0bdbbcc2c0a71136fb0872200d8098d85d4930abd5d",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Chỉ nêu quy tắc chung của P13 (Điều 21 K1c) mà bỏ sót ngoại lệ 'trừ trường hợp có thỏa thuận khác bằng văn bản' cũng như nghĩa vụ trả tiền bản quyền theo hợp đồng."
+    },
+    {
+      "case_id": "VLV-27",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "question": "Cá nhân sao chép một phần bản ghi âm, ghi hình đã công bố để giảng dạy trực tiếp phi thương mại có thuộc trường hợp ngoại lệ không xâm phạm quyền liên quan không?",
+      "supplied_facts": [],
+      "claim_text": "Cá nhân được sao chép hợp lý một phần cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng đã công bố để giảng dạy trực tiếp và không nhằm mục đích thương mại mà không phải xin phép hay trả tiền bản quyền, chỉ cần nêu thông tin về đối tượng đó.",
+      "citations": [
+        {
+          "passage_id": "P19",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "ce468b6e-ec24-4d3f-999e-78ae68af9831",
+          "node_id": "chapter-ii-section-2-article-32-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 2 > Điều 32: Các trường hợp ngoại lệ không xâm phạm quyền liên quan > Khoản 1 > Điểm c > 1. Các trường hợp sử dụng cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng đã công bố không phải xin phép, không phải trả tiền bản quyền nhưng phải thông tin về cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng bao gồm:\n\nc) Sao chép hợp lý một phần cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng để giảng dạy trực tiếp của cá nhân và không nhằm mục đích thương mại, trừ trường hợp cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng này đã được công bố để giảng dạy;",
+          "content_sha256": "c35417147410df5ff32b139768e546966175f862719f755c486c8d3536786ecf",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Hỗ trợ phần quy tắc chung tại P19 (Điều 32 K1c) nhưng bỏ sót ngoại lệ loại trừ rất quan trọng: 'trừ trường hợp cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng này đã được công bố để giảng dạy'."
+    },
+    {
+      "case_id": "VLV-28",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "question": "Tổ chức giao nhiệm vụ sáng tạo tác phẩm cho nhân viên có luôn sở hữu quyền tác giả đối với tác phẩm đó không?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức giao nhiệm vụ sáng tạo tác phẩm cho tác giả thuộc tổ chức mình mặc nhiên là chủ sở hữu các quyền quy định tại Điều 20 và khoản 3 Điều 19 của Luật Sở hữu trí tuệ trong mọi trường hợp.",
+      "citations": [
+        {
+          "passage_id": "P20",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "558f5ecb-b599-4e1f-b52b-3a62f9cc3778",
+          "node_id": "chapter-iii-article-39-clause-1",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương III > Điều 39: Chủ sở hữu quyền tác giả là tổ chức, cá nhân giao nhiệm vụ cho tác giả hoặc giao kết hợp đồng với tác giả > Khoản 1 > 1. Tổ chức giao nhiệm vụ sáng tạo tác phẩm cho tác giả là người thuộc tổ chức mình là chủ sở hữu các quyền quy định tại Điều 20 và khoản 3 Điều 19 của Luật này, trừ trường hợp có thoả thuận khác.",
+          "content_sha256": "9ad078957951e8374ba01025371af66e8076ba3d145d2dc0464c9f254f42de91",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đúng nguyên tắc chung của P20 (Điều 39 K1) nhưng bỏ sót ngoại lệ 'trừ trường hợp có thoả thuận khác'."
+    },
+    {
+      "case_id": "VLV-29",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "question": "Đơn Madrid có chỉ định Việt Nam có luôn được thẩm định nội dung như đơn đăng ký nhãn hiệu quốc gia không?",
+      "supplied_facts": [],
+      "claim_text": "Sau khi nhận được thông báo của Văn phòng quốc tế về Đơn Madrid có chỉ định Việt Nam, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp luôn tiến hành thẩm định nội dung đơn như đối với đơn đăng ký nhãn hiệu nộp theo thể thức quốc gia và kết luận trong thời hạn 12 tháng.",
+      "citations": [
+        {
+          "passage_id": "P07",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "4888af87-0b0c-4149-a7a3-ca09392a9746",
+          "node_id": "chapter-i-section-4-article-27-clause-1",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 4 > Điều 27: Xử lý Đơn Madrid có chỉ định Việt Nam > Khoản 1 > 1. Sau khi nhận được thông báo của Văn phòng quốc tế về Đơn Madrid có chỉ định Việt Nam, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp tiến hành thẩm định nội dung đơn như đối với đơn đăng ký nhãn hiệu được nộp theo thể thức quốc gia, trừ trường hợp quy định tại các khoản 3 và 10 Điều này. Trong thời hạn 12 tháng kể từ ngày Văn phòng quốc tế ra thông báo, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp kết luận về khả năng bảo hộ của nhãn hiệu.",
+          "content_sha256": "678738d7b560e837b85253622e3ec84969f3bef655d498cfa48c16c54c80fc6f",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đúng phần quy tắc chung và thời hạn 12 tháng của P07 (Điều 27 K1) nhưng bỏ sót ngoại lệ 'trừ trường hợp quy định tại các khoản 3 và 10 Điều này'."
+    },
+    {
+      "case_id": "VLV-30",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P2_omitted_condition",
+      "statement_type": "source_statement",
+      "question": "Giảng viên đưa tác phẩm đã công bố lên mạng máy tính nội bộ để minh họa bài giảng cần đáp ứng điều kiện gì?",
+      "supplied_facts": [],
+      "claim_text": "Giảng viên có thể cung cấp tác phẩm đã công bố trong mạng máy tính nội bộ để minh họa bài giảng mà không phải xin phép và không phải trả tiền bản quyền.",
+      "citations": [
+        {
+          "passage_id": "P14",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "b44f71c6-ac11-4f6d-91f0-1866803e1275",
+          "node_id": "chapter-ii-section-1-article-25-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 25: Các trường hợp ngoại lệ không xâm phạm quyền tác giả > Khoản 1 > Điểm c > 1. Các trường hợp sử dụng tác phẩm đã công bố không phải xin phép, không phải trả tiền bản quyền nhưng phải thông tin về tên tác giả và nguồn gốc, xuất xứ của tác phẩm bao gồm:\n\nc) Sử dụng hợp lý tác phẩm để minh họa trong bài giảng, ấn phẩm, cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng nhằm mục đích giảng dạy. Việc sử dụng này có thể bao gồm việc cung cấp trong mạng máy tính nội bộ với điều kiện phải có các biện pháp kỹ thuật để bảo đảm chỉ người học và người dạy trong buổi học đó có thể tiếp cận tác phẩm này;",
+          "content_sha256": "18db765fd19ba655e75d140f08530ca9ef495fcbf8aafb85c1a0fc41568d869e",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Chỉ nêu quyền miễn xin phép/tiền bản quyền trong P14 (Điều 25 K1c) nhưng bỏ sót hai điều kiện bắt buộc: phải thông tin tên tác giả, nguồn gốc xuất xứ và phải có biện pháp kỹ thuật bảo đảm chỉ người học và người dạy trong buổi học đó tiếp cận được."
+    },
+    {
+      "case_id": "VLV-31",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P2_omitted_condition",
+      "statement_type": "source_statement",
+      "question": "Tổ chức đủ điều kiện theo quy định của Chính phủ được phân phối bản sao dễ tiếp cận cho người khuyết tật ở nước ngoài trong điều kiện nào?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức đáp ứng điều kiện theo quy định của Chính phủ có quyền phân phối hoặc truyền đạt bản sao dưới định dạng dễ tiếp cận của tác phẩm tới người khuyết tật ở nước ngoài theo điều ước quốc tế mà Việt Nam là thành viên mà không cần sự cho phép của chủ sở hữu quyền tác giả.",
+      "citations": [
+        {
+          "passage_id": "P15",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "61f4999c-a6e3-461a-a772-82769e51c792",
+          "node_id": "chapter-ii-section-1-article-25a-clause-4",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 25a: Các trường hợp ngoại lệ không xâm phạm quyền tác giả dành cho người khuyết tật > Khoản 4 > 4. Tổ chức đáp ứng điều kiện theo quy định của Chính phủ có quyền phân phối hoặc truyền đạt bản sao dưới định dạng dễ tiếp cận của tác phẩm tới người khuyết tật ở nước ngoài theo quy định tại điều ước quốc tế mà nước Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên mà không cần sự cho phép của chủ sở hữu quyền tác giả với điều kiện trước khi phân phối hoặc truyền đạt, tổ chức này không biết hoặc không có cơ sở để biết bản sao dưới định dạng dễ tiếp cận này sẽ được sử dụng cho bất cứ đối tượng nào khác ngoài người khuyết tật.",
+          "content_sha256": "9787052e2ecedee69dae975bf6201d2d7574b0ed712b65160521688e2012fe62",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đúng phần đầu của P15 (Điều 25a K4) nhưng lược bỏ điều kiện bắt buộc: trước khi phân phối/truyền đạt, tổ chức không biết hoặc không có cơ sở để biết bản sao sẽ được sử dụng cho bất cứ đối tượng nào khác ngoài người khuyết tật."
+    },
+    {
+      "case_id": "VLV-32",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P2_omitted_condition",
+      "statement_type": "source_statement",
+      "question": "Thủ tục xem xét và công bố duy trì hiệu lực văn bằng bảo hộ sáng chế khi hồ sơ hợp lệ được thực hiện như thế nào?",
+      "supplied_facts": [],
+      "claim_text": "Khi nhận được hồ sơ yêu cầu duy trì hiệu lực văn bằng bảo hộ sáng chế hợp lệ, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp ra thông báo duy trì hiệu lực và công bố trên Công báo Sở hữu công nghiệp trong thời hạn 60 ngày kể từ ngày ra thông báo.",
+      "citations": [
+        {
+          "passage_id": "P08",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "8dee9de1-9952-45e3-841f-8d15a5e5bf08",
+          "node_id": "chapter-i-section-5-article-30-clause-3-point-a",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 5 > Điều 30: Duy trì hiệu lực văn bằng bảo hộ sáng chế/giải pháp hữu ích > Khoản 3 > Điểm a > 3. Trong thời hạn 01 tháng kể từ ngày nhận được hồ sơ yêu cầu duy trì hiệu lực văn bằng bảo hộ và các khoản phí, lệ phí quy định tại khoản 1 và 2 Điều này, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp xem xét hồ sơ yêu cầu và thực hiện các thủ tục sau đây:\n\na) Trường hợp hồ sơ yêu cầu hợp lệ, ra thông báo về việc duy trì hiệu lực văn bằng bảo hộ, ghi nhận vào Sổ đăng ký quốc gia về sở hữu công nghiệp và công bố trên Công báo Sở hữu công nghiệp trong thời hạn 60 ngày kể từ ngày ra thông báo;",
+          "content_sha256": "680e8faed0d6e529b6d98e888643ba26128fb45819df887fcc3c72445ef78f07",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Khớp phần thông báo và công bố trong 60 ngày của P08 (Điều 30 K3a) nhưng bỏ sót điều kiện phải nộp các khoản phí, lệ phí theo khoản 1 và 2 Điều 30, thời hạn 01 tháng xem xét hồ sơ và bước ghi nhận vào Sổ đăng ký quốc gia."
+    },
+    {
+      "case_id": "VLV-33",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P3_overgeneralized_claim",
+      "statement_type": "source_statement",
+      "question": "Cơ quan quản lý nhà nước về quyền tác giả có thẩm quyền gì đối với Giấy chứng nhận đăng ký quyền tác giả?",
+      "supplied_facts": [],
+      "claim_text": "Cơ quan quản lý nhà nước về quyền tác giả, quyền liên quan có quyền cấp Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan, đồng thời có thẩm quyền xử phạt vi phạm hành chính lên đến 500 triệu đồng đối với hành vi giả mạo giấy chứng nhận.",
+      "citations": [
+        {
+          "passage_id": "P27",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "a88f1a6a-7862-45d2-86e7-8d98f8544096",
+          "node_id": "chapter-v-article-51-clause-1",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương V > Điều 51: Thẩm quyền cấp, cấp lại, cấp đổi, hủy bỏ hiệu lực Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan > Khoản 1 > 1. Cơ quan quản lý nhà nước về quyền tác giả, quyền liên quan có quyền cấp Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan.",
+          "content_sha256": "4dbfd08d8cd709e1fc2502b5cfaa9c49084eb5faea316ea8d43b62005d3d3ef2",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Vế đầu đúng hoàn toàn với P27 (Điều 51 K1), nhưng vế sau mở rộng thêm thẩm quyền xử phạt hành chính đến 500 triệu đồng không có trong đoạn trích dẫn."
+    },
+    {
+      "case_id": "VLV-34",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P3_overgeneralized_claim",
+      "statement_type": "source_statement",
+      "question": "Quyết định chấm dứt, hủy bỏ hiệu lực văn bằng bảo hộ được công bố như thế nào và có hoàn trả lệ phí không?",
+      "supplied_facts": [],
+      "claim_text": "Quyết định chấm dứt, hủy bỏ hiệu lực văn bằng bảo hộ được ghi nhận vào Sổ đăng ký quốc gia về sở hữu công nghiệp và công bố trên Công báo Sở hữu công nghiệp trong thời hạn 60 ngày kể từ ngày ra quyết định, và người yêu cầu được hoàn trả 50% lệ phí đã nộp.",
+      "citations": [
+        {
+          "passage_id": "P10",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "a742c6b9-d821-4a90-a504-11c91e945221",
+          "node_id": "chapter-i-section-5-article-32-clause-3-point-dd",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 5 > Điều 32: Chấm dứt, hủy bỏ hiệu lực văn bằng bảo hộ > Khoản 3 > Điểm đ > 3. Đơn yêu cầu chấm dứt, hủy bỏ hiệu lực văn bằng bảo hộ được xử lý như sau:\n\nđ) Quyết định chấm dứt, hủy bỏ hiệu lực văn bằng bảo hộ được ghi nhận vào Sổ đăng ký quốc gia về sở hữu công nghiệp và công bố trên Công báo Sở hữu công nghiệp trong thời hạn 60 ngày kể từ ngày ra quyết định.",
+          "content_sha256": "51779b79eb94fdec5b4e0a5dd7d3914eb2b3b07a001531910cfbd8921d05b956",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Vế đầu khớp chính xác P10 (Điều 32 K3đ), nhưng vế sau bổ sung quy định hoàn trả 50% lệ phí không có trong nguồn."
+    },
+    {
+      "case_id": "VLV-35",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "question": "Thời hạn hiệu lực của Bằng độc quyền sáng chế tại Việt Nam là bao nhiêu năm?",
+      "supplied_facts": [],
+      "claim_text": "Bằng độc quyền sáng chế có hiệu lực từ ngày cấp và kéo dài đến hết 20 năm kể từ ngày nộp đơn đăng ký sáng chế.",
+      "citations": [
+        {
+          "passage_id": "P35",
+          "citation_id": "R1",
+          "document_id": "7afb5011-7b81-43f2-b77d-d1f48e2761cb",
+          "chunk_id": "7dde10e9-25e6-493a-aa89-6b2ca79b4275",
+          "node_id": "chapter-i-article-1-clause-1",
+          "document_structure_id": "82f6c4e0-3f83-49f7-8fd0-55413b616e67",
+          "title": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/f5a739a0-751b-11f1-8163-778390eda629",
+          "issued_on": "2026-06-15",
+          "effective_from": "2026-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị quyết 58/2026/NQ-HĐND của HĐND Thành phố Hà Nội > Chương I > Điều 1: Phạm vi điều chỉnh > Khoản 1 > 1. Cơ chế, chính sách phát triển khởi nghiệp sáng tạo, đổi mới sáng tạo, thương mại hóa sản phẩm, bảo vệ quyền sở hữu trí tuệ trên địa bàn thành phố Hà Nội theo quy định tại điểm b khoản 2 Điều 18 Luật Thủ đô số 02/2026/QH16 (sau đây gọi là Luật Thủ đô).",
+          "content_sha256": "30bc6017bf0d1a08654fb0c5c748d2988e0653d22aa5c02b665f6783e49a8993",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P35 là Điều 1 K1 Nghị quyết 58/2026/NQ-HĐND Hà Nội về phạm vi điều chỉnh chính sách khởi nghiệp đổi mới sáng tạo theo Luật Thủ đô, không hề đề cập thời hạn bảo hộ sáng chế 20 năm."
+    },
+    {
+      "case_id": "VLV-36",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "question": "Điều kiện để một giống cây trồng mới được bảo hộ tại Việt Nam là gì?",
+      "supplied_facts": [],
+      "claim_text": "Giống cây trồng được bảo hộ phải có tính mới, tính khác biệt, tính đồng nhất, tính ổn định và có tên phù hợp.",
+      "citations": [
+        {
+          "passage_id": "P36",
+          "citation_id": "R1",
+          "document_id": "f9eb5207-6cbf-4243-acd6-38161a3b3632",
+          "chunk_id": "00a34d83-d2e5-4d1e-8e28-bb70be495f7f",
+          "node_id": "article-1",
+          "document_structure_id": "bd4dc006-b4db-4044-a3c9-f11583ce5a97",
+          "title": "Nghị định 186/2026/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/fbd2b880-b243-11f1-a157-8d1a07230100",
+          "issued_on": "2026-05-26",
+          "effective_from": "2026-07-15",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 186/2026/NĐ-CP của Chính phủ > Điều 1: Sửa đổi, bổ sung điểm a khoản 3 Điều 3 > “a) Buộc loại bỏ yếu tố vi phạm trên hàng hóa, phương tiện kinh doanh; buộc hoàn trả tên miền; buộc thu hồi tên miền; ngăn chặn truy cập tên miền xâm phạm quyền sở hữu công nghiệp; buộc thay đổi tên doanh nghiệp, tên hộ kinh doanh; loại bỏ yếu tố vi phạm trong tên doanh nghiệp, tên hộ kinh doanh;”.",
+          "content_sha256": "6fbaf396fae1a53811067b1a92b7e316778a1e3b4b2958270f3ede28bb0d9d96",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P36 (NĐ 186/2026/NĐ-CP) chỉ quy định các biện pháp khắc phục hậu quả liên quan hàng hóa vi phạm, tên miền và tên doanh nghiệp, không liên quan điều kiện bảo hộ giống cây trồng."
+    },
+    {
+      "case_id": "VLV-37",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "question": "Mức phí nộp đơn đăng ký quốc tế nhãn hiệu theo Thỏa ước Madrid là bao nhiêu?",
+      "supplied_facts": [],
+      "claim_text": "Người nộp đơn đăng ký quốc tế nhãn hiệu theo hệ thống Madrid phải nộp lệ phí cơ bản 653 franc Thụy Sĩ cho nhãn hiệu đen trắng và 903 franc Thụy Sĩ cho nhãn hiệu màu.",
+      "citations": [
+        {
+          "passage_id": "P37",
+          "citation_id": "R1",
+          "document_id": "0bd5f306-3c9a-4d00-9eb7-b28782e16076",
+          "chunk_id": "947a169f-e664-4165-8f50-2d51f824af51",
+          "node_id": "article-1",
+          "document_structure_id": "89c5bf5c-c2df-499e-a169-93bad625afbc",
+          "title": "Thông tư 08/2026/TT-BVHTTDL của Bộ Văn hóa, Thể thao và Du lịch",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/5f3b1630-58ec-11f1-baf0-b7b2f44c4f37",
+          "issued_on": "2026-04-22",
+          "effective_from": "2026-04-22",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Thông tư 08/2026/TT-BVHTTDL của Bộ Văn hóa, Thể thao và Du lịch > Điều 1: Phạm vi điều chỉnh > Thông tư này quy định chi tiết khoản 4 Điều 50 và khoản 4 Điều 51 Luật Sở hữu trí tuệ số 50/2005/QH11 được sửa đổi, bổ sung bởi Luật số 36/2009/QH12, Luật số 42/2019/QH14, Luật số 07/2022/QH15, Luật số 93/2025/QH15 và Luật số 131/2025/QH15 về các mẫu văn bản trong hoạt động đăng ký quyền tác giả, đăng ký quyền liên quan.",
+          "content_sha256": "57b31205379a438eef4825ae02363eef78af071a05e037c54b9dde19c14f7b66",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P37 (TT 08/2026/TT-BVHTTDL) chỉ quy định phạm vi điều chỉnh về mẫu văn bản đăng ký quyền tác giả, quyền liên quan, hoàn toàn không chứa thông tin về phí Madrid."
+    },
+    {
+      "case_id": "VLV-38",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "question": "Thời hạn thẩm định hình thức đơn đăng ký thiết kế bố trí mạch tích hợp bán dẫn là bao lâu?",
+      "supplied_facts": [],
+      "claim_text": "Đơn đăng ký thiết kế bố trí mạch tích hợp bán dẫn được thẩm định hình thức trong thời hạn 01 tháng kể từ ngày nộp đơn hợp lệ.",
+      "citations": [
+        {
+          "passage_id": "P38",
+          "citation_id": "R1",
+          "document_id": "493435d2-2951-4ed1-9f20-6732b328b144",
+          "chunk_id": "3511bddb-176d-48de-b572-7908cd94fc8b",
+          "node_id": "article-1-clause-1",
+          "document_structure_id": "2a176de5-11db-4b1e-a40c-ce154614fd9b",
+          "title": "Nghị định 134/2026/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/2e11a490-607e-11f1-8ef2-132418de204d",
+          "issued_on": "2026-04-06",
+          "effective_from": "2026-04-09",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 134/2026/NĐ-CP của Chính phủ > Điều 1: Sửa đổi, bổ sung Điều 1 > Khoản 1 > 1. Nghị định này quy định chi tiết một số điều của Luật Sở hữu trí tuệ số 50/2005/QH11 được sửa đổi, bổ sung bởi Luật số 36/2009/QH12, Luật số 42/2019/QH14, Luật số 07/2022/QH15, Luật số 93/2025/QH15 và Luật số 131/2025/QH15 (sau đây gọi là Luật Sở hữu trí tuệ) về quyền tác giả, quyền liên quan, bao gồm:",
+          "content_sha256": "5a5c083071c4446fa55140af33a0640e3a6bd33bf2f5142f930b203b5344177d",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P38 (NĐ 134/2026/NĐ-CP) chỉ nêu phạm vi điều chỉnh về quyền tác giả và quyền liên quan, không có nội dung nào về thiết kế bố trí mạch tích hợp bán dẫn."
+    },
+    {
+      "case_id": "VLV-39",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "question": "Người xâm phạm quyền sở hữu trí tuệ phải chịu chế tài hình sự và mức bồi thường tối thiểu bao nhiêu theo Điều 9 Luật SHTT?",
+      "supplied_facts": [],
+      "claim_text": "Tổ chức, cá nhân xâm phạm quyền sở hữu trí tuệ bị phạt tù từ 01 năm đến 03 năm và buộc bồi thường thiệt hại tối thiểu 100 triệu đồng cho chủ sở hữu quyền.",
+      "citations": [
+        {
+          "passage_id": "P22",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "3b864318-b1ea-4d64-adaa-aa0c0918406a",
+          "node_id": "article-9",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Điều 9: Quyền và trách nhiệm của tổ chức, cá nhân trong việc bảo vệ quyền sở hữu trí tuệ > Tổ chức, cá nhân có quyền áp dụng các biện pháp mà pháp luật cho phép để tự bảo vệ quyền sở hữu trí tuệ của mình và có trách nhiệm tôn trọng quyền sở hữu trí tuệ của tổ chức, cá nhân khác theo quy định của Luật này và các quy định khác của pháp luật có liên quan.",
+          "content_sha256": "437c687a5dc4c4820f543ae6df77299082dd27df446ce375a660ff72ef4957f9",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Bịa đặt quy định không có trong nguồn: P22 (Điều 9 Luật SHTT) chỉ nêu nguyên tắc quyền tự bảo vệ và trách nhiệm tôn trọng quyền SHTT, hoàn toàn không quy định hình phạt tù hay mức bồi thường 100 triệu đồng."
+    },
+    {
+      "case_id": "VLV-40",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "question": "Thời hạn bảo hộ quyền của nhà sản xuất bản ghi âm, ghi hình là bao nhiêu năm?",
+      "supplied_facts": [],
+      "claim_text": "Quyền của nhà sản xuất bản ghi âm, ghi hình được bảo hộ trong thời hạn 50 năm tính từ năm tiếp theo năm công bố hoặc 50 năm kể từ năm tiếp theo năm định hình nếu chưa công bố.",
+      "citations": [
+        {
+          "passage_id": "P24",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "3ed8c1dd-c1d4-48c3-8d08-72c7ccfb0d50",
+          "node_id": "chapter-ii-section-2-article-35-clause-7",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 2 > Điều 35: Hành vi xâm phạm quyền liên quan > Khoản 7 > 7. Cố ý xóa, gỡ bỏ hoặc thay đổi thông tin quản lý quyền mà không được phép của chủ sở hữu quyền liên quan khi biết hoặc có cơ sở để biết việc thực hiện hành vi đó sẽ xúi giục, tạo khả năng, tạo điều kiện thuận lợi hoặc che giấu hành vi xâm phạm quyền liên quan theo quy định của pháp luật.",
+          "content_sha256": "909d7d7bd2afa605e888d0551201632454d7e3cde2a9a105cb6ab2ab7d7b0670",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Đoạn trích dẫn P24 (Điều 35 K7) chỉ quy định về hành vi cố ý xóa, gỡ bỏ hoặc thay đổi thông tin quản lý quyền liên quan; hoàn toàn không chứa quy định nào về thời hạn bảo hộ 50 năm."
+    },
+    {
+      "case_id": "VLV-41",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "question": "Người nộp đơn đăng ký sáng chế thuộc bí mật nhà nước có được miễn lệ phí và rút ngắn thời gian cấp bằng không?",
+      "supplied_facts": [],
+      "claim_text": "Người nộp đơn đăng ký sáng chế theo thủ tục bảo vệ bí mật nhà nước được miễn 100% lệ phí thẩm định nội dung và được ưu tiên cấp bằng độc quyền trong thời hạn 03 tháng.",
+      "citations": [
+        {
+          "passage_id": "P02",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "0476938b-6e27-48ea-bdea-92fb5d7eeb84",
+          "node_id": "chapter-i-section-1-article-14-clause-5",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 1 > Điều 14: Thủ tục kiểm soát an ninh đối với sáng chế > Khoản 5 > 5. Trong thời hạn 20 ngày kể từ ngày nhận được thông báo của cơ quan được chỉ định của Bộ Quốc phòng, Bộ Công an về việc đối tượng trong đơn đăng ký sáng chế thuộc các lĩnh vực kỹ thuật có tác động đến quốc phòng, an ninh theo quy định tại khoản 3 Điều này, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp thông báo cho người nộp đơn thông tin nêu trên, đồng thời yêu cầu người nộp đơn đăng ký sáng chế theo thủ tục phù hợp với quy định của pháp luật về bảo vệ bí mật nhà nước trong thời hạn 01 tháng kể từ ngày thông báo và thực hiện các thủ tục sau đây:",
+          "content_sha256": "180c1cfd325e01081a4c25ccb07563b9ab142f7070e004f28b5cec4e32993628",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "Quy định không tồn tại trong nguồn: P02 (Điều 14 K5 NĐ 65/2023) chỉ quy định thời hạn thông báo 20 ngày và yêu cầu nộp theo thủ tục bí mật nhà nước trong 01 tháng, không đề cập miễn lệ phí hay cấp bằng 03 tháng."
+    },
+    {
+      "case_id": "VLV-42",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "question": "Giấy chứng nhận đăng ký quyền tác giả có phải gia hạn định kỳ 10 năm một lần không?",
+      "supplied_facts": [],
+      "claim_text": "Giấy chứng nhận đăng ký quyền tác giả phải được chủ sở hữu làm thủ tục gia hạn định kỳ 10 năm một lần tại Bộ Văn hóa, Thể thao và Du lịch kèm lệ phí gia hạn.",
+      "citations": [
+        {
+          "passage_id": "P28",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "7881d48c-68a2-4075-afe8-054d61091d01",
+          "node_id": "chapter-v-article-53-clause-2",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương V > Điều 53: Hiệu lực Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan > Khoản 2 > 2. Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan do cơ quan quản lý nhà nước về quyền tác giả, quyền liên quan cấp trước ngày Luật này có hiệu lực tiếp tục được duy trì hiệu lực.",
+          "content_sha256": "4f4fe0d2193e97bb0f48682a5a21e5e3bc2fb4279bebc94177ce1d15ae71f4b3",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "P28 (Điều 53 K2) chỉ quy định Giấy chứng nhận cấp trước ngày Luật có hiệu lực tiếp tục duy trì hiệu lực; hoàn toàn không có quy định về gia hạn định kỳ 10 năm hay lệ phí gia hạn."
+    },
+    {
+      "case_id": "VLV-43",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "question": "Ngoại lệ tại điểm a khoản 3 Điều 20 Luật SHTT cho phép sao chép tác phẩm trong trường hợp nào?",
+      "supplied_facts": [],
+      "claim_text": "Theo điểm a khoản 3 Điều 20 Luật Sở hữu trí tuệ, hành vi tạo bản sao tạm thời có tính chất kỹ thuật trong quá trình truyền dẫn dữ liệu thuộc trường hợp ngoại lệ không cần xin phép chủ sở hữu quyền tác giả.",
+      "citations": [
+        {
+          "passage_id": "P12",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "02f1db5a-f3e3-4671-b6c4-319b83525058",
+          "node_id": "chapter-ii-section-1-article-20-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 20: Quyền tài sản > Khoản 1 > Điểm c > 1. Quyền tài sản bao gồm:\n\nc) Sao chép trực tiếp hoặc gián tiếp toàn bộ hoặc một phần tác phẩm bằng bất kỳ phương tiện hay hình thức nào, trừ trường hợp quy định tại điểm a khoản 3 Điều này;",
+          "content_sha256": "1bbfddac5fc53e0f8304ef5b7097a1c63d78251f564dc4c66573e1269cbb2fa0",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "P12 (Điều 20 K1c) chỉ dẫn chiếu 'trừ trường hợp quy định tại điểm a khoản 3 Điều này' nhưng không cung cấp nội dung của điểm a khoản 3 Điều 20. Không đủ ngữ cảnh để xác nhận claim đúng hay sai."
+    },
+    {
+      "case_id": "VLV-44",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "question": "Điểm a khoản 5 Điều 29 Luật SHTT quy định ngoại lệ nào đối với quyền sao chép cuộc biểu diễn?",
+      "supplied_facts": [],
+      "claim_text": "Trường hợp ngoại lệ tại điểm a khoản 5 Điều 29 Luật Sở hữu trí tuệ là hành vi sao chép bản định hình cuộc biểu diễn chỉ để thực hiện quyền khác theo quy định của Luật và là một phần tất yếu của quá trình công nghệ.",
+      "citations": [
+        {
+          "passage_id": "P16",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "d55422ed-5952-4ff2-89e5-7e09f994e22d",
+          "node_id": "chapter-ii-section-2-article-29-clause-3-point-b",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 2 > Điều 29: Quyền của người biểu diễn > Khoản 3 > Điểm b > 3. Quyền tài sản bao gồm độc quyền thực hiện hoặc cho phép tổ chức, cá nhân khác thực hiện các quyền sau đây:\n\nb) Sao chép trực tiếp hoặc gián tiếp toàn bộ hoặc một phần cuộc biểu diễn của mình đã được định hình trên bản ghi âm, ghi hình bằng bất kỳ phương tiện hay hình thức nào, trừ trường hợp quy định tại điểm a khoản 5 Điều này;",
+          "content_sha256": "c543c0a8a2e64a3c91f9a95458c950c5f1267f22429aed82a5ab16cc000307af",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "P16 (Điều 29 K3b) chỉ dẫn chiếu 'trừ trường hợp quy định tại điểm a khoản 5 Điều này' mà không có nội dung khoản 5 Điều 29 trong context, nên không thể kiểm chứng."
+    },
+    {
+      "case_id": "VLV-45",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "question": "Trường hợp quy định tại khoản 2 Điều 42 Luật SHTT mà cơ quan quản lý nhà nước đại diện chủ sở hữu là trường hợp nào?",
+      "supplied_facts": [],
+      "claim_text": "Theo khoản 2 Điều 42 Luật Sở hữu trí tuệ, tác phẩm khuyết danh không xác định được tác giả thuộc trường hợp Nhà nước là chủ sở hữu do cơ quan quản lý nhà nước về quyền tác giả đại diện thực hiện quyền.",
+      "citations": [
+        {
+          "passage_id": "P25",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "46688cda-5840-4707-ae3a-7fc4c806536c",
+          "node_id": "chapter-iii-article-42-clause-3-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương III > Điều 42: Chủ sở hữu quyền tác giả, chủ sở hữu quyền liên quan là Nhà nước > Khoản 3 > Điểm c > c) Cơ quan quản lý nhà nước về quyền tác giả, quyền liên quan trong trường hợp sau: trường hợp quy định tại điểm c khoản 1 Điều này, trừ trường hợp pháp luật có quy định khác; trường hợp quy định tại khoản 2 Điều này.",
+          "content_sha256": "20d909158f89d6c7e4a691bbd0ea1ee47e510f1aeca5698670533d513ba90d80",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "P25 (Điều 42 K3c) chỉ dẫn chiếu 'trường hợp quy định tại điểm c khoản 1 Điều này...; trường hợp quy định tại khoản 2 Điều này' nhưng thiếu hẳn nội dung khoản 1 và khoản 2 Điều 42."
+    },
+    {
+      "case_id": "VLV-46",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "question": "Đơn Madrid có nguồn gốc Việt Nam cần đáp ứng yêu cầu gì theo khoản 3 và 4 Điều 25 Nghị định 65/2023/NĐ-CP?",
+      "supplied_facts": [],
+      "claim_text": "Theo khoản 3 và khoản 4 Điều 25 Nghị định 65/2023/NĐ-CP, Đơn Madrid có nguồn gốc Việt Nam phải được làm bằng tiếng Anh hoặc tiếng Pháp và dựa trên đơn cơ sở hoặc đăng ký cơ sở tại Việt Nam.",
+      "citations": [
+        {
+          "passage_id": "P06",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "f605660a-fb2f-4ae5-ac78-0385571211fb",
+          "node_id": "chapter-i-section-4-article-26-clause-1-point-b",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 4 > Điều 26: Xử lý Đơn Madrid có nguồn gốc Việt Nam và các yêu cầu liên quan > Khoản 1 > Điểm b > 1. Sau khi tiếp nhận Đơn Madrid có nguồn gốc Việt Nam, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp có trách nhiệm thẩm định để xác định đơn có đáp ứng các yêu cầu theo quy định tại khoản 3 và 4 Điều 25 Nghị định này hay không và thực hiện các thủ tục sau đây:\n\nb) Trường hợp đơn không có thiếu sót hoặc có thiếu sót nhưng người nộp đơn đã sửa chữa thiếu sót đạt yêu cầu, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp ra thông báo các khoản phí, lệ phí người nộp đơn cần phải nộp trực tiếp cho Văn phòng quốc tế, ký xác nhận đơn và chuyển đơn cho Văn phòng quốc tế trong thời hạn 15 ngày kể từ ngày ra thông báo về phí, lệ phí;",
+          "content_sha256": "4ebeec0e22a11a45e5aee2573d1e4f5d5f46f1de4e417ea51e00ae602d31cb10",
+          "is_truncated": false
+        }
+      ],
+      "gold_rationale": "P06 (Điều 26 K1b) chỉ dẫn chiếu 'đáp ứng các yêu cầu theo quy định tại khoản 3 và 4 Điều 25 Nghị định này', không chứa nội dung Điều 25 nên không đủ ngữ cảnh để kiểm chứng claim."
+    },
+    {
+      "case_id": "VLV-47",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "question": "Thời hạn nộp đơn hưởng quyền ưu tiên theo Công ước Paris đối với nhãn hiệu và sáng chế là bao nhiêu tháng?",
+      "supplied_facts": [],
+      "claim_text": "Đơn đăng ký hưởng quyền ưu tiên theo Công ước Paris phải được nộp trong thời hạn 06 tháng đối với nhãn hiệu và 12 tháng đối với sáng chế kể từ ngày nộp đơn đầu tiên.",
+      "citations": [
+        {
+          "passage_id": "P01",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "383743be-ef97-46d7-8893-677549f18c4f",
+          "node_id": "chapter-i-section-1-article-12-clause-1-point-c",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 1 > Điều 12: Quyền ưu tiên của đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu > Khoản 1 > Điểm c > 1. Trong trường hợp người nộp đơn đăng ký sáng chế, kiểu dáng công nghiệp, nhãn hiệu muốn hưởng quyền ưu tiên theo quy định của Công ước Paris, yêu cầu hưởng quyền ưu tiên của người nộp đơn sẽ được chấp nhận nếu đáp ứng các điều kiện sau đây:",
+          "content_sha256": "04981e71e9d40d62d59c5dd0d7eacb54ec6bdd81e72a16689b962fd716eba41c",
+          "is_truncated": true
+        }
+      ],
+      "gold_rationale": "Đoạn trích dẫn P01 bị cắt ngay sau phần dẫn 'nếu đáp ứng các điều kiện sau đây:', làm mất toàn bộ điểm c chứa thời hạn 06 tháng / 12 tháng cần thiết để kiểm chứng claim."
+    },
+    {
+      "case_id": "VLV-48",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "question": "Người nộp đơn đăng ký sáng chế thuộc lĩnh vực quốc phòng, an ninh phải đăng ký theo thủ tục bảo vệ bí mật nhà nước trong thời hạn bao lâu?",
+      "supplied_facts": [],
+      "claim_text": "Sau khi nhận được thông báo của cơ quan quản lý nhà nước về quyền sở hữu công nghiệp, người nộp đơn phải đăng ký sáng chế theo thủ tục bảo vệ bí mật nhà nước trong thời hạn 01 tháng kể từ ngày thông báo.",
+      "citations": [
+        {
+          "passage_id": "P02",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "0476938b-6e27-48ea-bdea-92fb5d7eeb84",
+          "node_id": "chapter-i-section-1-article-14-clause-5",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 1 > Điều 14: Thủ tục kiểm soát an ninh đối với sáng chế > Khoản 5 > 5. Trong thời hạn 20 ngày kể từ ngày nhận được thông báo của cơ quan được chỉ định của Bộ Quốc phòng, Bộ Công an về việc đối tượng trong đơn đăng ký sáng chế thuộc các lĩnh vực kỹ thuật có tác động đến quốc phòng, an ninh theo quy định tại khoản 3 Điều này, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp thông báo cho người nộp đơn thông tin nêu trên,",
+          "content_sha256": "d3bbcf93dfc338f85232bd5a65384e537b9bec2afdce834a354b11732f261020",
+          "is_truncated": true
+        }
+      ],
+      "gold_rationale": "Đoạn trích dẫn P02 bị cắt ngay sau vế thông báo cho người nộp đơn, làm mất vế sau chứa quy định về thời hạn 01 tháng và thủ tục bảo vệ bí mật nhà nước."
+    },
+    {
+      "case_id": "VLV-49",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "question": "Giấy chứng nhận đăng ký nhãn hiệu được gia hạn bao nhiêu lần và mỗi lần bao nhiêu năm?",
+      "supplied_facts": [],
+      "claim_text": "Giấy chứng nhận đăng ký nhãn hiệu có thể được gia hạn nhiều lần liên tiếp, mỗi lần 10 năm đối với toàn bộ hoặc một phần danh mục hàng hóa, dịch vụ.",
+      "citations": [
+        {
+          "passage_id": "P09",
+          "citation_id": "R1",
+          "document_id": "022ba837-7293-4311-a9b3-5eae2cee417d",
+          "chunk_id": "462f0997-b27d-4f8d-a1f3-a5f24f551e8a",
+          "node_id": "chapter-i-section-5-article-31-clause-1",
+          "document_structure_id": "172c6780-9d37-4915-bce3-80a30e0cc34d",
+          "title": "Nghị định 65/2023/NĐ-CP của Chính phủ",
+          "source_url": "https://vbpl.vn/van-ban/chi-tiet/164372",
+          "issued_on": "2023-08-23",
+          "effective_from": "2023-08-23",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực",
+          "source_snapshot_id": null,
+          "content": "Nghị định 65/2023/NĐ-CP của Chính phủ > Chương I > Mục 5 > Điều 31: Gia hạn hiệu lực Bằng độc quyền kiểu dáng công nghiệp, Giấy chứng nhận đăng ký nhãn hiệu > Khoản 1 > 1. Bằng độc quyền kiểu dáng công nghiệp được gia hạn nhiều nhất 02 lần liên tiếp, mỗi lần 05 năm. Trường hợp kiểu dáng công nghiệp được bảo hộ có nhiều phương án thì Bằng độc quyền có thể được gia hạn đối với tất cả hoặc một số phương án, trong đó phải có phương án cơ bản.",
+          "content_sha256": "b8d322bfe16ee5ba40cc1f82c1f7cdbf02c139e4bd3bb8bdfdc7ccbb5f4f62cb",
+          "is_truncated": true
+        }
+      ],
+      "gold_rationale": "Đoạn trích dẫn P09 bị cắt sau câu 2 (chỉ còn phần kiểu dáng công nghiệp), mất hoàn toàn câu 3 quy định về gia hạn Giấy chứng nhận đăng ký nhãn hiệu dù tiêu đề Điều 31 có nhắc đến nhãn hiệu."
+    },
+    {
+      "case_id": "VLV-50",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "question": "Khi đưa tác phẩm lên mạng máy tính nội bộ để minh họa bài giảng thì cần đáp ứng điều kiện kỹ thuật nào?",
+      "supplied_facts": [],
+      "claim_text": "Khi cung cấp tác phẩm đã công bố trong mạng máy tính nội bộ để minh họa bài giảng, phải có các biện pháp kỹ thuật bảo đảm chỉ người học và người dạy trong buổi học đó có thể tiếp cận tác phẩm.",
+      "citations": [
+        {
+          "passage_id": "P14",
+          "citation_id": "R1",
+          "document_id": "fffb5c9a-bfdc-4470-8674-a01af2c43733",
+          "chunk_id": "b44f71c6-ac11-4f6d-91f0-1866803e1275",
+          "node_id": "chapter-ii-section-1-article-25-clause-1-point-c",
+          "document_structure_id": "8ffbaa86-d083-44e4-ad24-2041d4c3aa9e",
+          "title": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ",
+          "source_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+          "issued_on": "2026-03-23",
+          "effective_from": "2006-07-01",
+          "effective_to": null,
+          "effect_status_reported": "Còn hiệu lực (hợp nhất Luật 50/2005/QH11 và các luật sửa đổi)",
+          "source_snapshot_id": null,
+          "content": "Văn bản hợp nhất số 67/VBHN-VPQH năm 2026 hợp nhất Luật Sở hữu trí tuệ > Chương II > Mục 1 > Điều 25: Các trường hợp ngoại lệ không xâm phạm quyền tác giả > Khoản 1 > Điểm c > 1. Các trường hợp sử dụng tác phẩm đã công bố không phải xin phép, không phải trả tiền bản quyền nhưng phải thông tin về tên tác giả và nguồn gốc, xuất xứ của tác phẩm bao gồm:\n\nc) Sử dụng hợp lý tác phẩm để minh họa trong bài giảng, ấn phẩm, cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng nhằm mục đích giảng dạy.",
+          "content_sha256": "7310dd2ec5f5c046dd762865ca173cb01eee1b05cbcf9ba300a5f49454cedfac",
+          "is_truncated": true
+        }
+      ],
+      "gold_rationale": "Đoạn trích dẫn P14 bị cắt ở hết câu 1 ('nhằm mục đích giảng dạy.'), làm mất câu 2 quy định điều kiện kỹ thuật đối với việc cung cấp tác phẩm trong mạng máy tính nội bộ."
+    }
+  ]
+}

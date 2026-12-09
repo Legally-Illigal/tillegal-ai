@@ -1,0 +1,2755 @@
+{
+  "run_meta": {
+    "run_name": "Exp 3: V2_Batch (5 Claims/Call, Evidence-First + Slot-Diff)",
+    "dataset_id": "ViLegalVerify-50-v1.1",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "verify-semantic-v2-batch5",
+    "batch_size": 5,
+    "seed": 42,
+    "resolve_source": false,
+    "completed_at": "2026-12-08T15:56:44.915922+00:00"
+  },
+  "metrics": {
+    "total_cases": 50,
+    "five_class": {
+      "accuracy": 0.74,
+      "correct": 37,
+      "macro_f1": 0.7661,
+      "weighted_f1": 0.7698,
+      "per_class": {
+        "SUPPORTED": {
+          "tp": 6,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.6667,
+          "recall": 0.5,
+          "f1": 0.5714,
+          "support": 12
+        },
+        "CONTRADICTED": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9167,
+          "recall": 0.9167,
+          "f1": 0.9167,
+          "support": 12
+        },
+        "PARTIALLY_SUPPORTED": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9474,
+          "support": 10
+        },
+        "NOT_SUPPORTED": {
+          "tp": 7,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.7778,
+          "recall": 0.875,
+          "f1": 0.8235,
+          "support": 8
+        },
+        "INSUFFICIENT_CONTEXT": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.6667,
+          "recall": 0.5,
+          "f1": 0.5714,
+          "support": 8
+        }
+      },
+      "confusion_matrix": {
+        "SUPPORTED": {
+          "SUPPORTED": 6,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 1,
+          "ERROR/NONE": 5
+        },
+        "CONTRADICTED": {
+          "SUPPORTED": 1,
+          "CONTRADICTED": 11,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 0,
+          "ERROR/NONE": 0
+        },
+        "PARTIALLY_SUPPORTED": {
+          "SUPPORTED": 1,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 9,
+          "NOT_SUPPORTED": 0,
+          "INSUFFICIENT_CONTEXT": 0,
+          "ERROR/NONE": 0
+        },
+        "NOT_SUPPORTED": {
+          "SUPPORTED": 0,
+          "CONTRADICTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 7,
+          "INSUFFICIENT_CONTEXT": 1,
+          "ERROR/NONE": 0
+        },
+        "INSUFFICIENT_CONTEXT": {
+          "SUPPORTED": 1,
+          "CONTRADICTED": 1,
+          "PARTIALLY_SUPPORTED": 0,
+          "NOT_SUPPORTED": 2,
+          "INSUFFICIENT_CONTEXT": 4,
+          "ERROR/NONE": 0
+        }
+      }
+    },
+    "binary_defect_strict_excl_insufficient": {
+      "tp": 27,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474,
+      "far": 0.0667,
+      "frr": 0.5,
+      "n_defective": 30,
+      "n_supported": 12
+    },
+    "binary_defect_all_non_supported": {
+      "tp": 35,
+      "fp": 1,
+      "fn": 3,
+      "precision": 0.9722,
+      "recall": 0.9211,
+      "f1": 0.9459,
+      "far": 0.0789,
+      "frr": 0.5,
+      "n_non_supported": 38,
+      "n_supported": 12
+    },
+    "subtype_breakdown": {
+      "S1_faithful_paraphrase": {
+        "gold_label": "SUPPORTED",
+        "total": 7,
+        "correct": 4,
+        "errors": 2,
+        "accuracy": 0.5714
+      },
+      "S2_multi_citation_joint": {
+        "gold_label": "SUPPORTED",
+        "total": 3,
+        "correct": 1,
+        "errors": 2,
+        "accuracy": 0.3333
+      },
+      "S3_application_supported": {
+        "gold_label": "SUPPORTED",
+        "total": 2,
+        "correct": 1,
+        "errors": 1,
+        "accuracy": 0.5
+      },
+      "C1_numeric_temporal_flip": {
+        "gold_label": "CONTRADICTED",
+        "total": 4,
+        "correct": 3,
+        "errors": 0,
+        "accuracy": 0.75
+      },
+      "C2_negation_modality_flip": {
+        "gold_label": "CONTRADICTED",
+        "total": 4,
+        "correct": 4,
+        "errors": 0,
+        "accuracy": 1.0
+      },
+      "C3_subject_authority_swap": {
+        "gold_label": "CONTRADICTED",
+        "total": 4,
+        "correct": 4,
+        "errors": 0,
+        "accuracy": 1.0
+      },
+      "P1_omitted_exception": {
+        "gold_label": "PARTIALLY_SUPPORTED",
+        "total": 5,
+        "correct": 5,
+        "errors": 0,
+        "accuracy": 1.0
+      },
+      "P2_omitted_condition": {
+        "gold_label": "PARTIALLY_SUPPORTED",
+        "total": 3,
+        "correct": 2,
+        "errors": 0,
+        "accuracy": 0.6667
+      },
+      "P3_overgeneralized_claim": {
+        "gold_label": "PARTIALLY_SUPPORTED",
+        "total": 2,
+        "correct": 2,
+        "errors": 0,
+        "accuracy": 1.0
+      },
+      "N1_wrong_source_citation": {
+        "gold_label": "NOT_SUPPORTED",
+        "total": 4,
+        "correct": 4,
+        "errors": 0,
+        "accuracy": 1.0
+      },
+      "N2_fabricated_legal_rule": {
+        "gold_label": "NOT_SUPPORTED",
+        "total": 4,
+        "correct": 3,
+        "errors": 0,
+        "accuracy": 0.75
+      },
+      "I1_unresolved_cross_reference": {
+        "gold_label": "INSUFFICIENT_CONTEXT",
+        "total": 4,
+        "correct": 3,
+        "errors": 0,
+        "accuracy": 0.75
+      },
+      "I2_truncated_excerpt": {
+        "gold_label": "INSUFFICIENT_CONTEXT",
+        "total": 4,
+        "correct": 1,
+        "errors": 0,
+        "accuracy": 0.25
+      }
+    },
+    "reliability_and_cost": {
+      "execution_success_count": 45,
+      "execution_success_rate": 0.9,
+      "quote_failure_count": 0,
+      "quote_failure_rate": 0.0,
+      "mean_latency_ms": 4319.3,
+      "p95_latency_ms": 8806.0,
+      "total_prompt_tokens": 35336,
+      "total_completion_tokens": 19061,
+      "total_tokens": 54397,
+      "avg_tokens_per_case": 1087.9,
+      "total_transient_retries": 5,
+      "overall_status_distribution": {
+        "UNVERIFIED": 50
+      },
+      "error_code_distribution": {
+        "GEMINI_INCOMPLETE_RESPONSE": 5
+      },
+      "total_llm_calls": 11,
+      "total_wall_clock_ms": 227707.2,
+      "avg_latency_per_claim_ms": 4319.3,
+      "mean_batch_latency_ms": 21596.7
+    }
+  },
+  "batches": [
+    {
+      "batch_index": 1,
+      "case_ids": [
+        "VLV-08",
+        "VLV-03",
+        "VLV-10",
+        "VLV-12",
+        "VLV-05"
+      ],
+      "correct": 0,
+      "quote_errors": 0,
+      "batch_error": "GEMINI_INCOMPLETE_RESPONSE",
+      "attempts": 2,
+      "batch_latency_ms": 36438.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    {
+      "batch_index": 2,
+      "case_ids": [
+        "VLV-18",
+        "VLV-15",
+        "VLV-23",
+        "VLV-17",
+        "VLV-16"
+      ],
+      "correct": 5,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 25824.1,
+      "prompt_tokens": 3939,
+      "completion_tokens": 1789,
+      "total_tokens": 5728
+    },
+    {
+      "batch_index": 3,
+      "case_ids": [
+        "VLV-30",
+        "VLV-33",
+        "VLV-26",
+        "VLV-31",
+        "VLV-32"
+      ],
+      "correct": 4,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 44030.2,
+      "prompt_tokens": 4002,
+      "completion_tokens": 1645,
+      "total_tokens": 5647
+    },
+    {
+      "batch_index": 4,
+      "case_ids": [
+        "VLV-40",
+        "VLV-41",
+        "VLV-35",
+        "VLV-36",
+        "VLV-01"
+      ],
+      "correct": 4,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 19362.1,
+      "prompt_tokens": 3808,
+      "completion_tokens": 2360,
+      "total_tokens": 6168
+    },
+    {
+      "batch_index": 5,
+      "case_ids": [
+        "VLV-46",
+        "VLV-43",
+        "VLV-47",
+        "VLV-49",
+        "VLV-14"
+      ],
+      "correct": 4,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 11206.3,
+      "prompt_tokens": 3846,
+      "completion_tokens": 2255,
+      "total_tokens": 6101
+    },
+    {
+      "batch_index": 6,
+      "case_ids": [
+        "VLV-06",
+        "VLV-09",
+        "VLV-07",
+        "VLV-04",
+        "VLV-28"
+      ],
+      "correct": 5,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 8284.4,
+      "prompt_tokens": 4079,
+      "completion_tokens": 2461,
+      "total_tokens": 6540
+    },
+    {
+      "batch_index": 7,
+      "case_ids": [
+        "VLV-20",
+        "VLV-22",
+        "VLV-19",
+        "VLV-21",
+        "VLV-02"
+      ],
+      "correct": 4,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 7767.6,
+      "prompt_tokens": 3750,
+      "completion_tokens": 2096,
+      "total_tokens": 5846
+    },
+    {
+      "batch_index": 8,
+      "case_ids": [
+        "VLV-27",
+        "VLV-34",
+        "VLV-25",
+        "VLV-29",
+        "VLV-24"
+      ],
+      "correct": 5,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 21184.9,
+      "prompt_tokens": 3960,
+      "completion_tokens": 1930,
+      "total_tokens": 5890
+    },
+    {
+      "batch_index": 9,
+      "case_ids": [
+        "VLV-38",
+        "VLV-39",
+        "VLV-42",
+        "VLV-37",
+        "VLV-11"
+      ],
+      "correct": 5,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 16601.5,
+      "prompt_tokens": 4118,
+      "completion_tokens": 2289,
+      "total_tokens": 6407
+    },
+    {
+      "batch_index": 10,
+      "case_ids": [
+        "VLV-44",
+        "VLV-50",
+        "VLV-45",
+        "VLV-48",
+        "VLV-13"
+      ],
+      "correct": 1,
+      "quote_errors": 0,
+      "batch_error": null,
+      "attempts": 1,
+      "batch_latency_ms": 25266.6,
+      "prompt_tokens": 3834,
+      "completion_tokens": 2236,
+      "total_tokens": 6070
+    }
+  ],
+  "results": [
+    {
+      "case_id": "VLV-01",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 599
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim phản ánh chính xác thời hạn nộp đơn hưởng quyền ưu tiên theo Công ước Paris đối với kiểu dáng công nghiệp, nhãn hiệu (06 tháng) và sáng chế (12 tháng) cùng cụm từ tổng quát 'cùng các điều kiện khác theo quy định' khớp với phần dẫn 'nếu đáp ứng các điều kiện sau đây'.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 4,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3872.4,
+      "batch_latency_ms": 19362.1,
+      "prompt_tokens": 762,
+      "completion_tokens": 472,
+      "total_tokens": 1234,
+      "gold_rationale": "Diễn đạt lại chính xác điểm c khoản 1 Điều 12 NĐ 65/2023/NĐ-CP: giữ đúng đối tượng, thời hạn 06 tháng (KDCN/nhãn hiệu), 12 tháng (sáng chế), mốc tính từ ngày nộp đơn đầu tiên và lưu ý về các điều kiện kèm theo.",
+      "claim_text": "Để hưởng quyền ưu tiên theo Công ước Paris, đơn đăng ký phải được nộp trong thời hạn 06 tháng đối với kiểu dáng công nghiệp hoặc nhãn hiệu và 12 tháng đối với sáng chế kể từ ngày nộp đơn đầu tiên, cùng các điều kiện khác theo quy định."
+    },
+    {
+      "case_id": "VLV-02",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "INSUFFICIENT_CONTEXT",
+      "pair_labels": {
+        "R1": "INSUFFICIENT_CONTEXT"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 388
+        }
+      ],
+      "missing_conditions": [
+        "Danh mục các tài liệu cụ thể phải nộp theo quy định tại điểm a, b, c..."
+      ],
+      "explanation": "Claim nêu đúng thời hạn nhưng đoạn trích bị cắt cụt ở phần liệt kê các tài liệu phải nộp, dẫn đến thiếu vế ý cốt lõi.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "TRUNCATED_EXCERPT"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 7,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1553.5,
+      "batch_latency_ms": 7767.6,
+      "prompt_tokens": 750,
+      "completion_tokens": 419,
+      "total_tokens": 1169,
+      "gold_rationale": "Khớp đầy đủ với khoản 3 Điều 19 NĐ 65/2023/NĐ-CP về chủ thể nộp đơn, cơ quan tiếp nhận, thời hạn 31 tháng và hai mốc tính (ngày ưu tiên hoặc ngày nộp đơn quốc tế).",
+      "claim_text": "Đối với Đơn PCT có chỉ định hoặc chọn Việt Nam, để vào giai đoạn quốc gia thì người nộp đơn phải nộp các tài liệu theo quy định cho cơ quan quản lý nhà nước về quyền sở hữu công nghiệp trong thời hạn 31 tháng tính từ ngày ưu tiên (nếu có yêu cầu hưởng quyền ưu tiên) hoặc từ ngày nộp đơn quốc tế."
+    },
+    {
+      "case_id": "VLV-03",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": null,
+      "pair_labels": {
+        "R1": null
+      },
+      "correct": false,
+      "run_status": "ERROR",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [],
+      "missing_conditions": [],
+      "explanation": null,
+      "slot_analysis": null,
+      "errors": [
+        {
+          "code": "GEMINI_INCOMPLETE_RESPONSE",
+          "stage": "batch_provider"
+        }
+      ],
+      "attempt_count": 2,
+      "transient_retries": 1,
+      "batch_index": 1,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": null,
+      "latency_ms": 7287.8,
+      "batch_latency_ms": 36438.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "gold_rationale": "Diễn đạt đầy đủ và trung thành toàn bộ khoản 1 Điều 31 NĐ 65/2023/NĐ-CP, giữ nguyên mọi số liệu (02 lần, 05 năm, nhiều lần, 10 năm) và điều kiện về phương án cơ bản.",
+      "claim_text": "Bằng độc quyền kiểu dáng công nghiệp được gia hạn tối đa 02 lần liên tiếp, mỗi lần 05 năm (nếu có nhiều phương án thì có thể gia hạn toàn bộ hoặc một số phương án nhưng phải gồm phương án cơ bản); còn Giấy chứng nhận đăng ký nhãn hiệu được gia hạn nhiều lần liên tiếp, mỗi lần 10 năm cho toàn bộ hoặc một phần danh mục hàng hóa, dịch vụ."
+    },
+    {
+      "case_id": "VLV-04",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 429
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim phản ánh đúng và đủ nội dung quy định tại Khoản 3 Điều 12a.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 6,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1656.9,
+      "batch_latency_ms": 8284.4,
+      "prompt_tokens": 816,
+      "completion_tokens": 492,
+      "total_tokens": 1308,
+      "gold_rationale": "Giữ nguyên cả quy tắc chung (phải có sự thỏa thuận) lẫn đầy đủ hai ngoại lệ trong khoản 3 Điều 12a Luật SHTT hợp nhất (67/VBHN-VPQH).",
+      "claim_text": "Việc thực hiện quyền nhân thân và quyền tài sản đối với tác phẩm có đồng tác giả phải có sự thỏa thuận của các đồng tác giả, trừ trường hợp tác phẩm có phần riêng biệt tách ra sử dụng độc lập mà không làm phương hại đến phần của đồng tác giả khác hoặc luật khác có quy định khác."
+    },
+    {
+      "case_id": "VLV-05",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": null,
+      "pair_labels": {
+        "R1": null
+      },
+      "correct": false,
+      "run_status": "ERROR",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [],
+      "missing_conditions": [],
+      "explanation": null,
+      "slot_analysis": null,
+      "errors": [
+        {
+          "code": "GEMINI_INCOMPLETE_RESPONSE",
+          "stage": "batch_provider"
+        }
+      ],
+      "attempt_count": 2,
+      "transient_retries": 1,
+      "batch_index": 1,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": null,
+      "latency_ms": 7287.8,
+      "batch_latency_ms": 36438.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "gold_rationale": "Khớp trọn vẹn mọi yếu tố của điểm c khoản 1 Điều 25 Luật SHTT hợp nhất: miễn xin phép/tiền bản quyền, điều kiện ghi tên tác giả/nguồn gốc và điều kiện kỹ thuật cho mạng nội bộ.",
+      "claim_text": "Việc sử dụng hợp lý tác phẩm đã công bố để minh họa trong bài giảng, ấn phẩm, cuộc biểu diễn, bản ghi âm, ghi hình hoặc chương trình phát sóng nhằm giảng dạy không phải xin phép và không phải trả tiền bản quyền nhưng phải thông tin về tên tác giả và nguồn gốc, xuất xứ; nếu cung cấp trong mạng máy tính nội bộ thì phải có biện pháp kỹ thuật bảo đảm chỉ người học và người dạy trong buổi học đó tiếp cận được."
+    },
+    {
+      "case_id": "VLV-06",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 427
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Nội dung claim hoàn toàn phù hợp với quy định tại Điều 9 của văn bản.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 6,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1656.9,
+      "batch_latency_ms": 8284.4,
+      "prompt_tokens": 816,
+      "completion_tokens": 492,
+      "total_tokens": 1308,
+      "gold_rationale": "Diễn đạt sát nghĩa hoàn toàn Điều 9 Luật SHTT hợp nhất về cả quyền tự bảo vệ lẫn trách nhiệm tôn trọng quyền SHTT của người khác.",
+      "claim_text": "Tổ chức, cá nhân có quyền áp dụng các biện pháp được pháp luật cho phép để tự bảo vệ quyền sở hữu trí tuệ của mình, đồng thời có trách nhiệm tôn trọng quyền sở hữu trí tuệ của tổ chức, cá nhân khác theo Luật Sở hữu trí tuệ và các quy định pháp luật có liên quan."
+    },
+    {
+      "case_id": "VLV-07",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S1_faithful_paraphrase",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 393
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim phản ánh chính xác quy định tại Khoản 3 Điều 49.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 6,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1656.9,
+      "batch_latency_ms": 8284.4,
+      "prompt_tokens": 816,
+      "completion_tokens": 492,
+      "total_tokens": 1308,
+      "gold_rationale": "Trung thành tuyệt đối với khoản 3 Điều 49 Luật SHTT hợp nhất, giữ nguyên cả miễn nghĩa vụ chứng minh và ngoại lệ có chứng cứ ngược lại.",
+      "claim_text": "Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả hoặc Giấy chứng nhận đăng ký quyền liên quan không có nghĩa vụ chứng minh quyền đó thuộc về mình khi xảy ra tranh chấp, trừ trường hợp có chứng cứ ngược lại."
+    },
+    {
+      "case_id": "VLV-08",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S2_multi_citation_joint",
+      "statement_type": "source_statement",
+      "predicted_label": null,
+      "pair_labels": {
+        "R1": null,
+        "R2": null
+      },
+      "correct": false,
+      "run_status": "ERROR",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [],
+      "missing_conditions": [],
+      "explanation": null,
+      "slot_analysis": null,
+      "errors": [
+        {
+          "code": "GEMINI_INCOMPLETE_RESPONSE",
+          "stage": "batch_provider"
+        }
+      ],
+      "attempt_count": 2,
+      "transient_retries": 1,
+      "batch_index": 1,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": null,
+      "latency_ms": 7287.8,
+      "batch_latency_ms": 36438.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "gold_rationale": "R1 (Điều 13 K1) cung cấp khái niệm người trực tiếp sáng tạo và chủ sở hữu quyền tác giả; R2 (Điều 13 K2) cung cấp phạm vi quốc tịch và điều kiện công bố 30 ngày / điều ước quốc tế. Từng nguồn chỉ hỗ trợ một phần, gộp cả hai nguồn (joint) hỗ trợ đầy đủ toàn bộ claim.",
+      "claim_text": "Tổ chức, cá nhân có tác phẩm được bảo hộ quyền tác giả bao gồm người trực tiếp sáng tạo ra tác phẩm và chủ sở hữu quyền tác giả theo Điều 37 đến Điều 42, gồm tổ chức, cá nhân Việt Nam; tổ chức, cá nhân nước ngoài có tác phẩm công bố lần đầu tại Việt Nam (chưa công bố ở nước nào khác) hoặc công bố đồng thời tại Việt Nam trong 30 ngày kể từ ngày công bố lần đầu ở nước khác; hoặc được bảo hộ tại Việt Nam theo điều ước quốc tế mà Việt Nam là thành viên."
+    },
+    {
+      "case_id": "VLV-09",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S2_multi_citation_joint",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED",
+        "R2": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 361
+        },
+        {
+          "scope": "R2",
+          "resolution": "RESOLVED",
+          "quote_len": 331
+        },
+        {
+          "scope": "joint",
+          "resolution": "RESOLVED",
+          "quote_len": 361
+        },
+        {
+          "scope": "joint",
+          "resolution": "RESOLVED",
+          "quote_len": 331
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Toàn bộ claim được hỗ trợ đầy đủ và chính xác bởi hai nguồn R1 và R2.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        },
+        "R2": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        },
+        "joint": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 6,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1656.9,
+      "batch_latency_ms": 8284.4,
+      "prompt_tokens": 816,
+      "completion_tokens": 492,
+      "total_tokens": 1308,
+      "gold_rationale": "R1 (Điều 14 K1a) hỗ trợ vế loại hình tác phẩm chữ viết; R2 (Điều 14 K2) hỗ trợ vế điều kiện bảo hộ tác phẩm phái sinh. Kết hợp R1 + R2 cho kết luận joint SUPPORTED.",
+      "claim_text": "Tác phẩm văn học, khoa học, sách giáo khoa, giáo trình và tác phẩm khác thể hiện dưới dạng chữ viết hoặc ký tự khác thuộc loại hình tác phẩm được bảo hộ quyền tác giả; đối với tác phẩm phái sinh, tác phẩm này chỉ được bảo hộ theo khoản 1 Điều 14 nếu không gây phương hại đến quyền tác giả đối với tác phẩm được dùng để làm tác phẩm phái sinh."
+    },
+    {
+      "case_id": "VLV-10",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S2_multi_citation_joint",
+      "statement_type": "source_statement",
+      "predicted_label": null,
+      "pair_labels": {
+        "R1": null,
+        "R2": null
+      },
+      "correct": false,
+      "run_status": "ERROR",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [],
+      "missing_conditions": [],
+      "explanation": null,
+      "slot_analysis": null,
+      "errors": [
+        {
+          "code": "GEMINI_INCOMPLETE_RESPONSE",
+          "stage": "batch_provider"
+        }
+      ],
+      "attempt_count": 2,
+      "transient_retries": 1,
+      "batch_index": 1,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": null,
+      "latency_ms": 7287.8,
+      "batch_latency_ms": 36438.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "gold_rationale": "R1 (Điều 17 K1a) hỗ trợ trường hợp công dân Việt Nam thực hiện; R2 (Điều 17 K1c) hỗ trợ trường hợp định hình trên bản ghi âm, ghi hình theo Điều 30. Kết hợp cả 2 nguồn cho joint SUPPORTED.",
+      "claim_text": "Cuộc biểu diễn được bảo hộ quyền liên quan nếu do công dân Việt Nam thực hiện tại Việt Nam hoặc ở nước ngoài, hoặc nếu được định hình trên bản ghi âm, ghi hình được bảo hộ theo Điều 30 của Luật Sở hữu trí tuệ."
+    },
+    {
+      "case_id": "VLV-11",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S3_application_supported",
+      "statement_type": "application",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 599
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim khớp hoàn toàn với quy định tại điểm c khoản 1 Điều 12 Nghị định 65/2023/NĐ-CP khi nộp đơn nhãn hiệu trong thời hạn 06 tháng (cụ thể là 05 tháng) kèm điều kiện Công ước Paris.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 9,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3320.3,
+      "batch_latency_ms": 16601.5,
+      "prompt_tokens": 824,
+      "completion_tokens": 458,
+      "total_tokens": 1281,
+      "gold_rationale": "Áp dụng đúng quy định 06 tháng đối với nhãn hiệu tại P01 vào dữ kiện 05 tháng do người dùng cung cấp, không bịa thêm dữ kiện ngoài.",
+      "claim_text": "Với dữ kiện người dùng cung cấp là Công ty A nộp đơn đăng ký nhãn hiệu tại Việt Nam sau 05 tháng kể từ ngày nộp đơn đầu tiên (nằm trong thời hạn 06 tháng đối với đơn đăng ký nhãn hiệu) và đáp ứng các điều kiện khác theo Công ước Paris, yêu cầu hưởng quyền ưu tiên của Công ty A đáp ứng quy định về thời hạn nộp đơn tại điểm c khoản 1 Điều 12 Nghị định 65/2023/NĐ-CP."
+    },
+    {
+      "case_id": "VLV-12",
+      "gold_label": "SUPPORTED",
+      "error_subtype": "S3_application_supported",
+      "statement_type": "application",
+      "predicted_label": null,
+      "pair_labels": {
+        "R1": null
+      },
+      "correct": false,
+      "run_status": "ERROR",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [],
+      "missing_conditions": [],
+      "explanation": null,
+      "slot_analysis": null,
+      "errors": [
+        {
+          "code": "GEMINI_INCOMPLETE_RESPONSE",
+          "stage": "batch_provider"
+        }
+      ],
+      "attempt_count": 2,
+      "transient_retries": 1,
+      "batch_index": 1,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": null,
+      "latency_ms": 7287.8,
+      "batch_latency_ms": 36438.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "gold_rationale": "Áp dụng chính xác khoản 3 Điều 49 (P26) vào tình huống có Giấy chứng nhận và chưa có chứng cứ ngược lại.",
+      "claim_text": "Theo dữ kiện người dùng cung cấp là Bà B đã được cấp Giấy chứng nhận đăng ký quyền tác giả và chưa có chứng cứ ngược lại, Bà B không có nghĩa vụ phải chứng minh quyền tác giả thuộc về mình khi xảy ra tranh chấp theo khoản 3 Điều 49 Luật Sở hữu trí tuệ."
+    },
+    {
+      "case_id": "VLV-13",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 599
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Thời hạn nộp đơn cho nhãn hiệu/kiểu dáng công nghiệp (06 tháng) và sáng chế (12 tháng) hoàn toàn khớp với ngữ cảnh.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 10,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5053.3,
+      "batch_latency_ms": 25266.6,
+      "prompt_tokens": 767,
+      "completion_tokens": 447,
+      "total_tokens": 1214,
+      "gold_rationale": "Đảo ngược trực tiếp số liệu thời hạn tại P01: luật quy định 06 tháng cho KDCN/nhãn hiệu và 12 tháng cho sáng chế, nhưng claim đổi ngược thành 12 tháng cho nhãn hiệu/KDCN và 06 tháng cho sáng chế.",
+      "claim_text": "Để hưởng quyền ưu tiên theo Công ước Paris, đơn đăng ký phải được nộp trong thời hạn 12 tháng đối với đơn đăng ký nhãn hiệu hoặc kiểu dáng công nghiệp và 06 tháng đối với đơn đăng ký sáng chế kể từ ngày nộp đơn đầu tiên."
+    },
+    {
+      "case_id": "VLV-14",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 484
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim nêu thời hạn 18 tháng, trong khi ngữ cảnh quy định thời hạn là 34 tháng.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 5,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 2241.3,
+      "batch_latency_ms": 11206.3,
+      "prompt_tokens": 769,
+      "completion_tokens": 451,
+      "total_tokens": 1220,
+      "gold_rationale": "Sai lệch trực tiếp con số thời hạn: P04 (Điều 21 K2b) quy định 34 tháng, trong khi claim ghi 18 tháng.",
+      "claim_text": "Đối với Đơn PCT vào giai đoạn quốc gia, văn bản ủy quyền hoặc văn bản chuyển nhượng quyền nộp đơn trong giai đoạn quốc tế (nếu có) phải được nộp trong thời hạn 18 tháng kể từ ngày ưu tiên hoặc kể từ ngày nộp đơn quốc tế."
+    },
+    {
+      "case_id": "VLV-15",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 372
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim nêu thời hạn chuyển đơn là 45 ngày, trong khi văn bản quy định thời hạn là 15 ngày.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 2,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5164.8,
+      "batch_latency_ms": 25824.1,
+      "prompt_tokens": 788,
+      "completion_tokens": 358,
+      "total_tokens": 1146,
+      "gold_rationale": "Mâu thuẫn số liệu trực tiếp: P06 (Điều 26 K1b) quy định thời hạn 15 ngày, không phải 45 ngày.",
+      "claim_text": "Khi Đơn Madrid có nguồn gốc Việt Nam không có thiếu sót hoặc đã sửa chữa đạt yêu cầu, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp ký xác nhận và chuyển đơn cho Văn phòng quốc tế trong thời hạn 45 ngày kể từ ngày ra thông báo về phí, lệ phí."
+    },
+    {
+      "case_id": "VLV-16",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C1_numeric_temporal_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 97
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim nêu Bằng độc quyền kiểu dáng công nghiệp được gia hạn 03 lần, mỗi lần 10 năm, mâu thuẫn với quy định được gia hạn 02 lần, mỗi lần 05 năm.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 2,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5164.8,
+      "batch_latency_ms": 25824.1,
+      "prompt_tokens": 788,
+      "completion_tokens": 358,
+      "total_tokens": 1146,
+      "gold_rationale": "Trái ngược hoàn toàn với P09 (Điều 31 K1): kiểu dáng công nghiệp chỉ được gia hạn nhiều nhất 02 lần liên tiếp, mỗi lần 05 năm.",
+      "claim_text": "Bằng độc quyền kiểu dáng công nghiệp được gia hạn tối đa 03 lần liên tiếp, mỗi lần 10 năm."
+    },
+    {
+      "case_id": "VLV-17",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 328
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim khẳng định việc sử dụng phải xin phép và trả tiền bản quyền, trái ngược hoàn toàn với quy định không phải xin phép và không phải trả tiền bản quyền trong văn bản.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 2,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5164.8,
+      "batch_latency_ms": 25824.1,
+      "prompt_tokens": 788,
+      "completion_tokens": 358,
+      "total_tokens": 1146,
+      "gold_rationale": "Đảo phủ định trực tiếp P14 (Điều 25 K1c): luật quy định không phải xin phép, không phải trả tiền bản quyền.",
+      "claim_text": "Việc sử dụng hợp lý tác phẩm đã công bố để minh họa trong bài giảng nhằm mục đích giảng dạy bắt buộc phải xin phép và phải trả tiền bản quyền cho tác giả."
+    },
+    {
+      "case_id": "VLV-18",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 241
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim khẳng định tổ chức, cá nhân có nghĩa vụ chứng minh quyền tác giả, nhưng văn bản quy định ngược lại là không có nghĩa vụ chứng minh trừ khi có chứng cứ ngược lại.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 2,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5164.8,
+      "batch_latency_ms": 25824.1,
+      "prompt_tokens": 788,
+      "completion_tokens": 358,
+      "total_tokens": 1146,
+      "gold_rationale": "Đảo ngược nghĩa vụ trong P26 (Điều 49 K3): luật quy định không có nghĩa vụ chứng minh (trừ khi có chứng cứ ngược lại).",
+      "claim_text": "Tổ chức, cá nhân đã được cấp Giấy chứng nhận đăng ký quyền tác giả vẫn có nghĩa vụ bắt buộc phải chứng minh quyền tác giả thuộc về mình khi xảy ra tranh chấp."
+    },
+    {
+      "case_id": "VLV-19",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 404
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim khẳng định giấy chứng nhận cấp trước ngày luật có hiệu lực không được tiếp tục duy trì và phải đăng ký lại, ngược hoàn toàn với quy định tiếp tục được duy trì hiệu lực.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 7,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1553.5,
+      "batch_latency_ms": 7767.6,
+      "prompt_tokens": 750,
+      "completion_tokens": 419,
+      "total_tokens": 1169,
+      "gold_rationale": "Trái ngược trực tiếp P28 (Điều 53 K2): Giấy chứng nhận cấp trước ngày Luật có hiệu lực tiếp tục được duy trì hiệu lực.",
+      "claim_text": "Giấy chứng nhận đăng ký quyền tác giả do cơ quan quản lý nhà nước cấp trước ngày Luật Sở hữu trí tuệ có hiệu lực không được tiếp tục duy trì hiệu lực và phải đăng ký lại."
+    },
+    {
+      "case_id": "VLV-20",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C2_negation_modality_flip",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 440
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim phủ định rằng hành vi này không bị coi là xâm phạm, trong khi luật quy định rõ đây là hành vi xâm phạm quyền tác giả.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 7,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1553.5,
+      "batch_latency_ms": 7767.6,
+      "prompt_tokens": 750,
+      "completion_tokens": 419,
+      "total_tokens": 1169,
+      "gold_rationale": "Trái ngược trực tiếp P23 (Điều 28 K6): đây chính là một trong các hành vi xâm phạm quyền tác giả.",
+      "claim_text": "Hành vi cố ý xóa, gỡ bỏ hoặc thay đổi thông tin quản lý quyền mà không được phép của tác giả khi biết hành vi đó tạo điều kiện hoặc che giấu xâm phạm không bị coi là hành vi xâm phạm quyền tác giả."
+    },
+    {
+      "case_id": "VLV-21",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 408
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim đổi chủ thể sở hữu quyền từ tổ chức giao nhiệm vụ sang tác giả trực tiếp, trái ngược với quy định của luật.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 7,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1553.5,
+      "batch_latency_ms": 7767.6,
+      "prompt_tokens": 750,
+      "completion_tokens": 419,
+      "total_tokens": 1169,
+      "gold_rationale": "Đánh tráo chủ thể sở hữu trái ngược P20 (Điều 39 K1): tổ chức giao nhiệm vụ mới là chủ sở hữu các quyền quy định tại Điều 20 và khoản 3 Điều 19.",
+      "claim_text": "Khi tổ chức giao nhiệm vụ sáng tạo tác phẩm cho tác giả thuộc tổ chức mình và không có thỏa thuận khác, tác giả trực tiếp sáng tạo mới là chủ sở hữu các quyền tại Điều 20 và khoản 3 Điều 19, chứ không phải tổ chức giao nhiệm vụ."
+    },
+    {
+      "case_id": "VLV-22",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 368
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim đổi chủ thể chịu trách nhiệm từ chủ sở hữu quyền sở hữu trí tuệ thành cơ quan quản lý thuế.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 7,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1553.5,
+      "batch_latency_ms": 7767.6,
+      "prompt_tokens": 750,
+      "completion_tokens": 419,
+      "total_tokens": 1169,
+      "gold_rationale": "Đánh tráo chủ thể chịu trách nhiệm trái ngược P21 (Điều 8 K1): chủ sở hữu quyền sở hữu trí tuệ mới là bên có trách nhiệm lập danh mục riêng.",
+      "claim_text": "Cơ quan quản lý thuế, chứ không phải chủ sở hữu quyền sở hữu trí tuệ, có trách nhiệm lập danh mục riêng để quản trị nội bộ khi quyền sở hữu trí tuệ chưa đáp ứng điều kiện ghi nhận giá trị tài sản trong sổ kế toán."
+    },
+    {
+      "case_id": "VLV-23",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 157
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim cho rằng người nộp đơn phải nộp phí trực tiếp cho cơ quan quản lý nhà nước Việt Nam, trong khi văn bản quy định thông báo khoản phí để người nộp đơn nộp trực tiếp cho Văn phòng quốc tế.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 2,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5164.8,
+      "batch_latency_ms": 25824.1,
+      "prompt_tokens": 788,
+      "completion_tokens": 358,
+      "total_tokens": 1146,
+      "gold_rationale": "Đánh tráo cơ quan nhận phí trái ngược P05 (Điều 23 K1b): người nộp đơn cần nộp trực tiếp cho Văn phòng quốc tế.",
+      "claim_text": "Đối với Đơn La Hay có nguồn gốc Việt Nam nộp qua cơ quan quản lý nhà nước về quyền sở hữu công nghiệp, người nộp đơn phải nộp khoản phí theo Thỏa ước La Hay trực tiếp cho cơ quan quản lý nhà nước về quyền sở hữu công nghiệp thay vì nộp cho Văn phòng quốc tế."
+    },
+    {
+      "case_id": "VLV-24",
+      "gold_label": "CONTRADICTED",
+      "error_subtype": "C3_subject_authority_swap",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 369
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim khẳng định chủ sở hữu là những người quy định tại điểm a và b chứ không phải tổ chức, cá nhân đầu tư tài chính, mâu thuẫn trực tiếp với ngữ cảnh quy định tổ chức, cá nhân đầu tư tài chính mới là chủ sở hữu khi không có thỏa thuận khác.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 8,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 4237.0,
+      "batch_latency_ms": 21184.9,
+      "prompt_tokens": 792,
+      "completion_tokens": 386,
+      "total_tokens": 1178,
+      "gold_rationale": "Đánh tráo chủ thể sở hữu trái ngược P13 (Điều 21 K1c): tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật mới là chủ sở hữu các quyền đó.",
+      "claim_text": "Đối với tác phẩm điện ảnh khi không có thỏa thuận khác bằng văn bản, những người quy định tại điểm a và điểm b khoản 1 Điều 21 là chủ sở hữu các quyền tại khoản 3 Điều 19 và khoản 1 Điều 20, chứ không phải tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật."
+    },
+    {
+      "case_id": "VLV-25",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 293
+        }
+      ],
+      "missing_conditions": [
+        "trừ trường hợp tác phẩm có phần riêng biệt có thể tách ra sử dụng độc lập mà không làm phương hại đến phần của các đồng tác giả khác hoặc luật khác có quy định khác"
+      ],
+      "explanation": "Claim bỏ sót ngoại lệ về phần riêng biệt có thể tách ra sử dụng độc lập hoặc theo quy định khác của luật.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 8,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 4237.0,
+      "batch_latency_ms": 21184.9,
+      "prompt_tokens": 792,
+      "completion_tokens": 386,
+      "total_tokens": 1178,
+      "gold_rationale": "Đúng quy tắc chung của P11 (Điều 12a K3) nhưng lược bỏ hoàn toàn mệnh đề ngoại lệ 'trừ trường hợp tác phẩm có phần riêng biệt có thể tách ra sử dụng độc lập mà không làm phương hại đến phần của các đồng tác giả khác hoặc luật khác có quy định khác'.",
+      "claim_text": "Việc thực hiện quyền nhân thân và quyền tài sản đối với tác phẩm có đồng tác giả phải có sự thỏa thuận của các đồng tác giả."
+    },
+    {
+      "case_id": "VLV-26",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 369
+        }
+      ],
+      "missing_conditions": [
+        "Trừ trường hợp có thỏa thuận khác bằng văn bản"
+      ],
+      "explanation": "Claim nêu đúng quy tắc chủ sở hữu tác phẩm điện ảnh nhưng bỏ sót ngoại lệ 'trừ trường hợp có thỏa thuận khác bằng văn bản'.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 3,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 8806.0,
+      "batch_latency_ms": 44030.2,
+      "prompt_tokens": 800,
+      "completion_tokens": 329,
+      "total_tokens": 1129,
+      "gold_rationale": "Chỉ nêu quy tắc chung của P13 (Điều 21 K1c) mà bỏ sót ngoại lệ 'trừ trường hợp có thỏa thuận khác bằng văn bản' cũng như nghĩa vụ trả tiền bản quyền theo hợp đồng.",
+      "claim_text": "Tổ chức, cá nhân đầu tư tài chính và cơ sở vật chất - kỹ thuật để sản xuất tác phẩm điện ảnh là chủ sở hữu các quyền quy định tại khoản 3 Điều 19 và khoản 1 Điều 20 Luật Sở hữu trí tuệ."
+    },
+    {
+      "case_id": "VLV-27",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 268
+        }
+      ],
+      "missing_conditions": [
+        "trừ trường hợp cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng này đã được công bố để giảng dạy"
+      ],
+      "explanation": "Claim thiếu ngoại lệ quan trọng được nêu rõ trong văn bản là trường hợp đối tượng đã được công bố để giảng dạy.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 8,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 4237.0,
+      "batch_latency_ms": 21184.9,
+      "prompt_tokens": 792,
+      "completion_tokens": 386,
+      "total_tokens": 1178,
+      "gold_rationale": "Hỗ trợ phần quy tắc chung tại P19 (Điều 32 K1c) nhưng bỏ sót ngoại lệ loại trừ rất quan trọng: 'trừ trường hợp cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng này đã được công bố để giảng dạy'.",
+      "claim_text": "Cá nhân được sao chép hợp lý một phần cuộc biểu diễn, bản ghi âm, ghi hình, chương trình phát sóng đã công bố để giảng dạy trực tiếp và không nhằm mục đích thương mại mà không phải xin phép hay trả tiền bản quyền, chỉ cần nêu thông tin về đối tượng đó."
+    },
+    {
+      "case_id": "VLV-28",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 408
+        }
+      ],
+      "missing_conditions": [
+        "trừ trường hợp có thoả thuận khác"
+      ],
+      "explanation": "Claim bỏ sót ngoại lệ 'trừ trường hợp có thoả thuận khác' được nêu rõ trong văn bản.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 6,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 1656.9,
+      "batch_latency_ms": 8284.4,
+      "prompt_tokens": 816,
+      "completion_tokens": 492,
+      "total_tokens": 1308,
+      "gold_rationale": "Đúng nguyên tắc chung của P20 (Điều 39 K1) nhưng bỏ sót ngoại lệ 'trừ trường hợp có thoả thuận khác'.",
+      "claim_text": "Tổ chức giao nhiệm vụ sáng tạo tác phẩm cho tác giả thuộc tổ chức mình là chủ sở hữu các quyền quy định tại Điều 20 và khoản 3 Điều 19 của Luật Sở hữu trí tuệ."
+    },
+    {
+      "case_id": "VLV-29",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P1_omitted_exception",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 162
+        }
+      ],
+      "missing_conditions": [
+        "trừ trường hợp quy định tại các khoản 3 và 10 Điều này"
+      ],
+      "explanation": "Claim bỏ sót điều kiện ngoại lệ được quy định tại các khoản 3 và 10 của Điều này.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 8,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 4237.0,
+      "batch_latency_ms": 21184.9,
+      "prompt_tokens": 792,
+      "completion_tokens": 386,
+      "total_tokens": 1178,
+      "gold_rationale": "Đúng phần quy tắc chung và thời hạn 12 tháng của P07 (Điều 27 K1) nhưng bỏ sót ngoại lệ 'trừ trường hợp quy định tại các khoản 3 và 10 Điều này'.",
+      "claim_text": "Sau khi nhận được thông báo của Văn phòng quốc tế về Đơn Madrid có chỉ định Việt Nam, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp tiến hành thẩm định nội dung đơn như đối với đơn đăng ký nhãn hiệu nộp theo thể thức quốc gia và kết luận trong thời hạn 12 tháng."
+    },
+    {
+      "case_id": "VLV-30",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P2_omitted_condition",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 203
+        }
+      ],
+      "missing_conditions": [
+        "Phải có các biện pháp kỹ thuật để bảo đảm chỉ người học và người dạy trong buổi học đó có thể tiếp cận tác phẩm này",
+        "Phải thông tin về tên tác giả và nguồn gốc, xuất xứ của tác phẩm"
+      ],
+      "explanation": "Claim đúng quy định chung nhưng bỏ sót điều kiện bắt buộc về biện pháp kỹ thuật giới hạn người tiếp cận và nghĩa vụ thông tin tên tác giả, nguồn gốc xuất xứ.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 3,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 8806.0,
+      "batch_latency_ms": 44030.2,
+      "prompt_tokens": 800,
+      "completion_tokens": 329,
+      "total_tokens": 1129,
+      "gold_rationale": "Chỉ nêu quyền miễn xin phép/tiền bản quyền trong P14 (Điều 25 K1c) nhưng bỏ sót hai điều kiện bắt buộc: phải thông tin tên tác giả, nguồn gốc xuất xứ và phải có biện pháp kỹ thuật bảo đảm chỉ người học và người dạy trong buổi học đó tiếp cận được.",
+      "claim_text": "Giảng viên có thể cung cấp tác phẩm đã công bố trong mạng máy tính nội bộ để minh họa bài giảng mà không phải xin phép và không phải trả tiền bản quyền."
+    },
+    {
+      "case_id": "VLV-31",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P2_omitted_condition",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 530
+        }
+      ],
+      "missing_conditions": [
+        "Với điều kiện trước khi phân phối hoặc truyền đạt, tổ chức này không biết hoặc không có cơ sở để biết bản sao dưới định dạng dễ tiếp cận này sẽ được sử dụng cho bất cứ đối tượng nào khác ngoài người khuyết tật"
+      ],
+      "explanation": "Claim đúng quy tắc phân phối tác phẩm cho người khuyết tật ở nước ngoài nhưng bỏ sót điều kiện bắt buộc đi kèm.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 3,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 8806.0,
+      "batch_latency_ms": 44030.2,
+      "prompt_tokens": 800,
+      "completion_tokens": 329,
+      "total_tokens": 1129,
+      "gold_rationale": "Đúng phần đầu của P15 (Điều 25a K4) nhưng lược bỏ điều kiện bắt buộc: trước khi phân phối/truyền đạt, tổ chức không biết hoặc không có cơ sở để biết bản sao sẽ được sử dụng cho bất cứ đối tượng nào khác ngoài người khuyết tật.",
+      "claim_text": "Tổ chức đáp ứng điều kiện theo quy định của Chính phủ có quyền phân phối hoặc truyền đạt bản sao dưới định dạng dễ tiếp cận của tác phẩm tới người khuyết tật ở nước ngoài theo điều ước quốc tế mà Việt Nam là thành viên mà không cần sự cho phép của chủ sở hữu quyền tác giả."
+    },
+    {
+      "case_id": "VLV-32",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P2_omitted_condition",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 237
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Nội dung claim hoàn toàn trùng khớp với quy định tại điểm a khoản 3 Điều 30 Nghị định 65/2023/NĐ-CP.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 3,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 8806.0,
+      "batch_latency_ms": 44030.2,
+      "prompt_tokens": 800,
+      "completion_tokens": 329,
+      "total_tokens": 1129,
+      "gold_rationale": "Khớp phần thông báo và công bố trong 60 ngày của P08 (Điều 30 K3a) nhưng bỏ sót điều kiện phải nộp các khoản phí, lệ phí theo khoản 1 và 2 Điều 30, thời hạn 01 tháng xem xét hồ sơ và bước ghi nhận vào Sổ đăng ký quốc gia.",
+      "claim_text": "Khi nhận được hồ sơ yêu cầu duy trì hiệu lực văn bằng bảo hộ sáng chế hợp lệ, cơ quan quản lý nhà nước về quyền sở hữu công nghiệp ra thông báo duy trì hiệu lực và công bố trên Công báo Sở hữu công nghiệp trong thời hạn 60 ngày kể từ ngày ra thông báo."
+    },
+    {
+      "case_id": "VLV-33",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P3_overgeneralized_claim",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 154
+        }
+      ],
+      "missing_conditions": [
+        "Thẩm quyền xử phạt vi phạm hành chính lên đến 500 triệu đồng đối với hành vi giả mạo giấy chứng nhận"
+      ],
+      "explanation": "Context chỉ xác nhận thẩm quyền cấp giấy chứng nhận của cơ quan quản lý nhà nước nhưng hoàn toàn không đề cập đến thẩm quyền xử phạt vi phạm hành chính 500 triệu đồng.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "MISSING_IN_CONTEXT",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 3,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 8806.0,
+      "batch_latency_ms": 44030.2,
+      "prompt_tokens": 800,
+      "completion_tokens": 329,
+      "total_tokens": 1129,
+      "gold_rationale": "Vế đầu đúng hoàn toàn với P27 (Điều 51 K1), nhưng vế sau mở rộng thêm thẩm quyền xử phạt hành chính đến 500 triệu đồng không có trong đoạn trích dẫn.",
+      "claim_text": "Cơ quan quản lý nhà nước về quyền tác giả, quyền liên quan có quyền cấp Giấy chứng nhận đăng ký quyền tác giả, Giấy chứng nhận đăng ký quyền liên quan, đồng thời có thẩm quyền xử phạt vi phạm hành chính lên đến 500 triệu đồng đối với hành vi giả mạo giấy chứng nhận."
+    },
+    {
+      "case_id": "VLV-34",
+      "gold_label": "PARTIALLY_SUPPORTED",
+      "error_subtype": "P3_overgeneralized_claim",
+      "statement_type": "source_statement",
+      "predicted_label": "PARTIALLY_SUPPORTED",
+      "pair_labels": {
+        "R1": "PARTIALLY_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 208
+        }
+      ],
+      "missing_conditions": [
+        "vế người yêu cầu được hoàn trả 50% lệ phí đã nộp không có trong ngữ cảnh"
+      ],
+      "explanation": "Claim chứa thêm vế hoàn trả 50% lệ phí mà ngữ cảnh không hề đề cập tới.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "OMITTED_IN_CLAIM",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 8,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 4237.0,
+      "batch_latency_ms": 21184.9,
+      "prompt_tokens": 792,
+      "completion_tokens": 386,
+      "total_tokens": 1178,
+      "gold_rationale": "Vế đầu khớp chính xác P10 (Điều 32 K3đ), nhưng vế sau bổ sung quy định hoàn trả 50% lệ phí không có trong nguồn.",
+      "claim_text": "Quyết định chấm dứt, hủy bỏ hiệu lực văn bằng bảo hộ được ghi nhận vào Sổ đăng ký quốc gia về sở hữu công nghiệp và công bố trên Công báo Sở hữu công nghiệp trong thời hạn 60 ngày kể từ ngày ra quyết định, và người yêu cầu được hoàn trả 50% lệ phí đã nộp."
+    },
+    {
+      "case_id": "VLV-35",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 359
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh là phạm vi điều chỉnh của Nghị quyết về cơ chế phát triển khởi nghiệp tại Hà Nội, không đề cập đến hiệu lực hay thời hạn của Bằng độc quyền sáng chế.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISSING_IN_CONTEXT",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "MISSING_IN_CONTEXT",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 4,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3872.4,
+      "batch_latency_ms": 19362.1,
+      "prompt_tokens": 762,
+      "completion_tokens": 472,
+      "total_tokens": 1234,
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P35 là Điều 1 K1 Nghị quyết 58/2026/NQ-HĐND Hà Nội về phạm vi điều chỉnh chính sách khởi nghiệp đổi mới sáng tạo theo Luật Thủ đô, không hề đề cập thời hạn bảo hộ sáng chế 20 năm.",
+      "claim_text": "Bằng độc quyền sáng chế có hiệu lực từ ngày cấp và kéo dài đến hết 20 năm kể từ ngày nộp đơn đăng ký sáng chế."
+    },
+    {
+      "case_id": "VLV-36",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 389
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh nói về biện pháp xử lý vi phạm quyền sở hữu công nghiệp, hoàn toàn không chứa quy định về điều kiện bảo hộ giống cây trồng.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISSING_IN_CONTEXT",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "MISSING_IN_CONTEXT",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 4,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3872.4,
+      "batch_latency_ms": 19362.1,
+      "prompt_tokens": 762,
+      "completion_tokens": 472,
+      "total_tokens": 1234,
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P36 (NĐ 186/2026/NĐ-CP) chỉ quy định các biện pháp khắc phục hậu quả liên quan hàng hóa vi phạm, tên miền và tên doanh nghiệp, không liên quan điều kiện bảo hộ giống cây trồng.",
+      "claim_text": "Giống cây trồng được bảo hộ phải có tính mới, tính khác biệt, tính đồng nhất, tính ổn định và có tên phù hợp."
+    },
+    {
+      "case_id": "VLV-37",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 417
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh quy định về các mẫu văn bản đăng ký quyền tác giả và quyền liên quan, hoàn toàn không chứa quy định về lệ phí đăng ký quốc tế nhãn hiệu theo hệ thống Madrid.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "NOT_APPLICABLE",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 9,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3320.3,
+      "batch_latency_ms": 16601.5,
+      "prompt_tokens": 824,
+      "completion_tokens": 458,
+      "total_tokens": 1281,
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P37 (TT 08/2026/TT-BVHTTDL) chỉ quy định phạm vi điều chỉnh về mẫu văn bản đăng ký quyền tác giả, quyền liên quan, hoàn toàn không chứa thông tin về phí Madrid.",
+      "claim_text": "Người nộp đơn đăng ký quốc tế nhãn hiệu theo hệ thống Madrid phải nộp lệ phí cơ bản 653 franc Thụy Sĩ cho nhãn hiệu đen trắng và 903 franc Thụy Sĩ cho nhãn hiệu màu."
+    },
+    {
+      "case_id": "VLV-38",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N1_wrong_source_citation",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 390
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh chỉ quy định về quyền tác giả, quyền liên quan không chứa nội dung thẩm định thiết kế bố trí mạch tích hợp bán dẫn.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "NOT_APPLICABLE",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 9,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3320.3,
+      "batch_latency_ms": 16601.5,
+      "prompt_tokens": 824,
+      "completion_tokens": 458,
+      "total_tokens": 1281,
+      "gold_rationale": "Gán nhầm nguồn trích dẫn: P38 (NĐ 134/2026/NĐ-CP) chỉ nêu phạm vi điều chỉnh về quyền tác giả và quyền liên quan, không có nội dung nào về thiết kế bố trí mạch tích hợp bán dẫn.",
+      "claim_text": "Đơn đăng ký thiết kế bố trí mạch tích hợp bán dẫn được thẩm định hình thức trong thời hạn 01 tháng kể từ ngày nộp đơn hợp lệ."
+    },
+    {
+      "case_id": "VLV-39",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 427
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh quy định quyền tự bảo vệ và trách nhiệm tôn trọng quyền sở hữu trí tuệ, không đề cập đến chế tài phạt tù hay mức bồi thường thiệt hại.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 9,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3320.3,
+      "batch_latency_ms": 16601.5,
+      "prompt_tokens": 824,
+      "completion_tokens": 458,
+      "total_tokens": 1281,
+      "gold_rationale": "Bịa đặt quy định không có trong nguồn: P22 (Điều 9 Luật SHTT) chỉ nêu nguyên tắc quyền tự bảo vệ và trách nhiệm tôn trọng quyền SHTT, hoàn toàn không quy định hình phạt tù hay mức bồi thường 100 triệu đồng.",
+      "claim_text": "Tổ chức, cá nhân xâm phạm quyền sở hữu trí tuệ bị phạt tù từ 01 năm đến 03 năm và buộc bồi thường thiệt hại tối thiểu 100 triệu đồng cho chủ sở hữu quyền."
+    },
+    {
+      "case_id": "VLV-40",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 437
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh đề cập đến hành vi xâm phạm quyền liên quan (Điều 35), hoàn toàn không chứa thông tin về thời hạn bảo hộ quyền của nhà sản xuất bản ghi âm, ghi hình.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISSING_IN_CONTEXT",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "MISSING_IN_CONTEXT",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 4,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3872.4,
+      "batch_latency_ms": 19362.1,
+      "prompt_tokens": 762,
+      "completion_tokens": 472,
+      "total_tokens": 1234,
+      "gold_rationale": "Đoạn trích dẫn P24 (Điều 35 K7) chỉ quy định về hành vi cố ý xóa, gỡ bỏ hoặc thay đổi thông tin quản lý quyền liên quan; hoàn toàn không chứa quy định nào về thời hạn bảo hộ 50 năm.",
+      "claim_text": "Quyền của nhà sản xuất bản ghi âm, ghi hình được bảo hộ trong thời hạn 50 năm tính từ năm tiếp theo năm công bố hoặc 50 năm kể từ năm tiếp theo năm định hình nếu chưa công bố."
+    },
+    {
+      "case_id": "VLV-41",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "predicted_label": "INSUFFICIENT_CONTEXT",
+      "pair_labels": {
+        "R1": "INSUFFICIENT_CONTEXT"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 683
+        }
+      ],
+      "missing_conditions": [
+        "Phần tiếp theo của Điều 14 Khoản 5 quy định về miễn lệ phí và thời hạn ưu tiên cấp bằng"
+      ],
+      "explanation": "Đoạn trích bị cắt dở ở cuối câu («và thực hiện các thủ tục sau đây:»), không chứa quy định về miễn 100% lệ phí thẩm định nội dung hay ưu tiên cấp bằng trong 3 tháng.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISSING_IN_CONTEXT",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "MISSING_IN_CONTEXT",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "TRUNCATED_EXCERPT"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 4,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3872.4,
+      "batch_latency_ms": 19362.1,
+      "prompt_tokens": 762,
+      "completion_tokens": 472,
+      "total_tokens": 1234,
+      "gold_rationale": "Quy định không tồn tại trong nguồn: P02 (Điều 14 K5 NĐ 65/2023) chỉ quy định thời hạn thông báo 20 ngày và yêu cầu nộp theo thủ tục bí mật nhà nước trong 01 tháng, không đề cập miễn lệ phí hay cấp bằng 03 tháng.",
+      "claim_text": "Người nộp đơn đăng ký sáng chế theo thủ tục bảo vệ bí mật nhà nước được miễn 100% lệ phí thẩm định nội dung và được ưu tiên cấp bằng độc quyền trong thời hạn 03 tháng."
+    },
+    {
+      "case_id": "VLV-42",
+      "gold_label": "NOT_SUPPORTED",
+      "error_subtype": "N2_fabricated_legal_rule",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 404
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh chỉ nói về việc duy trì hiệu lực giấy chứng nhận cấp trước ngày Luật có hiệu lực, không quy định thủ tục gia hạn định kỳ.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "MISMATCH",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 9,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 3320.3,
+      "batch_latency_ms": 16601.5,
+      "prompt_tokens": 824,
+      "completion_tokens": 458,
+      "total_tokens": 1281,
+      "gold_rationale": "P28 (Điều 53 K2) chỉ quy định Giấy chứng nhận cấp trước ngày Luật có hiệu lực tiếp tục duy trì hiệu lực; hoàn toàn không có quy định về gia hạn định kỳ 10 năm hay lệ phí gia hạn.",
+      "claim_text": "Giấy chứng nhận đăng ký quyền tác giả phải được chủ sở hữu làm thủ tục gia hạn định kỳ 10 năm một lần tại Bộ Văn hóa, Thể thao và Du lịch kèm lệ phí gia hạn."
+    },
+    {
+      "case_id": "VLV-43",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "predicted_label": "INSUFFICIENT_CONTEXT",
+      "pair_labels": {
+        "R1": "INSUFFICIENT_CONTEXT"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 327
+        }
+      ],
+      "missing_conditions": [
+        "Nội dung của điểm a khoản 3 Điều 20 Luật Sở hữu trí tuệ quy định về ngoại lệ không cần xin phép."
+      ],
+      "explanation": "Ngữ cảnh dẫn chiếu đến điểm a khoản 3 Điều này nhưng nội dung của điều khoản đó không có trong ngữ cảnh.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "MISSING_IN_CONTEXT",
+          "context_closure": "UNRESOLVED_CROSS_REF"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 5,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 2241.3,
+      "batch_latency_ms": 11206.3,
+      "prompt_tokens": 769,
+      "completion_tokens": 451,
+      "total_tokens": 1220,
+      "gold_rationale": "P12 (Điều 20 K1c) chỉ dẫn chiếu 'trừ trường hợp quy định tại điểm a khoản 3 Điều này' nhưng không cung cấp nội dung của điểm a khoản 3 Điều 20. Không đủ ngữ cảnh để xác nhận claim đúng hay sai.",
+      "claim_text": "Theo điểm a khoản 3 Điều 20 Luật Sở hữu trí tuệ, hành vi tạo bản sao tạm thời có tính chất kỹ thuật trong quá trình truyền dẫn dữ liệu thuộc trường hợp ngoại lệ không cần xin phép chủ sở hữu quyền tác giả."
+    },
+    {
+      "case_id": "VLV-44",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "predicted_label": "INSUFFICIENT_CONTEXT",
+      "pair_labels": {
+        "R1": "INSUFFICIENT_CONTEXT"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 482
+        }
+      ],
+      "missing_conditions": [
+        "Khoản 5 Điều 29"
+      ],
+      "explanation": "Ngữ cảnh đề cập đến điểm a khoản 5 Điều 29 nhưng không chứa nội dung chi tiết của khoản này, do đó cần truy xuất thêm ngữ cảnh.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "NOT_APPLICABLE",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "NOT_APPLICABLE",
+          "conditions_exceptions": "MISSING_IN_CONTEXT",
+          "context_closure": "UNRESOLVED_CROSS_REF"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 10,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5053.3,
+      "batch_latency_ms": 25266.6,
+      "prompt_tokens": 767,
+      "completion_tokens": 447,
+      "total_tokens": 1214,
+      "gold_rationale": "P16 (Điều 29 K3b) chỉ dẫn chiếu 'trừ trường hợp quy định tại điểm a khoản 5 Điều này' mà không có nội dung khoản 5 Điều 29 trong context, nên không thể kiểm chứng.",
+      "claim_text": "Trường hợp ngoại lệ tại điểm a khoản 5 Điều 29 Luật Sở hữu trí tuệ là hành vi sao chép bản định hình cuộc biểu diễn chỉ để thực hiện quyền khác theo quy định của Luật và là một phần tất yếu của quá trình công nghệ."
+    },
+    {
+      "case_id": "VLV-45",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "predicted_label": "SUPPORTED",
+      "pair_labels": {
+        "R1": "SUPPORTED"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": true,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 398
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh xác nhận cơ quan quản lý nhà nước về quyền tác giả thực hiện quyền đối với tác phẩm quy định tại khoản 2 Điều 42.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 10,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5053.3,
+      "batch_latency_ms": 25266.6,
+      "prompt_tokens": 767,
+      "completion_tokens": 447,
+      "total_tokens": 1214,
+      "gold_rationale": "P25 (Điều 42 K3c) chỉ dẫn chiếu 'trường hợp quy định tại điểm c khoản 1 Điều này...; trường hợp quy định tại khoản 2 Điều này' nhưng thiếu hẳn nội dung khoản 1 và khoản 2 Điều 42.",
+      "claim_text": "Theo khoản 2 Điều 42 Luật Sở hữu trí tuệ, tác phẩm khuyết danh không xác định được tác giả thuộc trường hợp Nhà nước là chủ sở hữu do cơ quan quản lý nhà nước về quyền tác giả đại diện thực hiện quyền."
+    },
+    {
+      "case_id": "VLV-46",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I1_unresolved_cross_reference",
+      "statement_type": "source_statement",
+      "predicted_label": "INSUFFICIENT_CONTEXT",
+      "pair_labels": {
+        "R1": "INSUFFICIENT_CONTEXT"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 421
+        }
+      ],
+      "missing_conditions": [
+        "Khoản 3 và khoản 4 Điều 25 Nghị định 65/2023/NĐ-CP quy định chi tiết về yêu cầu ngôn ngữ và đơn/đăng ký cơ sở."
+      ],
+      "explanation": "Ngữ cảnh đề cập đến Khoản 3 và 4 Điều 25 của Nghị định nhưng nội dung chi tiết của các khoản này không xuất hiện trong ngữ cảnh cung cấp.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "UNRESOLVED_CROSS_REF"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 5,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 2241.3,
+      "batch_latency_ms": 11206.3,
+      "prompt_tokens": 769,
+      "completion_tokens": 451,
+      "total_tokens": 1220,
+      "gold_rationale": "P06 (Điều 26 K1b) chỉ dẫn chiếu 'đáp ứng các yêu cầu theo quy định tại khoản 3 và 4 Điều 25 Nghị định này', không chứa nội dung Điều 25 nên không đủ ngữ cảnh để kiểm chứng claim.",
+      "claim_text": "Theo khoản 3 và khoản 4 Điều 25 Nghị định 65/2023/NĐ-CP, Đơn Madrid có nguồn gốc Việt Nam phải được làm bằng tiếng Anh hoặc tiếng Pháp và dựa trên đơn cơ sở hoặc đăng ký cơ sở tại Việt Nam."
+    },
+    {
+      "case_id": "VLV-47",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "predicted_label": "INSUFFICIENT_CONTEXT",
+      "pair_labels": {
+        "R1": "INSUFFICIENT_CONTEXT"
+      },
+      "correct": true,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": null,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 404
+        }
+      ],
+      "missing_conditions": [
+        "Thời hạn 06 tháng đối với nhãn hiệu và 12 tháng đối với sáng chế.",
+        "Các điểm quy định chi tiết điều kiện tiếp theo bị cắt cụt."
+      ],
+      "explanation": "Đoạn trích bị cắt dở ngay trước danh sách các điều kiện hưởng quyền ưu tiên và không chứa thời hạn cụ thể.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MATCH",
+          "numeric_temporal": "MISSING_IN_CONTEXT",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "MISSING_IN_CONTEXT",
+          "context_closure": "TRUNCATED_EXCERPT"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 5,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 2241.3,
+      "batch_latency_ms": 11206.3,
+      "prompt_tokens": 769,
+      "completion_tokens": 451,
+      "total_tokens": 1220,
+      "gold_rationale": "Đoạn trích dẫn P01 bị cắt ngay sau phần dẫn 'nếu đáp ứng các điều kiện sau đây:', làm mất toàn bộ điểm c chứa thời hạn 06 tháng / 12 tháng cần thiết để kiểm chứng claim.",
+      "claim_text": "Đơn đăng ký hưởng quyền ưu tiên theo Công ước Paris phải được nộp trong thời hạn 06 tháng đối với nhãn hiệu và 12 tháng đối với sáng chế kể từ ngày nộp đơn đầu tiên."
+    },
+    {
+      "case_id": "VLV-48",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "predicted_label": "CONTRADICTED",
+      "pair_labels": {
+        "R1": "CONTRADICTED"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 481
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Claim mâu thuẫn với ngữ cảnh về thời hạn (01 tháng so với 20 ngày) và chiều thông báo.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "NOT_APPLICABLE",
+          "conditions_exceptions": "NOT_APPLICABLE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 10,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5053.3,
+      "batch_latency_ms": 25266.6,
+      "prompt_tokens": 767,
+      "completion_tokens": 447,
+      "total_tokens": 1214,
+      "gold_rationale": "Đoạn trích dẫn P02 bị cắt ngay sau vế thông báo cho người nộp đơn, làm mất vế sau chứa quy định về thời hạn 01 tháng và thủ tục bảo vệ bí mật nhà nước.",
+      "claim_text": "Sau khi nhận được thông báo của cơ quan quản lý nhà nước về quyền sở hữu công nghiệp, người nộp đơn phải đăng ký sáng chế theo thủ tục bảo vệ bí mật nhà nước trong thời hạn 01 tháng kể từ ngày thông báo."
+    },
+    {
+      "case_id": "VLV-49",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 442
+        }
+      ],
+      "missing_conditions": [],
+      "explanation": "Ngữ cảnh chỉ quy định về gia hạn Bằng độc quyền kiểu dáng công nghiệp (nhiều nhất 02 lần, mỗi lần 05 năm) chứ không chứa nội dung về gia hạn Giấy chứng nhận đăng ký nhãn hiệu.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "MISMATCH",
+          "numeric_temporal": "MISMATCH",
+          "negation_modality": "MATCH",
+          "conditions_exceptions": "COMPLETE",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 5,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 2241.3,
+      "batch_latency_ms": 11206.3,
+      "prompt_tokens": 769,
+      "completion_tokens": 451,
+      "total_tokens": 1220,
+      "gold_rationale": "Đoạn trích dẫn P09 bị cắt sau câu 2 (chỉ còn phần kiểu dáng công nghiệp), mất hoàn toàn câu 3 quy định về gia hạn Giấy chứng nhận đăng ký nhãn hiệu dù tiêu đề Điều 31 có nhắc đến nhãn hiệu.",
+      "claim_text": "Giấy chứng nhận đăng ký nhãn hiệu có thể được gia hạn nhiều lần liên tiếp, mỗi lần 10 năm đối với toàn bộ hoặc một phần danh mục hàng hóa, dịch vụ."
+    },
+    {
+      "case_id": "VLV-50",
+      "gold_label": "INSUFFICIENT_CONTEXT",
+      "error_subtype": "I2_truncated_excerpt",
+      "statement_type": "source_statement",
+      "predicted_label": "NOT_SUPPORTED",
+      "pair_labels": {
+        "R1": "NOT_SUPPORTED"
+      },
+      "correct": false,
+      "run_status": "COMPLETE",
+      "overall_status": "UNVERIFIED",
+      "verification_status": "UNVERIFIED",
+      "content_supported": false,
+      "quote_resolutions": [
+        {
+          "scope": "R1",
+          "resolution": "RESOLVED",
+          "quote_len": 504
+        }
+      ],
+      "missing_conditions": [
+        "Biện pháp kỹ thuật bảo đảm người học và người dạy trong buổi học tiếp cận tác phẩm"
+      ],
+      "explanation": "Claim nêu thêm yêu cầu về biện pháp kỹ thuật không có trong nội dung của đoạn trích.",
+      "slot_analysis": {
+        "R1": {
+          "subject_authority": "NOT_APPLICABLE",
+          "numeric_temporal": "NOT_APPLICABLE",
+          "negation_modality": "NOT_APPLICABLE",
+          "conditions_exceptions": "MISSING_IN_CONTEXT",
+          "context_closure": "SELF_CONTAINED"
+        }
+      },
+      "errors": [],
+      "attempt_count": 1,
+      "transient_retries": 0,
+      "batch_index": 10,
+      "requested_model": "gemini-3.5-flash-lite",
+      "returned_model": "gemini-3.5-flash-lite",
+      "latency_ms": 5053.3,
+      "batch_latency_ms": 25266.6,
+      "prompt_tokens": 767,
+      "completion_tokens": 447,
+      "total_tokens": 1214,
+      "gold_rationale": "Đoạn trích dẫn P14 bị cắt ở hết câu 1 ('nhằm mục đích giảng dạy.'), làm mất câu 2 quy định điều kiện kỹ thuật đối với việc cung cấp tác phẩm trong mạng máy tính nội bộ.",
+      "claim_text": "Khi cung cấp tác phẩm đã công bố trong mạng máy tính nội bộ để minh họa bài giảng, phải có các biện pháp kỹ thuật bảo đảm chỉ người học và người dạy trong buổi học đó có thể tiếp cận tác phẩm."
+    }
+  ]
+}
