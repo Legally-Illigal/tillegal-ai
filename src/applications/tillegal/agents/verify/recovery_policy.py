@@ -72,9 +72,14 @@ def propose_recovery(report):
     revisions, searches, missing = [], [], []
     missing_user_facts = False
     for claim in report["claim_reports"]:
+        joint = claim.get("joint")
+        # Multi-citation claim whose joint assessment already supports the claim:
+        # do not trigger REVISE_DRAFT or SEARCH_MORE because individual pairs are partial.
+        if joint is not None and joint.get("label") == "SUPPORTED":
+            continue
         semantics = [p.get("semantic") for p in claim["pairs"].values()]
-        if claim.get("joint") is not None:
-            semantics.append(claim["joint"])
+        if joint is not None:
+            semantics.append(joint)
         semantics = [s for s in semantics if s]
         gaps = [g for s in semantics for g in s.get("missing_conditions", []) if g.strip()]
         if (

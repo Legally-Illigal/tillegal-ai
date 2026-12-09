@@ -22,8 +22,6 @@ class FixtureVerifier:
                 {
                     "citation_id": citation["citation_id"],
                     "assessment": {
-                        "label": "SUPPORTED",
-                        "explanation": "Fixture only; no legal verification.",
                         "quotes": [
                             {
                                 "context_id": context.context_id,
@@ -31,7 +29,16 @@ class FixtureVerifier:
                                 "quote": context.text,
                             }
                         ],
+                        "slot_analysis": {
+                            "subject_authority": "MATCH",
+                            "numeric_temporal": "NOT_APPLICABLE",
+                            "negation_modality": "MATCH",
+                            "conditions_exceptions": "COMPLETE",
+                            "context_closure": "SELF_CONTAINED",
+                        },
                         "missing_conditions": [],
+                        "explanation": "Fixture only; no legal verification.",
+                        "label": "SUPPORTED",
                     },
                 }
             )

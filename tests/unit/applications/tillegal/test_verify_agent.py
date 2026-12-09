@@ -28,8 +28,6 @@ def replies(summary, label="SUPPORTED"):
         for rid in claim["citation_ids"]:
             citation = next(c for c in summary["citations"] if c["citation_id"] == rid)
             a = {
-                "label": label,
-                "explanation": "Fixture only, not legal evaluation.",
                 "quotes": [
                     {
                         "context_id": rid + ":cited:0",
@@ -37,7 +35,16 @@ def replies(summary, label="SUPPORTED"):
                         "quote": citation["content"],
                     }
                 ],
+                "slot_analysis": {
+                    "subject_authority": "MATCH",
+                    "numeric_temporal": "NOT_APPLICABLE",
+                    "negation_modality": "MATCH",
+                    "conditions_exceptions": "COMPLETE",
+                    "context_closure": "SELF_CONTAINED",
+                },
                 "missing_conditions": [],
+                "explanation": "Fixture only, not legal evaluation.",
+                "label": label,
             }
             pairs.append({"citation_id": rid, "assessment": a})
         result[claim["claim_id"]] = {"pairs": pairs}
