@@ -233,3 +233,29 @@ Thực nghiệm chia 50 ca `v1.1` thành 10 batches phân tầng × 5 claims (`s
   - **`VLV-27` (`P1_omitted_exception`):** `R1 = PARTIALLY_SUPPORTED`, `quotes_resolved = True`, chỉ rõ ngoại lệ *"trừ trường hợp... đã được công bố để giảng dạy"*, `propose_recovery() = SEARCH_MORE (SEARCHABLE_CONTEXT_GAP)` (2,707 ms) — **PASS**.
   - **`VLV-08` (`S2_multi_citation_joint`):** `R1 = PARTIALLY_SUPPORTED`, `R2 = PARTIALLY_SUPPORTED`, `joint = SUPPORTED`, `quotes_resolved = True`, `propose_recovery() = STOP (NO_SUPPORTED_RECOVERY_ACTION)` (4,254 ms) — **PASS**.
 - **Demo Replay (`demo_verify.py --mode replay --case all`):** **PASS** (exit code `0`).
+
+---
+
+## Phần 10 — Bảng Tổng hợp Metrics Project 9 (Đồng bộ Offline với Production sau Bản vá Multi-Citation)
+
+> **Phương pháp & Nguồn dữ liệu:** Tính toán 100% offline (0 LLM API calls) từ 2 file raw prediction gốc bất biến [results/v1_v1_1_flash_lite.json](results/v1_v1_1_flash_lite.json) (SHA-256 `e57c9e32506dbcd8...`, `resolve_source=False`) và [results/hard30_v1.json](results/hard30_v1.json) (SHA-256 `26f999d2437129a2...`, `resolve_source=False`), kết hợp re-score recovery bằng hàm `propose_recovery()` production đã vá multi-citation tại `src/applications/tillegal/agents/verify/recovery_policy.py` ([results/recovery_comparison_b0_vs_v1.json](results/recovery_comparison_b0_vs_v1.json), [results/hard30_recovery_comparison.json](results/hard30_recovery_comparison.json)).
+
+| Metric / Chỉ tiêu Project 9 | Công thức & Ghi chú | `ViLegalVerify-50 v1.1` (`V1`, N=50) | `Unseen Hard-Blind-30` (`V1`, N=30) | Ngưỡng / Đánh giá |
+| :--- | :--- | :---: | :---: | :---: |
+| **Pre-Verify Citation Precision (Baseline chưa lọc)** | $\text{Support}(\text{SUPPORTED}) / N$ (nếu xuất toàn bộ draft không qua Verify) | **24.00%** (12/50) | **20.00%** (6/30) | Baseline đối chứng |
+| **Post-Verify Citation Precision — All-5-Class** | $\text{TP}_{\text{SUP}} / (\text{TP}_{\text{SUP}} + \text{FP}_{\text{SUP}})$ trên cả 5 nhãn | **91.67%** (11/12) | **75.00%** (6/8)\* | `>= 90%` (Dev PASS; Hard\* xem chú thích) |
+| **Post-Verify Citation Precision — Strict Defective (excl. `INSUFFICIENT_CONTEXT`)** | $\text{TP}_{\text{SUP}} / (\text{TP}_{\text{SUP}} + \text{FP}_{\text{Defective} \to \text{SUP}})$ | **100.00%** (11/11) | **100.00%** (6/6) | `>= 90%` (**PASS** cả 2 tập) |
+| **Exact Quote Match** | $1 - \text{quote\_failure\_rate}$ (`resolve_quote()` exact substring) | **100.00%** (50/50) | **100.00%** (30/30) | `100%` (**PASS** cả 2 tập) |
+| **Unsupported-Claim Detection F1 — Strict Defective** | Positive = `{CON, PART, NOT_SUP}`, loại `gold == INSUFFICIENT_CONTEXT` | **0.9831** (P=1.0000, R=0.9667) | **0.9730** (P=1.0000, R=0.9474) | `>= 0.80` (**PASS** cả 2 tập) |
+| **Unsupported-Claim Detection F1 — All Non-Supported** | Positive = `{CON, PART, NOT_SUP, INSUFF}`, Negative = `SUPPORTED` | **0.9737** (P=0.9737, R=0.9737) | **0.9565** (P=1.0000, R=0.9167) | `>= 0.80` (**PASS** cả 2 tập) |
+| **False Accept Rate (FAR) — Strict Defective / All Non-Supported** | Tỷ lệ ca Defective / Non-Supported bị chấm nhầm `SUPPORTED` | **0.00%** (0/30) / **2.63%** (1/38) | **0.00%** (0/19) / **8.33%** (2/24) | 0% Defective lọt qua |
+| **Macro-F1 (5 nhãn)** | Trung bình cộng F1 của 5 lớp (`SUP, CON, PART, NOT_SUP, INSUFF`) | **0.8858** | **0.8064** | Chỉ số phân loại chính |
+| **Macro-F1 (4 nhãn, loại `INSUFFICIENT_CONTEXT`)** | Trung bình cộng `per_class[lbl].f1` trên 4 lớp `{SUP, CON, PART, NOT_SUP}` | **0.9406** | **0.8830** | Bổ sung đối chứng 4 nhãn |
+| **Latency (Mean / Median / P95)** | Tính từ `latency_ms` từng ca trong raw prediction JSON | **7,576.4 / 6,259.4 / 18,533.8 ms** | **5,459.4 / 3,736.3 / 14,449.3 ms** | `gemini-3.5-flash-lite` |
+| **Token Usage (Total / Avg per case)** | Tổng prompt + completion tokens trên toàn tập | **117,664** (`2,353.3`/ca) | **73,478** (`2,449.3`/ca) | Per-claim isolation |
+| **Recovery: Defective `STOP` Leak** | Số ca `{CON, PART, NOT_SUP}` bị `propose_recovery()` trả `STOP` | **0.00%** (0/30) | **0.00%** (0/19) | Tuyệt đối 0 ca lỗi lọt |
+| **Recovery: `SUPPORTED` → `REVISE_DRAFT` / `STOP` (sau vá multi-citation)** | Tỷ lệ kích hoạt nhầm `REVISE_DRAFT` trên ca `SUPPORTED` (`VLV-08`, `VLV-10` đã chuyển `STOP`) | **0** `REVISE_DRAFT` / **11** `STOP` (+1 `SEARCH_MORE` do `VLV-02`) | **0** `REVISE_DRAFT` / **6** `STOP` | Vá triệt để bug multi-citation |
+| **Recovery: Tỷ lệ kích hoạt `SEARCH_MORE` (`INSUFFICIENT_CONTEXT` / `PARTIALLY_SUPPORTED`)** | Tỷ lệ `propose_recovery()` chọn đúng nhánh `SEARCH_MORE` | **75.00%** (6/8) / **100.00%** (10/10) | **40.00%** (2/5) / **100.00%** (6/6) | Khôi phục từ B0 (`12.5%` / `0%`) |
+
+*\*Ghi chú `Post-Verify Citation Precision (All-5-Class) = 75.00% (6/8)` trên `Hard-Blind-30`: Cả 2/2 ca False Positive (`VLV-H27`, `VLV-H28`) đều thuộc nhóm dẫn chiếu chéo ngoài ngữ cảnh (`HI1_real_cross_ref`, `gold_label = INSUFFICIENT_CONTEXT`) ở chế độ `resolve_source=False` (không mở rộng DB); hoàn toàn không có ca lỗi nội dung (`CONTRADICTED`/`PARTIALLY_SUPPORTED`/`NOT_SUPPORTED`) nào lọt qua (`Strict Defective FAR = 0.00%`, `Strict Defective Citation Precision = 100.00%`).*
+
