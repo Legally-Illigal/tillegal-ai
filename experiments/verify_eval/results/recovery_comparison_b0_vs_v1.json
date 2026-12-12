@@ -470,9 +470,9 @@
     "matrix_gold_x_action": {
       "SUPPORTED": {
         "SEARCH_MORE": 1,
-        "REVISE_DRAFT": 2,
+        "REVISE_DRAFT": 0,
         "RETRY_VERIFY": 0,
-        "STOP": 9
+        "STOP": 11
       },
       "CONTRADICTED": {
         "SEARCH_MORE": 0,
@@ -501,9 +501,8 @@
     },
     "reasons_by_gold_label": {
       "SUPPORTED": {
-        "STOP:NO_SUPPORTED_RECOVERY_ACTION": 9,
-        "SEARCH_MORE:SEARCHABLE_CONTEXT_GAP": 1,
-        "REVISE_DRAFT:DRAFT_CONTENT_NOT_SUPPORTED": 2
+        "STOP:NO_SUPPORTED_RECOVERY_ACTION": 11,
+        "SEARCH_MORE:SEARCHABLE_CONTEXT_GAP": 1
       },
       "CONTRADICTED": {
         "REVISE_DRAFT:DRAFT_CONTENT_NOT_SUPPORTED": 12
@@ -593,8 +592,8 @@
         "gold_label": "SUPPORTED",
         "error_subtype": "S2_multi_citation_joint",
         "predicted_label": "SUPPORTED",
-        "action": "REVISE_DRAFT",
-        "reason": "DRAFT_CONTENT_NOT_SUPPORTED",
+        "action": "STOP",
+        "reason": "NO_SUPPORTED_RECOVERY_ACTION",
         "missing_conditions_count": 0
       },
       "VLV-09": {
@@ -609,8 +608,8 @@
         "gold_label": "SUPPORTED",
         "error_subtype": "S2_multi_citation_joint",
         "predicted_label": "SUPPORTED",
-        "action": "REVISE_DRAFT",
-        "reason": "DRAFT_CONTENT_NOT_SUPPORTED",
+        "action": "STOP",
+        "reason": "NO_SUPPORTED_RECOVERY_ACTION",
         "missing_conditions_count": 0
       },
       "VLV-11": {
