@@ -82,7 +82,7 @@
 
 | Gold Label | B0: `SEARCH_MORE` | B0: `REVISE_DRAFT` | B0: `STOP` | V1: `SEARCH_MORE` | V1: `REVISE_DRAFT` | V1: `STOP` |
 |---|---:|---:|---:|---:|---:|---:|
-| `SUPPORTED` | 0 | 1 | 5 | **0** | **0** | **6** |
+| `SUPPORTED` | 0 | 0 | 6 | **0** | **0** | **6** |
 | `CONTRADICTED` | 0 | 7 | 0 | **0** | **7** | **0** |
 | `PARTIALLY_SUPPORTED` | 3 | 0 | 3 | **6** | **0** | **0** |
 | `NOT_SUPPORTED` | 0 | 6 | 0 | **1** | **5** | **0** |

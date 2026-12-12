@@ -3,9 +3,9 @@
     "matrix": {
       "SUPPORTED": {
         "SEARCH_MORE": 0,
-        "REVISE_DRAFT": 1,
+        "REVISE_DRAFT": 0,
         "RETRY_VERIFY": 0,
-        "STOP": 5
+        "STOP": 6
       },
       "CONTRADICTED": {
         "SEARCH_MORE": 0,
@@ -34,8 +34,7 @@
     },
     "reasons": {
       "SUPPORTED": {
-        "NO_SUPPORTED_RECOVERY_ACTION": 5,
-        "DRAFT_CONTENT_NOT_SUPPORTED": 1
+        "NO_SUPPORTED_RECOVERY_ACTION": 6
       },
       "CONTRADICTED": {
         "DRAFT_CONTENT_NOT_SUPPORTED": 7
@@ -96,8 +95,8 @@
         "gold_label": "SUPPORTED",
         "error_subtype": "HS2_multi_citation_joint",
         "predicted_label": "SUPPORTED",
-        "recovery_kind": "REVISE_DRAFT",
-        "recovery_reason": "DRAFT_CONTENT_NOT_SUPPORTED"
+        "recovery_kind": "STOP",
+        "recovery_reason": "NO_SUPPORTED_RECOVERY_ACTION"
       },
       {
         "case_id": "VLV-H05",
