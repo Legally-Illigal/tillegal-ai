@@ -39,7 +39,7 @@ select = ["E", "F", "I", "N", "W", "UP"]
 "scripts/*" = ["E402", "E501"]
 # Evaluation harnesses carry long Vietnamese scenario tables and load dotenv first.
 "tests/evaluation/*" = ["E402", "E501"]
-# Research and evaluation scripts under experiments/ load dotenv/sys.path first and hold long Vietnamese text.
+# Research & evaluation scripts adjust sys.path before src imports and embed long Vietnamese passages.
 "experiments/*" = ["E402", "E501"]
 
 [tool.mypy]
