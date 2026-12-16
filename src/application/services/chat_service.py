@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -23,6 +24,7 @@ from src.applications.tillegal.agents.verify.temporal import citation_reported_v
 from src.applications.tillegal.conversation import ContextResolutionError
 from src.applications.tillegal.graphs.display import render_workflow_display
 from src.applications.tillegal.runtime_profile import build_live_workflow, profile_for_mode
+from src.framework.observability.events import log_event
 from src.framework.runtime.execution_context import ExecutionContext
 
 # Graph node name -> (stage key, human label) emitted as SSE "status" events.
@@ -104,6 +106,15 @@ class ChatService:
         try:
             day = day or request.as_of_date or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
             run_id = run_id or "consult-" + uuid4().hex
+            started = time.perf_counter()
+            log_event(
+                "consultation_started",
+                component="consultation.service",
+                run_id=run_id,
+                workflow_mode=request.workflow_mode,
+                input_chars=len(request.prompt),
+                history_turns=len(request.history),
+            )
             context = ExecutionContext(run_id=run_id, request_id=request_id)
             if self.factory is not None:
                 service = self.factory(profile, day, run_id)
@@ -200,6 +211,17 @@ class ChatService:
                             else None,
                         }
                     )
+            stop_reason = output.stop_reason if output else result.resolution.reason_code
+            log_event(
+                "consultation_completed",
+                component="consultation.service",
+                run_id=run_id,
+                duration_ms=round((time.perf_counter() - started) * 1000),
+                workflow_status=result.workflow_status,
+                stop_reason=stop_reason,
+                citation_count=len(citations),
+                verification_status=output.verification_status if output else "NOT_RUN",
+            )
             return ConsultationResponse(
                 content=(
                     render_workflow_display(output, temporal_enabled=profile.check_temporal, web_compatible=True)
@@ -217,7 +239,7 @@ class ChatService:
                 verification_overall_status=(
                     output.verification_report["overall_status"] if output and output.verification_report else None
                 ),
-                stop_reason=output.stop_reason if output else result.resolution.reason_code,
+                stop_reason=stop_reason,
             )
         except ConsultationExecutionError:
             raise
@@ -262,8 +284,17 @@ class ChatService:
             return
         self.inflight += 1
         queue: asyncio.Queue = asyncio.Queue()
+        run_started = time.perf_counter()
 
         async def progress(node_name, delta):
+            elapsed_ms = round((time.perf_counter() - run_started) * 1000)
+            log_event(
+                "pipeline_stage",
+                component="consultation.service",
+                run_id=run_id,
+                node=node_name,
+                elapsed_ms=elapsed_ms,
+            )
             queue.put_nowait(node_name)
 
         exec_task = None
@@ -320,5 +351,14 @@ class ChatService:
             self.tasks.discard(exec_task)
             self.inflight -= 1
         done_payload = response.model_dump(mode="json", by_alias=True)
+        log_event(
+            "consultation_stream_completed",
+            component="consultation.service",
+            run_id=run_id,
+            duration_ms=round((time.perf_counter() - run_started) * 1000),
+            workflow_status=response.workflow_status,
+            stop_reason=response.stop_reason,
+            citation_count=len(response.citations),
+        )
         yield ("citations", {"citations": done_payload["citations"]})
         yield ("done", done_payload)

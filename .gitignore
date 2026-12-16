@@ -239,3 +239,4 @@ tests/evaluation/results/
 
 # Local diagnostics and run artifacts (regenerable)
 tmp/
+logs/

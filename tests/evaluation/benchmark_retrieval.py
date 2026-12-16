@@ -106,6 +106,19 @@ def check_evidence_relevant(
     return expected_doc_check(evidence.title or "", evidence.chunk_key or "")
 
 
+def extract_rerank_outcome(res: Any) -> dict[str, Any]:
+    """Ghi lại trạng thái reranking (APPLIED/FALLBACK/...) để fallback không bao giờ im lặng."""
+    meta = getattr(res, "reranking", None)
+    if meta is None:
+        return {}
+    warning_codes = [w.code for w in (res.warnings or ()) if getattr(w, "code", None)]
+    return {
+        "rerank_status": meta.status,
+        "rerank_failure_code": meta.failure_code,
+        "rerank_warnings": warning_codes,
+    }
+
+
 async def evaluate_single_retrieval(
     retrieval_service: Any,
     query: str,
@@ -159,6 +172,7 @@ async def evaluate_single_retrieval(
         "reciprocal_rank": reciprocal_rank,
         "precision_at_k": precision_at_k,
         "hits_at": hits_at,
+        **extract_rerank_outcome(res),
     }
 
 
@@ -170,15 +184,28 @@ async def run_retrieval_benchmark(
     concurrency: int,
     dense_model_path: Path | None = None,
     rerank_pool: int | None = None,
+    rerank_model_path: Path | None = None,
     strict: bool = True,
     timeout_seconds: float = 30,
+    rerank_total_timeout: float = 40,
+    rerank_inference_timeout: float = 10,
+    delay_seconds: float = 0,
 ) -> dict[str, Any]:
     settings = load_settings()
     rerank_config = None
     if rerank_pool is not None:
         from src.applications.tillegal.retrieval.reranking_models import RerankConfig
 
-        rerank_config = RerankConfig(enabled=True, candidate_pool=rerank_pool)
+        # Không có model_path → LocalCrossEncoder raise MODEL_NOT_PROVISIONED cho MỌI query
+        # → fallback RRF 100% mà không báo lỗi (đây chính là bug khiến lần chạy 01/12
+        # ghi "rerank_pool=50" nhưng thực chất là no-op).
+        rerank_config = RerankConfig(
+            enabled=True,
+            candidate_pool=rerank_pool,
+            model_path=rerank_model_path,
+            total_timeout_seconds=rerank_total_timeout,
+            inference_timeout_seconds=rerank_inference_timeout,
+        )
     retrieval_service = create_retrieval_service(
         settings.supabase,
         dense_model_path=dense_model_path,
@@ -202,6 +229,13 @@ async def run_retrieval_benchmark(
     print(f"  Mode          : {mode.value.upper()}")
     print(f"  Doc matching  : {'STRICT (đúng văn bản kỳ vọng)' if strict else 'LENIENT (chỉ khớp số điều)'}")
     print(f"  Top K         : {top_k}")
+    if rerank_config is not None:
+        print(f"  Rerank        : ON, pool={rerank_pool}, model={rerank_model_path}")
+        print(f"                  total_timeout={rerank_total_timeout}s, inference_timeout={rerank_inference_timeout}s")
+    if delay_seconds > 0:
+        print(f"  Pacing        : nghỉ {delay_seconds}s giữa các query (chống nghẽn Supabase)")
+        if concurrency > 1:
+            print("  !!! CẢNH BÁO: --delay chỉ có tác dụng khi --concurrency 1.")
     print(f"  Started At    : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"{'='*75}\n")
 
@@ -222,13 +256,19 @@ async def run_retrieval_benchmark(
                 expected_documents=case.get("expected_documents", []),
                 strict=strict,
             )
+            if delay_seconds > 0:
+                # Giãn nhịp giữa các query để tránh nghẽn Supabase (chỉ có tác dụng khi concurrency=1).
+                await asyncio.sleep(delay_seconds)
             hit_str = f"Rank={res['first_hit_rank']}" if res["first_hit_rank"] else "MISS"
             if res["status"] == "FAILED":
                 hit_str = f"ERROR: {res['error_code']}"
             status_emoji = "✅" if res["hits_at"].get(min(top_k, 5)) else "❌"
             if res["status"] == "FAILED":
                 res = {**res, "reciprocal_rank": None, "precision_at_k": None, "hits_at": None}
-            print(f"  [{case['id']}] {status_emoji} {hit_str:<10} latency={res['latency_ms']}ms")
+            rerank_flag = ""
+            if res.get("rerank_status") == "FALLBACK":
+                rerank_flag = f" [RERANK FALLBACK: {res.get('rerank_failure_code')}]"
+            print(f"  [{case['id']}] {status_emoji} {hit_str:<10} latency={res['latency_ms']}ms{rerank_flag}")
             return {
                 "id": case.get("id"),
                 "category": case.get("category"),
@@ -275,6 +315,13 @@ async def run_retrieval_benchmark(
             "mrr": round(v["rr_sum"] / v["total"], 3),
         }
 
+    # Trạng thái reranking: đếm APPLIED vs FALLBACK để phát hiện no-op âm thầm
+    rerank_status_counts: dict[str, int] = {}
+    for r in results:
+        s = r.get("rerank_status")
+        if s:
+            rerank_status_counts[s] = rerank_status_counts.get(s, 0) + 1
+
     summary = {
         "run_at": datetime.now().isoformat(),
         "dataset": str(dataset_path),
@@ -282,6 +329,8 @@ async def run_retrieval_benchmark(
         "scoring_version": 2,
         "top_k": top_k,
         "rerank_pool": rerank_pool,
+        "rerank_model_path": str(rerank_model_path) if rerank_model_path else None,
+        "rerank_status_counts": rerank_status_counts or None,
         "total_cases": total,
         "scored_cases": len(completed),
         "failed_cases": failed_count,
@@ -309,6 +358,13 @@ async def run_retrieval_benchmark(
     print(f"  MRR (Mean RR)     : {summary['mean_reciprocal_rank']}")
     print(f"  Avg Precision@K   : {summary['avg_precision_at_k']:.1%}")
     print(f"  Avg Latency       : {summary['avg_latency_ms']} ms")
+    if rerank_config is not None:
+        applied = rerank_status_counts.get("APPLIED", 0)
+        fallback = rerank_status_counts.get("FALLBACK", 0)
+        print(f"  Reranking         : APPLIED={applied}, FALLBACK={fallback}, khác={total - applied - fallback}")
+        if applied == 0:
+            print("  !!! CẢNH BÁO: rerank KHÔNG chạy trên case nào — kết quả chỉ là thứ tự RRF của hybrid. "
+                  "Kiểm tra --rerank-model-path và checkpoint cục bộ.")
     print("\n  By Category (Hit@5 & MRR):")
     for cat, v in cat_summary.items():
         print(f"    {cat:<25} Hit@5={v['hit_at_5_rate']:.1%}  MRR={v['mrr']}  (n={v['total']})")
@@ -351,6 +407,35 @@ def main():
         "Retrieve top-POOL rồi rerank về top-k.",
     )
     parser.add_argument(
+        "--rerank-model-path",
+        type=Path,
+        default=None,
+        help="Đường dẫn checkpoint cross-encoder cục bộ (bắt buộc khi --rerank). Ví dụ: "
+        "~/.cache/huggingface/hub/models--cross-encoder--mmarco-mMiniLMv2-L12-H384-v1/snapshots/<revision>. "
+        "Không có path → reranker fallback RRF cho mọi query (no-op) — giờ đây sẽ bị chặn sớm.",
+    )
+    parser.add_argument(
+        "--rerank-total-timeout",
+        type=float,
+        default=40,
+        help="Timeout tổng (giây) cho fetch hybrid top-POOL + inference rerank. Mặc định 40 — "
+        "nên tăng (vd 120) khi Supabase chậm, vì lần 01/12 có case chết đúng ở mốc 40s này.",
+    )
+    parser.add_argument(
+        "--rerank-inference-timeout",
+        type=float,
+        default=10,
+        help="Timeout (giây) riêng cho bước cross-encoder inference trên CPU (mặc định 10).",
+    )
+    parser.add_argument(
+        "--delay",
+        type=float,
+        default=0,
+        metavar="SECONDS",
+        help="Nghỉ SECONDS giây giữa 2 query liên tiếp (chỉ có tác dụng khi --concurrency 1). "
+        "Dùng để giãn nhịp tránh nghẽn Supabase, vd --delay 12 cho 50 case ≈ +10 phút.",
+    )
+    parser.add_argument(
         "--lenient",
         action="store_true",
         help="Tắt matching theo văn bản (chỉ đếm hit theo số điều luật như bản cũ). "
@@ -365,6 +450,14 @@ def main():
         "hybrid": RetrievalMode.HYBRID,
     }
 
+    if args.rerank is not None and args.rerank_model_path is None:
+        parser.error(
+            "--rerank cần --rerank-model-path (checkpoint cục bộ). Thiếu path → reranker fallback RRF "
+            "cho mọi query và benchmark sẽ đo nhầm 'rerank' bằng thứ tự hybrid."
+        )
+    if args.rerank is not None and not args.rerank_model_path.is_dir():
+        parser.error(f"--rerank-model-path không tồn tại hoặc không phải thư mục: {args.rerank_model_path}")
+
     report = asyncio.run(
         run_retrieval_benchmark(
             dataset_path=args.dataset,
@@ -374,8 +467,12 @@ def main():
             concurrency=args.concurrency,
             dense_model_path=args.dense_model,
             rerank_pool=args.rerank,
+            rerank_model_path=args.rerank_model_path,
             strict=not args.lenient,
             timeout_seconds=args.timeout,
+            rerank_total_timeout=args.rerank_total_timeout,
+            rerank_inference_timeout=args.rerank_inference_timeout,
+            delay_seconds=args.delay,
         )
     )
 
