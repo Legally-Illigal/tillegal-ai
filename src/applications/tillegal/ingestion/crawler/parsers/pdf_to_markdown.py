@@ -44,6 +44,18 @@ def convert_pdf_to_markdown(content: bytes) -> str:
     return f"{markdown}\n"
 
 
+def markdown_from_plain_text(text: str) -> str:
+    """Turn tool-extracted plain text (e.g. OCR sidecars) into legal Markdown."""
+    pages = [page for page in re.split(r"\f", text) if page.strip()]
+    if not pages:
+        pages = [text]
+    markdown = "\n\n".join(_isolate_headings(page) for page in pages)
+    markdown = re.sub(r"\n{3,}", "\n\n", markdown.replace("\r\n", "\n").replace("\r", "\n")).strip()
+    if not markdown:
+        raise PdfNoTextLayerError("Extracted plain text is empty")
+    return f"{markdown}\n"
+
+
 def _isolate_headings(text: str) -> str:
     """Wrap heading-like lines in bold markers and give them their own paragraph."""
     lines: list[str] = []

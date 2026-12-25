@@ -14,6 +14,10 @@ from storage3.exceptions import StorageApiError
 from src.application.dto.source_document import SourceDocumentWrite
 from src.application.interfaces.object_storage import ObjectStorage
 from src.application.interfaces.source_document_store import SourceDocumentStore
+from src.applications.tillegal.ingestion.crawler.parsers.docker_parser import (
+    convert_doc_via_docker,
+    ocr_pdf_via_docker,
+)
 from src.applications.tillegal.ingestion.crawler.parsers.html_to_markdown import (
     clean_legal_markdown,
     convert_html_to_markdown,
@@ -21,9 +25,11 @@ from src.applications.tillegal.ingestion.crawler.parsers.html_to_markdown import
 from src.applications.tillegal.ingestion.crawler.parsers.pdf_to_markdown import (
     PdfNoTextLayerError,
     convert_pdf_to_markdown,
+    markdown_from_plain_text,
 )
 from src.applications.tillegal.ingestion.crawler.parsers.word_to_markdown import (
     LegacyDocConverterUnavailableError,
+    convert_doc_text_to_markdown,
     convert_word_to_markdown,
 )
 from src.applications.tillegal.ingestion.crawler.vbpl_document import (
@@ -462,12 +468,50 @@ def _convert_markdown_source(
     if attachment.file_name.lower().endswith((".html", ".htm")):
         markdown = convert_html_to_markdown(content)
     elif attachment.file_name.lower().endswith(".pdf"):
-        markdown = convert_pdf_to_markdown(content)
+        markdown = _convert_pdf_with_fallback(content, settings)
     elif settings is not None:
-        markdown = convert_word_to_markdown(content, attachment.file_name, settings.doc_conversion_timeout_seconds)
+        markdown = _convert_word_with_fallback(attachment, content, settings)
     else:
         markdown = convert_word_to_markdown(content, attachment.file_name)
     return clean_legal_markdown(markdown)
+
+
+def _convert_pdf_with_fallback(content: bytes, settings: VbplCrawlSettings | None) -> str:
+    try:
+        return convert_pdf_to_markdown(content)
+    except PdfNoTextLayerError:
+        if settings is None or not settings.docker_parser_enabled:
+            raise
+        # Scanned PDF: OCR inside the vbpl-parser container, then shape the
+        # recognized text into the same heading-marked Markdown as text PDFs.
+        text = ocr_pdf_via_docker(
+            content,
+            settings.docker_parser_image,
+            settings.docker_parser_timeout_seconds,
+        )
+        return markdown_from_plain_text(text)
+
+
+def _convert_word_with_fallback(
+    attachment: VbplAttachment,
+    content: bytes,
+    settings: VbplCrawlSettings,
+) -> str:
+    try:
+        return convert_word_to_markdown(
+            content,
+            attachment.file_name,
+            settings.doc_conversion_timeout_seconds,
+        )
+    except LegacyDocConverterUnavailableError:
+        if not settings.docker_parser_enabled:
+            raise
+        source_text = convert_doc_via_docker(
+            content,
+            settings.docker_parser_image,
+            settings.docker_parser_timeout_seconds,
+        )
+        return convert_doc_text_to_markdown(source_text)
 
 
 def _has_markdown(files: list[dict[str, object]]) -> bool:

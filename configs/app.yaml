@@ -28,6 +28,9 @@ vbpl:
   page_timeout_seconds: 45
   attachment_timeout_seconds: 90
   doc_conversion_timeout_seconds: 60
+  docker_parser_enabled: true
+  docker_parser_image: "vbpl-parser:1.0"
+  docker_parser_timeout_seconds: 240
   worker_poll_interval_seconds: 5
   worker_lease_seconds: 180
   worker_heartbeat_interval_seconds: 45

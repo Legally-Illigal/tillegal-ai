@@ -109,6 +109,9 @@ class VbplCrawlSettings(StrictConfig):
     page_timeout_seconds: float = Field(default=45, gt=0)
     attachment_timeout_seconds: float = Field(default=90, gt=0)
     doc_conversion_timeout_seconds: float = Field(default=60, gt=0)
+    docker_parser_enabled: bool = False
+    docker_parser_image: str = "vbpl-parser:1.0"
+    docker_parser_timeout_seconds: float = Field(default=240, gt=0)
     worker_poll_interval_seconds: float = Field(default=5, gt=0)
     worker_lease_seconds: int = Field(default=180, ge=1)
     worker_heartbeat_interval_seconds: float = Field(default=45, gt=0)
