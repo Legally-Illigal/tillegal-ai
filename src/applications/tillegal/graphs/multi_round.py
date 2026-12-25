@@ -44,6 +44,7 @@ RETRYABLE_JUDGE_CODES = frozenset(
 )
 StopReason = Literal[
     "judge_sufficient",
+    "no_relevant_evidence",
     "search_budget_exhausted",
     "no_new_query",
     "no_progress",
@@ -56,6 +57,25 @@ StopReason = Literal[
     "query_error",
     "accumulation_error",
 ]
+
+
+def _uncertain_scope_without_relevant_evidence(state: dict, judge_result: dict) -> bool:
+    """True only for scope-deferred questions whose first round found nothing.
+
+    Judge already validates coverage=none <=> empty evidence_ids, so this is a
+    pure projection, no extra provider call.
+    """
+    plan = state.get("canonical_plan")
+    if isinstance(plan, dict):
+        warnings = plan.get("planning_warnings", [])
+    else:
+        warnings = plan.planning_warnings if plan is not None else []
+    if "SCOPE_UNCERTAIN_PROCEED" not in warnings:
+        return False
+    checks = judge_result.get("issue_checks")
+    return judge_result["status"] == "INSUFFICIENT" and bool(checks) and all(
+        check["coverage"] == "none" for check in checks
+    )
 
 
 class MultiRoundConfig(BaseModel):
@@ -602,6 +622,13 @@ class MultiRoundNodes:
         values.update(progress_snapshot=snapshot, no_progress_streak=streak)
         if result["status"] == "SUFFICIENT":
             reason, decision = "judge_sufficient", "summary"
+        elif _uncertain_scope_without_relevant_evidence(state, result):
+            # The query stage only defers scope to retrieval for genuinely
+            # ambiguous questions (SCOPE_UNCERTAIN_PROCEED). A first round with
+            # zero relevant coverage then means the corpus holds nothing for
+            # this need: refine queries would rephrase blindly, so summarise
+            # the honest "not found" immediately instead of burning rounds.
+            reason, decision = "no_relevant_evidence", "summary"
         elif state["search_rounds_completed"] >= min(self.config.max_search_rounds, 1 + self.config.max_judge_searches):
             reason, decision = "search_budget_exhausted", "summary"
         elif streak >= self.config.no_progress_patience:

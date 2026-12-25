@@ -161,6 +161,7 @@ class OrchestratorSettings(StrictConfig):
     verify_max_concurrency: int = Field(default=1, ge=1, le=16, strict=True)
     dense_model_path: str | None = None
     rerank_enabled: bool = Field(default=False, strict=True)
+    rerank_model_path: str | None = None
 
     @model_validator(mode="after")
     def feature_dependencies(self):
@@ -180,9 +181,12 @@ class OrchestratorSettings(StrictConfig):
 # Verify/repair/refine are LLM-only stages, so lean disables them outright;
 # citation grounding is still preserved because Summary only receives
 # usable_evidence_ids approved by the Judge.
+# max_judge_retries=1: guided decoding still cannot enforce cross-field
+# consistency (evidence id references), and GLM behind vLLM batching is
+# occasionally inconsistent at temp=0; one contract-feedback retry recovers it.
 LEAN_ORCHESTRATOR_OVERRIDES: dict[str, object] = {
     "max_search_rounds": 1,
-    "max_judge_retries": 0,
+    "max_judge_retries": 1,
     "max_summary_retries": 0,
     "no_progress_patience": 1,
     "max_draft_revisions": 0,

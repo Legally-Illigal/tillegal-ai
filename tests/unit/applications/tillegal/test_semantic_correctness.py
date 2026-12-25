@@ -19,6 +19,7 @@ from tests.unit.applications.tillegal.test_query_search import options
 def response(**changes):
     return {
         "intent": "legal_question",
+        "scope_confidence": "certain",
         "domain": "unknown",
         "facts": [],
         "issues": [{"issue": "Mục tiêu tìm kiếm", "search_query": "quy định liên quan"}],

@@ -76,9 +76,10 @@ class VerifyAgent:
             raise VerifyError("VERIFY_CONCURRENCY_INVALID")
         if mode == "live":
             from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion
+            from src.framework.llm.providers.viettel_adapter import ViettelStructuredCompletion
 
             if getattr(verifier, "mode", None) != "live" or not isinstance(
-                getattr(verifier, "completion", None), BudgetedGeminiCompletion
+                getattr(verifier, "completion", None), (BudgetedGeminiCompletion, ViettelStructuredCompletion)
             ):
                 raise VerifyError("VERIFY_LIVE_PROVIDER_REQUIRED_NO_FIXTURE_PROOFS")
             if self.context_builder.reader is not None:

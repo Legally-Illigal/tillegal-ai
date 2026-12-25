@@ -73,6 +73,57 @@ def run(setup_result, **kwargs):
     return asyncio.run(flow.execute(question, ExecutionContext(run_id="test-run", request_id="test-request"), **kwargs))
 
 
+class NoneCoverageJudge:
+    """Judge fixture: INSUFFICIENT with zero relevant coverage on every round."""
+
+    mode = "mock"
+    model = "fixture/none-coverage-judge"
+
+    def __init__(self):
+        self.inputs = []
+
+    def generate(self, messages):
+        value = json.loads(messages[-1]["content"])
+        self.inputs.append(value)
+        return json.dumps(
+            {
+                "status": "INSUFFICIENT",
+                "issue_checks": [
+                    {"issue_id": i["issue_id"], "coverage": "none", "evidence_ids": []}
+                    for i in value["query_plan"]["issues"]
+                ],
+                "usable_evidence_ids": [],
+                "missing_items": ["Không có nguồn liên quan trong kho."],
+                "next_queries": [],
+                "explanation": "Fixture: không có evidence liên quan.",
+                "error_code": None,
+            }
+        )
+
+
+def test_uncertain_scope_zero_coverage_stops_after_first_round():
+    base, *_ = fixture_rounds()
+    plan = deepcopy(base)
+    plan["planning_warnings"] = ["SCOPE_UNCERTAIN_PROCEED"]
+    judge = NoneCoverageJudge()
+    output = run(setup(plan=plan, judge=judge))
+    assert output.stop_reason == "no_relevant_evidence"
+    assert output.counters.search_rounds_completed == output.counters.judge_attempts == 1
+    assert output.counters.refine_calls == 0
+    assert output.judge_status == "INSUFFICIENT"
+    assert "JUDGE_INSUFFICIENT" in output.limitations
+    assert MultiRoundOutput.model_validate_json(output.model_dump_json()) == output
+
+
+def test_certain_scope_zero_coverage_keeps_refining_until_budget():
+    base, *_ = fixture_rounds()
+    plan = deepcopy(base)
+    output = run(setup(plan=plan, judge=NoneCoverageJudge()))
+    assert output.stop_reason == "search_budget_exhausted"
+    assert output.counters.search_rounds_completed == 3
+    assert output.counters.refine_calls == 2
+
+
 def test_sufficient_first_round_never_refines():
     configured = setup(judge=FixtureJudge(1))
     output = run(configured)

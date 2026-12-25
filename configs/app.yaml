@@ -45,8 +45,11 @@ orchestrator:
   judge_pack_reserve_tokens: 512
   judge_pack_max_counts: 12
   judge_pack_timeout_seconds: 30.0
-  retrieval_mode: bm25
-  top_k: 5
+  retrieval_mode: hybrid
+  dense_model_path: .models/multilingual-e5-small
+  rerank_enabled: true
+  rerank_model_path: .models/mmarco-mMiniLMv2-L12-H384-v1
+  top_k: 8
   max_search_rounds: 5
   max_judge_searches: 2
   max_judge_retries: 1

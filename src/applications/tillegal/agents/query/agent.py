@@ -78,6 +78,21 @@ def understand(question: str) -> dict:
         for s in re.split(r"[;?\n]+|\s+và\s+(?=(?:khi nào|ai |bao nhiêu|điều kiện|thủ tục))", text, flags=re.I)
         if s.strip(" ?;")
     ]
+    # Collapse duplicates before merging so repeated fragments cannot resurface
+    # as separate topic subqueries.
+    parts = list({part.casefold(): part for part in parts}.values())
+    # Imperative follow-ons like "Liệt kê đầy đủ." are not standalone information
+    # needs; attaching them to the preceding question keeps retrieval focused.
+    # Only explicit listing commands merge — arbitrary short parts keep their
+    # own subquery so multi-part question contracts stay stable.
+    imperative = re.compile(r"^(?:liệt kê|kể (?:tên|ra)|nêu(?: ra| lên)?|cho biết|đưa ra)\b", re.I)
+    merged = []
+    for part in parts:
+        if merged and imperative.match(part):
+            merged[-1] = f"{merged[-1]}. {part}"
+        else:
+            merged.append(part)
+    parts = merged
     prefix = re.match(r"^(?:trích dẫn|trích nguyên văn|tìm đoạn)\s*[:\s]\s*", text, re.I)
     topic = text[prefix.end() :].strip(' “”?."') if prefix else ""
     citation_lookup = bool(

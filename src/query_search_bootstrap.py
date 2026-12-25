@@ -39,8 +39,14 @@ def create_query_search(
     connect_timeout_seconds: float = 5,
     read_timeout_seconds: float | None = None,
     search_timeout_seconds: float = 55,
+    retrieval: RetrievalService | None = None,
 ) -> QuerySearch:
-    """Require explicit filters and delegate all retrieval composition."""
+    """Require explicit filters and delegate all retrieval composition.
+
+    ``retrieval`` reuses an already-composed service (the shared startup instance
+    keeps dense/rerank models warm across requests); it is built here only when
+    omitted, which keeps isolated tests self-contained.
+    """
     if semantic_mode not in {"deterministic", "gemini"}:
         raise ValueError("QUERY_SEMANTIC_MODE_INVALID")
     if semantic_mode == "gemini":
@@ -50,15 +56,16 @@ def create_query_search(
 
         query_agent = create_gemini_query_agent()
     options = SearchOptions.model_validate(options)
-    retrieval = create_retrieval_service(
-        settings,
-        dense_model_path=dense_model_path,
-        hybrid_config=hybrid_config,
-        rerank_config=rerank_config,
-        timeout_seconds=timeout_seconds,
-        connect_timeout_seconds=connect_timeout_seconds,
-        read_timeout_seconds=read_timeout_seconds
-        if read_timeout_seconds is not None
-        else min(35, timeout_seconds - connect_timeout_seconds),
-    )
+    if retrieval is None:
+        retrieval = create_retrieval_service(
+            settings,
+            dense_model_path=dense_model_path,
+            hybrid_config=hybrid_config,
+            rerank_config=rerank_config,
+            timeout_seconds=timeout_seconds,
+            connect_timeout_seconds=connect_timeout_seconds,
+            read_timeout_seconds=read_timeout_seconds
+            if read_timeout_seconds is not None
+            else min(35, timeout_seconds - connect_timeout_seconds),
+        )
     return QuerySearch(retrieval, options, query_agent, search_timeout_seconds)

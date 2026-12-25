@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -35,11 +36,30 @@ from src.workers.tasks import VbplCrawlWorker
 
 async def _warm_llm_provider() -> None:
     """Best-effort cold-start absorber: first litellm call in a process pays ~10s of
-    SDK/provider initialization. One trivial Gemini request at startup keeps that cost
-    off the first real user request. Failures are silently ignored."""
+    SDK/provider initialization. One trivial request to the configured provider at
+    startup keeps that cost off the first real user request. Failures are silently
+    ignored."""
     import os
 
     from pydantic import SecretStr
+
+    provider = (os.environ.get("LLM_PROVIDER") or "gemini").strip().lower()
+    if provider == "viettel":
+        from src.framework.llm.providers.viettel_adapter import ViettelStructuredCompletion
+
+        api_key = os.environ.get("VIETTEL_API_KEY")
+        base_url = os.environ.get("VIETTEL_BASE_URL")
+        model = os.environ.get("VIETTEL_MODEL")
+        if not api_key or not api_key.strip() or not base_url or not model:
+            return
+        completion = ViettelStructuredCompletion(
+            SecretStr(api_key), base_url=base_url, configured_model=model, timeout_seconds=30, max_output_tokens=128
+        )
+        try:
+            await completion(model=model, system="", user="ping", schema={"type": "object"})
+        except Exception:
+            pass
+        return
 
     from src.framework.llm.providers.gemini_adapter import GeminiStructuredCompletion
 
@@ -65,15 +85,10 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
         if app_settings.orchestrator.live_enabled and chat_factory is None:
             if application.state.supabase_client is None:
                 raise ValueError("QA_RETRIEVAL_CONFIGURATION_REQUIRED")
-            from src.application.services.retrieval_service import RetrievalService
-            from src.application.services.vbpl_markdown_indexing_service import tokenize_sparse_text
-            from src.integrations.database.repositories.sparse_retrieval_repository import SparseRetrievalRepository
 
             client = application.state.supabase_client
             import httpx
 
-            from src.application.services.exact_lookup import ExactLookup
-            from src.integrations.database.repositories.exact_lookup_repository import ExactLookupRepository
             from src.integrations.database.supabase.project_identity import check_exact_database_identity
 
             profile = app_settings.orchestrator
@@ -84,15 +99,33 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
                 )
             dsn = app_settings.supabase.database_url
             check_exact_database_identity(app_settings.supabase.url, dsn)
-            retrieval_service = RetrievalService(
-                SparseRetrievalRepository(client),
-                ChunkRepository(client),
-                SourceDocumentRepository(client),
-                SparseIndexRepository(client),
-                tokenize_sparse_text,
-                exact_lookup=ExactLookup(ExactLookupRepository(dsn)) if dsn else None,
+            # One shared service keeps dense/rerank model weights warm across requests;
+            # hybrid serving would otherwise reload ~900MB of checkpoints per request.
+            dense_model_path = None
+            rerank_config = None
+            if profile.retrieval_mode == "hybrid":
+                if not profile.dense_model_path:
+                    raise ValueError("ORCHESTRATOR_HYBRID_DENSE_MODEL_REQUIRED")
+                dense_model_path = Path(profile.dense_model_path)
+            if profile.rerank_enabled:
+                from src.applications.tillegal.retrieval.reranking_models import RerankConfig
+
+                if not profile.rerank_model_path:
+                    raise ValueError("ORCHESTRATOR_RERANK_MODEL_PATH_REQUIRED")
+                rerank_config = RerankConfig(
+                    enabled=True,
+                    candidate_pool=20,
+                    model_path=Path(profile.rerank_model_path),
+                )
+            from src.retrieval_bootstrap import create_retrieval_service
+
+            retrieval_service = create_retrieval_service(
+                app_settings.supabase,
+                dense_model_path=dense_model_path,
+                rerank_config=rerank_config,
                 timeout_seconds=profile.retrieval_timeout_seconds,
-                candidate_prefilter_cap=True,
+                connect_timeout_seconds=profile.retrieval_connect_timeout_seconds,
+                read_timeout_seconds=profile.retrieval_read_timeout_seconds,
             )
         application.state.chat_service = ChatService(
             app_settings, factory=chat_factory, retrieval_service=retrieval_service

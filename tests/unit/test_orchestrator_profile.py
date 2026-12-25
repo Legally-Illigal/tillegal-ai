@@ -84,7 +84,7 @@ def test_typed_validation(values):
 
 def test_offline_loader_never_reads_dotenv(monkeypatch):
     monkeypatch.setattr("src.core.config.load_dotenv", lambda **kw: pytest.fail("dotenv read"))
-    assert load_settings(environ={}).orchestrator.top_k == 5
+    assert load_settings(environ={}).orchestrator.top_k == 8
 
 
 def test_factory_requires_explicit_live_before_any_io(tmp_path):

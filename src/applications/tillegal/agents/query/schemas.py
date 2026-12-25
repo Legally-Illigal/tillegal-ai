@@ -39,6 +39,9 @@ class LegalIssue(SemanticModel):
 
 class SemanticAnalysis(SemanticModel):
     intent: Literal["quote_lookup", "legal_question", "off_topic"]
+    # Required (no default) so guided decoding always forces the model to
+    # commit: "certain" gates refusals, "uncertain" defers scope to retrieval.
+    scope_confidence: Literal["certain", "uncertain"]
     domain: Literal["labour", "unknown"]
     facts: list[StatedFact] = Field(max_length=12)
     issues: list[LegalIssue] = Field(min_length=1, max_length=4)
