@@ -108,8 +108,10 @@ ISSUE_REPORT_SCHEMA = obj(
 
 @dataclass(frozen=True)
 class SummaryLimits:
-    max_input_bytes: int = 100000
-    max_output_chars: int = 24000
+    # v2.12 raised both ceilings to fit the synthesis guidance plus real
+    # multi-issue revision payloads (previously SUMMARY_INPUT_LIMIT at 100000).
+    max_input_bytes: int = 120000
+    max_output_chars: int = 32000
     max_request_bytes: int = 2000000
 
     def __post_init__(self):
