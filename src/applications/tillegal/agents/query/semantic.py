@@ -245,6 +245,28 @@ class SemanticQueryAgent:
             if set(re.findall(r"\d+", generated)) - set(re.findall(r"\d+", text)):
                 raise ValueError("Unsupported numeric fact or provision")
             queries = list(dict.fromkeys(item.search_query.strip() for item in analysis.issues))
+            if analysis.clarification and not queries:
+                # Clarification-only plan: keep the deterministic base subqueries
+                # (QueryPlan requires at least one), but empty issues/objectives.
+                # route_query short-circuits on clarification before any search.
+                missing, consistency_warnings = reconcile_missing(text, analysis.missing_information)
+                return QueryPlan(
+                    **{
+                        **base,
+                        "domain": analysis.domain,
+                        "clarification": analysis.clarification,
+                        "issues": [],
+                        "search_objectives": [],
+                        "analysis_method": "llm",
+                        "analysis_model": self.model,
+                        "facts": [fact.model_dump() for fact in analysis.facts],
+                        "missing_information": missing,
+                        "planning_warnings": list(
+                            dict.fromkeys([*base.get("planning_warnings", []), *consistency_warnings])
+                        ),
+                        "temporal_scope": list(dict.fromkeys(base["temporal_scope"] + model_times)),
+                    }
+                ).model_dump()
             # GLM behind vLLM batching occasionally returns ASCII-folded Vietnamese
             # search queries. BM25 recall depends on diacritics matching the indexed
             # corpus, so a fully unaccented rewrite of an accented question falls

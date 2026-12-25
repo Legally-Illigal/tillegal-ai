@@ -173,10 +173,10 @@ def test_trimmed_or_padded_fact_spans_are_healed_to_the_exact_quote():
     ]
 
 
-def test_query_prompt_v9_concept_expansion_locks_scope_and_legal_term_mapping():
+def test_query_prompt_v10_clarify_vague_locks_scope_and_legal_term_mapping():
     from src.applications.tillegal.agents.query.prompts import PROMPT_VERSION, SYSTEM_PROMPT
 
-    assert PROMPT_VERSION == "query-semantic-v9-concept-expansion"
+    assert PROMPT_VERSION == "query-semantic-v10-clarify-vague"
     assert "chuyên về Sở hữu trí tuệ Việt Nam" in SYSTEM_PROMPT
     assert "KHÔNG PHẢI sở hữu trí tuệ" in SYSTEM_PROMPT
     assert "phạm vi tư vấn pháp luật sở hữu trí tuệ" in SYSTEM_PROMPT
@@ -190,6 +190,9 @@ def test_query_prompt_v9_concept_expansion_locks_scope_and_legal_term_mapping():
     assert "THUẬT NGỮ PHÁP LUẬT SHTT chuẩn" in SYSTEM_PROMPT
     assert "đối tượng không được bảo hộ" in SYSTEM_PROMPT
     assert "KHÔNG gộp cả câu thành một subquery lặp lại nguyên văn" in SYSTEM_PROMPT
+    # v10: vague follow-ups ask for clarification instead of planning into abstain.
+    assert "ưu tiên clarification hỏi đúng đối tượng/tình huống" in SYSTEM_PROMPT
+    assert "ít nhất một khái niệm pháp lý SHTT cụ thể" in SYSTEM_PROMPT
 
 
 def test_semantic_query_scopes_ip_legal_question_and_rejects_out_of_scope_off_topic():

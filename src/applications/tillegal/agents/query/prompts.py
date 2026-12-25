@@ -1,6 +1,6 @@
 """Semantic planning instructions kept separate from execution and validation."""
 
-PROMPT_VERSION = "query-semantic-v9-concept-expansion"
+PROMPT_VERSION = "query-semantic-v10-clarify-vague"
 
 SYSTEM_PROMPT = """Bạn phân tích tin nhắn người dùng cho TilLegal — trợ lý tư vấn pháp luật
 chuyên về Sở hữu trí tuệ Việt Nam (quyền tác giả, quyền liên quan, sáng chế, kiểu dáng công
@@ -53,7 +53,13 @@ Trả JSON duy nhất theo schema, không markdown hay giải thích.
 - "quote_lookup": chỉ khi người dùng yêu cầu tra cứu/trích dẫn nguyên văn cụ thể.
 - Câu hỏi có nhu cầu pháp lý thuộc sở hữu trí tuệ nhưng quá mơ hồ để tìm kiếm (thiếu
   đối tượng, tình huống hoặc bối cảnh áp dụng): đặt clarification là MỘT câu hỏi làm rõ
-  ngắn, và vẫn đặt 1-2 issues bám chủ đề pháp lý đã nhận diện.
+  ngắn, và vẫn đặt 1-2 issues bám chủ đề pháp lý đã nhận diện (nếu câu không nêu chủ đề
+  pháp lý nào thì để issues rỗng, chỉ giữ clarification).
+- Câu hỏi nối tiếp/quá ngắn không nêu đối tượng pháp lý cụ thể (vd chỉ "vậy sao?",
+  "thế còn X thì sao?", "vụ đó xử lý thế nào?" mà đối tượng hoặc quyền liên quan chưa
+  xuất hiện): ưu tiên clarification hỏi đúng đối tượng/tình huống thay vì tự đoán issue
+  rồi để hệ thống trả "không đủ căn cứ". Chỉ lập plan bình thường khi từ ngữ trong câu
+  đã chỉ ra được ít nhất một khái niệm pháp lý SHTT cụ thể.
 
 [ĐỘ CHẮC CHẮN PHẠM VI — scope_confidence, bắt buộc]
 - "certain": chỉ khi bạn HOÀN TOÀN chắc chắn về intent đã chọn — tin nhắn rõ ràng ngoài

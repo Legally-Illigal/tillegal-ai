@@ -34,6 +34,30 @@ from src.integrations.langgraph.postgres_checkpointer import PostgresCheckpointe
 from src.workers.tasks import VbplCrawlWorker
 
 
+async def _warm_retrieval_service(retrieval_service) -> None:
+    """Best-effort cold-start absorber: hybrid search loads the dense embedder
+    and reranker checkpoints (~900MB) lazily on the first search, which can
+    exceed the per-stage rerank timeout once after a server restart. One
+    trivial search at startup keeps that cost off the first real user request.
+    Failures are silently ignored."""
+    from datetime import date
+
+    from src.applications.tillegal.retrieval.contracts import RetrievalRequest
+
+    try:
+        await retrieval_service.search(
+            RetrievalRequest(
+                query="nhãn hiệu là gì",
+                mode="hybrid",
+                top_k=1,
+                as_of_date=date.today(),
+                allowed_usage_policies=("EXPERIMENTAL_ONLY",),
+            )
+        )
+    except Exception:
+        pass
+
+
 async def _warm_llm_provider() -> None:
     """Best-effort cold-start absorber: first litellm call in a process pays ~10s of
     SDK/provider initialization. One trivial request to the configured provider at
@@ -133,6 +157,11 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
         llm_warmup_task: asyncio.Task[None] | None = None
         if app_settings.orchestrator.live_enabled and chat_factory is None:
             llm_warmup_task = asyncio.create_task(_warm_llm_provider(), name="llm-warmup")
+        retrieval_warmup_task: asyncio.Task[None] | None = None
+        if retrieval_service is not None and profile.retrieval_mode == "hybrid":
+            retrieval_warmup_task = asyncio.create_task(
+                _warm_retrieval_service(retrieval_service), name="retrieval-warmup"
+            )
         if app_settings.supabase.auto_migrate:
             database_url = app_settings.supabase.database_url
             if database_url is None:
@@ -169,6 +198,8 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
             await application.state.chat_service.close()
             if llm_warmup_task is not None:
                 llm_warmup_task.cancel()
+            if retrieval_warmup_task is not None:
+                retrieval_warmup_task.cancel()
             if worker_task is not None:
                 worker_task.cancel()
                 try:

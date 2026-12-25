@@ -60,6 +60,10 @@ TRANSIENT_CODES = frozenset(
         "GEMINI_RATE_LIMITED",
         "GEMINI_SERVICE_UNAVAILABLE",
         "CONTEXT_PROVIDER_ERROR",
+        # Hybrid retrieval cold start: dense/rerank models load on first search
+        # after a server restart and can exceed the per-stage timeout once.
+        "RERANK_PIPELINE_TIMEOUT",
+        "DENSE_EMBED_TIMEOUT",
     }
 )
 CONFIG_CODES = frozenset(
