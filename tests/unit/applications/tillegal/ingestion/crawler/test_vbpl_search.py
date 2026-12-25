@@ -45,6 +45,26 @@ def test_flight_reference_and_empty_results():
     assert parse_search_response(response([], 0), START, END, 1).total == 0
 
 
+def test_dict_shaped_flight_reference_from_current_vbpl_deployment():
+    # VBPL now returns record 0 as a dict of UI data with the result reference
+    # nested under one of its values (e.g. {"a": "$@1", "f": [...]}).
+    body = (
+        '0:{"a":"$@1","f":[["",{"children":[["locale","vi","d"]]}]]}\n'
+        + "1:"
+        + json.dumps(
+            {
+                "items": [
+                    {"id": "456", "issueDate": "2024-01-31T00:00:00", "document_url": "https://vbpl.vn/van-ban/chi-tiet/456"}
+                ],
+                "total": 1,
+                "pageNumber": 1,
+                "pageSize": 10,
+            }
+        )
+    )
+    assert parse_search_response(body, START, END, 1).items[0]["id"] == "456"
+
+
 @pytest.mark.parametrize(
     "body",
     [

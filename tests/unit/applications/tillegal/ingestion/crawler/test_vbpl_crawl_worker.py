@@ -119,7 +119,8 @@ def test_lastmod_partial_success_and_restart_skip(monkeypatch):
         "document_indexing_unknown": 2,
     }
     assert store.completed["existing"] == {"keep": True}
-    assert len(store.checkpoints) == 5
+    # discovery + per-shard + final; per-document ingestion checkpoints are throttled.
+    assert len(store.checkpoints) == 3
     asyncio.run(worker(store, ingest).run_once("owner"))
     assert len(calls) == 2
     for item in store.job.result["ingestion"]["documents"].values():

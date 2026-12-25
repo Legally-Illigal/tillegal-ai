@@ -18,6 +18,10 @@ from src.applications.tillegal.ingestion.crawler.parsers.html_to_markdown import
     clean_legal_markdown,
     convert_html_to_markdown,
 )
+from src.applications.tillegal.ingestion.crawler.parsers.pdf_to_markdown import (
+    PdfNoTextLayerError,
+    convert_pdf_to_markdown,
+)
 from src.applications.tillegal.ingestion.crawler.parsers.word_to_markdown import (
     LegacyDocConverterUnavailableError,
     convert_word_to_markdown,
@@ -212,7 +216,7 @@ class VbplDocumentIngestionService:
                     )
                     downloaded_count += 1
 
-                progress["stage"] = "convert_html" if source_attachment == html_attachment else "convert_word"
+                progress["stage"] = _conversion_stage(source_attachment, html_attachment)
                 try:
                     if self._settings is None:
                         markdown = await asyncio.to_thread(
@@ -229,9 +233,11 @@ class VbplDocumentIngestionService:
                         )
                 except LegacyDocConverterUnavailableError:
                     markdown_skipped_reason = "antiword_unavailable"
+                except PdfNoTextLayerError:
+                    markdown_skipped_reason = "pdf_no_text_layer"
                 else:
                     if not markdown.strip():
-                        raise EmptyMarkdownError("HTML/Word conversion produced empty Markdown")
+                        raise EmptyMarkdownError("Source conversion produced empty Markdown")
                     progress["stage"] = "storage"
                     markdown_content = markdown.encode("utf-8")
                     markdown_digest = hashlib.sha256(markdown_content).hexdigest()
@@ -422,6 +428,14 @@ def _body_html_attachment(attachments: tuple[VbplAttachment, ...]) -> VbplAttach
     )
 
 
+def _conversion_stage(source_attachment: VbplAttachment, html_attachment: VbplAttachment | None) -> str:
+    if source_attachment == html_attachment:
+        return "convert_html"
+    if source_attachment.file_name.lower().endswith(".pdf"):
+        return "convert_pdf"
+    return "convert_word"
+
+
 def _markdown_source_attachment(
     attachments: tuple[VbplAttachment, ...],
     html_attachment: VbplAttachment | None,
@@ -429,10 +443,15 @@ def _markdown_source_attachment(
     if html_attachment is not None:
         return html_attachment
     word_attachments = [item for item in attachments if item.file_name.lower().endswith((".docx", ".doc"))]
-    return next((item for item in word_attachments if item.file_name.lower().endswith(".docx")), None) or next(
+    word_source = next((item for item in word_attachments if item.file_name.lower().endswith(".docx")), None) or next(
         iter(word_attachments),
         None,
     )
+    if word_source is not None:
+        return word_source
+    # Documents that ship only a PDF still get a Markdown source via text extraction.
+    pdf_attachments = [item for item in attachments if item.file_name.lower().endswith(".pdf")]
+    return next(iter(pdf_attachments), None)
 
 
 def _convert_markdown_source(
@@ -442,6 +461,8 @@ def _convert_markdown_source(
 ) -> str:
     if attachment.file_name.lower().endswith((".html", ".htm")):
         markdown = convert_html_to_markdown(content)
+    elif attachment.file_name.lower().endswith(".pdf"):
+        markdown = convert_pdf_to_markdown(content)
     elif settings is not None:
         markdown = convert_word_to_markdown(content, attachment.file_name, settings.doc_conversion_timeout_seconds)
     else:

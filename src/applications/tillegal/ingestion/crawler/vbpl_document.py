@@ -27,7 +27,13 @@ FILE_LIST_PARTS = [1, 2, 4]
 _HEAD_END_TAG = re.compile(rb"</head\s*>", re.IGNORECASE)
 _PDF_HEADER = re.compile(rb"%PDF-\d\.\d")
 _ACTION_EXPORT = re.compile(r"ny\s*:\s*function\s*\(\)\s*\{\s*return\s+([\w$]+)\s*\}")
-_ACTION_REFERENCE = re.compile(r"\b([\w$]+)\s*=\s*\(0,\s*[\w$]+\.\$\)\s*\(\s*\"([a-f0-9]{40})\"\s*\)")
+_ACTION_REFERENCE = re.compile(r"\b([\w$]+)\s*=\s*\(0,\s*[\w$]+\.\$\)\s*\(\s*\"([a-f0-9]{40,42})\"\s*\)")
+# Current VBPL bundles declare server actions as
+# (0,x.createServerReference)("<40-42 hex id>",x.callServer,void 0,x.findSourceMapURL,"<name>").
+_SERVER_ACTION_REFERENCE = re.compile(
+    r'createServerReference\)\(\s*"([a-f0-9]{40,42})"\s*,[^)]*?,\s*"([A-Za-z_$][\w$]*)"\s*\)'
+)
+_FILE_LIST_ACTION_NAME = "getDownloadFiles"
 _DOCUMENT_ID = re.compile(r"--([^/]+)$")
 _FILE_LIST_ACTION_ID: str | None = None
 
@@ -39,6 +45,7 @@ DIAGNOSTIC_STAGES = frozenset(
         "attachment",
         "convert_html",
         "convert_word",
+        "convert_pdf",
         "source_lookup",
         "storage",
         "save_source",
@@ -285,6 +292,11 @@ def _find_file_list_action(
         if len(response.content) > max_bundle_bytes:
             continue
         source = response.text
+        # Preferred: the current deployment names its server actions directly.
+        for reference in _SERVER_ACTION_REFERENCE.finditer(source):
+            if reference.group(2) == _FILE_LIST_ACTION_NAME:
+                return reference.group(1)
+        # Legacy fallback: minified webpack export + numbered reference.
         export_match = _ACTION_EXPORT.search(source)
         if export_match is None:
             continue
@@ -294,7 +306,7 @@ def _find_file_list_action(
             if reference.group(1) == export_match.group(1):
                 return reference.group(2)
         variable_reference = re.search(
-            rf"\b{action_variable}\s*=\s*\(0,\s*[\w$]+\.\$\)\s*\(\s*\"([a-f0-9]{{40}})\"\s*\)",
+            rf"\b{action_variable}\s*=\s*\(0,\s*[\w$]+\.\$\)\s*\(\s*\"([a-f0-9]{{40,42}})\"\s*\)",
             tail,
         )
         if variable_reference is not None:

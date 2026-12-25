@@ -45,7 +45,7 @@ def _run_supabase_migrations(database_url: str) -> None:
                 if cursor.fetchone()[0]:
                     continue
 
-                migration_sql = migration_file.read_text(encoding="utf-8")
+                migration_sql = migration_file.read_text(encoding="utf-8-sig")
                 with connection.transaction():
                     connection.execute(migration_sql, prepare=False)
                     connection.execute(

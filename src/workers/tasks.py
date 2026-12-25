@@ -25,6 +25,24 @@ from src.integrations.database.repositories.rpc import DatabaseRepositoryError
 
 logger = logging.getLogger("tillegal.ingestion")
 
+# SQLSTATE classes considered transient and worth retrying: connection failures,
+# serialization/deadlock, resource exhaustion, statement timeouts, and shutdowns.
+_TRANSIENT_SQLSTATES = {
+    "08000",
+    "08001",
+    "08003",
+    "08004",
+    "08006",
+    "40001",
+    "40P01",
+    "53300",
+    "57014",
+    "57P01",
+    "57P02",
+    "57P03",
+}
+_RETRYABLE_HTTP_STATUSES = (408, 429, 500, 502, 503, 504)
+
 
 class CrawlLeaseLostError(RuntimeError):
     """Ownership was lost; stop without checkpointing document failure."""
@@ -50,7 +68,15 @@ def _error_details(error: Exception) -> dict[str, object]:
             code = current.code if isinstance(current, APIError) else current.sqlstate
             if isinstance(code, str) and re.fullmatch(r"[A-Z0-9]{5,12}", code):
                 details["database_code"] = code
-            details["retryable"] = False
+            if isinstance(code, str) and re.fullmatch(r"\d{3}", code):
+                details["http_status"] = int(code)
+                details["retryable"] = int(code) in _RETRYABLE_HTTP_STATUSES
+            elif code in _TRANSIENT_SQLSTATES or (
+                code is None and isinstance(current, psycopg.OperationalError)
+            ):
+                details["retryable"] = True
+            else:
+                details["retryable"] = False
             break
         status = getattr(current, "status_code", None)
         if isinstance(current, StorageApiError):
@@ -143,6 +169,8 @@ class VbplCrawlWorker:
         ingestion = result.setdefault("ingestion", {})
         documents = ingestion.setdefault("documents", {})
         pause = self._settings.request_pause_seconds if self._settings else 0.25
+        checkpoint_interval = self._settings.checkpoint_interval_seconds if self._settings else 30.0
+        last_checkpoint_time = 0.0
         consecutive_system_errors = 0
 
         async def with_retry(operation, stage, document_item=None):
@@ -171,7 +199,8 @@ class VbplCrawlWorker:
                     logger.warning("Retry job=%s stage=%s delay=%s error=%s", job.id, stage, delay, details)
                     await asyncio.sleep(delay)
 
-        async def checkpoint(phase):
+        async def checkpoint(phase, *, force: bool = False):
+            nonlocal last_checkpoint_time
             result["phase"] = phase
             values = list(documents.values())
             successes = sum(item.get("status") == "SUCCEEDED" for item in values)
@@ -187,10 +216,18 @@ class VbplCrawlWorker:
                 "stored_unknown": sum(item.get("stored") is not True for item in values),
                 "stored_evidence": "confirmed_only; historical missing/false does not prove source absence",
             }
+            # The result JSONB grows with every discovered document; rewriting it for
+            # each ingested document is quadratic write amplification, so per-document
+            # ingestion checkpoints are throttled (discovery/final checkpoints persist
+            # immediately and resume reprocesses un-persisted documents idempotently).
+            loop = asyncio.get_running_loop()
+            if not force and phase == "ingestion" and loop.time() - last_checkpoint_time < checkpoint_interval:
+                return
             normalized = normalize_indexing_report(result)
             result.update(normalized)
             if not await self._jobs.checkpoint(job.id, owner, result):
                 raise CrawlLeaseLostError("Lost crawl lease")
+            last_checkpoint_time = loop.time()
             logger.info("Checkpoint job %s phase=%s summary=%s", job.id, phase, result["summary"])
 
         async def ingest_pending():
@@ -245,11 +282,11 @@ class VbplCrawlWorker:
                     consecutive_system_errors = consecutive_system_errors + 1 if systemic else 0
                     if details.get("database_code") in ("42501", "42P01", "42883", "PGRST202", "PGRST205"):
                         result["last_error"] = {**details, "stage": "ingestion", "reason": "database_configuration"}
-                        await checkpoint("ingestion")
+                        await checkpoint("ingestion", force=True)
                         raise
                     if consecutive_system_errors >= 3:
                         result["last_error"] = {**details, "stage": "ingestion", "reason": "repeated_system_failure"}
-                        await checkpoint("ingestion")
+                        await checkpoint("ingestion", force=True)
                         raise
                 await checkpoint("ingestion")
                 await asyncio.sleep(pause)

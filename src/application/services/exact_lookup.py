@@ -82,7 +82,7 @@ def _table_rows(block, breadcrumb):
     return _table_chunks(parsed, breadcrumb + " > ", breadcrumb, lambda _: 0, 1, 0)
 
 
-def _bind_chunk(chunk, chain, all_blocks, texts, source, structure_id):
+def _bind_chunk(chunk, chain, nodes, blocks_by_id, all_blocks, source, structure_id):
     """Check the exact parser representation before adding any source coverage."""
     if str(chunk.get("source_document_id")) != str(source["id"]) or str(chunk.get("document_structure_id")) != str(
         structure_id
@@ -107,9 +107,15 @@ def _bind_chunk(chunk, chain, all_blocks, texts, source, structure_id):
         bid, start, end = (span[k] for k in ("block_id", "content_start", "content_end"))
         if not isinstance(bid, str):
             raise ExactLookupError("EXACT_LOOKUP_INVALID_SPAN")
-        block = texts.get(bid)
-        if block is None or block["node_id"] != chunk["node_id"]:
+        block = blocks_by_id.get(bid)
+        if block is None or block["block_type"] == "heading":
             raise ExactLookupError("EXACT_LOOKUP_BLOCK_OWNERSHIP_MISMATCH")
+        # A merged clause group is anchored at the clause node while its spans
+        # also cover the direct point blocks beneath that clause.
+        if block["node_id"] != chunk["node_id"]:
+            node = nodes.get(block["node_id"])
+            if node is None or node["parent_node_id"] != chunk["node_id"] or node["kind"] != "point":
+                raise ExactLookupError("EXACT_LOOKUP_BLOCK_OWNERSHIP_MISMATCH")
         if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(block["content"]):
             raise ExactLookupError("EXACT_LOOKUP_INVALID_SPAN")
         bound.append((block, start, end))
@@ -198,6 +204,8 @@ def select_provision(nodes, blocks, chunks, target, budget, *, source=None, stru
         raise ExactLookupError("EXACT_LOOKUP_LOCATOR_UNRESOLVED")
     root = roots[0]["node_id"]
     descendants = {key for key, chain in chains.items() if any(n["node_id"] == root for n in chain)}
+    root_ancestors = {n["node_id"] for n in chains[root]}
+    blocks_by_id = {b["block_id"]: b for b in blocks}
     texts = {
         b["block_id"]: b
         for b in blocks
@@ -206,14 +214,25 @@ def select_provision(nodes, blocks, chunks, target, budget, *, source=None, stru
     coverage = defaultdict(list)
     selected = []
     for chunk in sorted(chunks, key=lambda c: (c["ordinal"], str(c["id"]))):
-        if chunk["node_id"] not in descendants:
+        anchor = chunk["node_id"]
+        if anchor not in descendants and anchor not in root_ancestors:
             spans = chunk["metadata"].get("block_spans") or []
             if chunk.get("block_id") in texts or any(
                 isinstance(s, dict) and isinstance(s.get("block_id"), str) and s["block_id"] in texts for s in spans
             ):
                 raise ExactLookupError("EXACT_LOOKUP_BLOCK_OWNERSHIP_MISMATCH")
             continue
-        for bid, start, end in _bind_chunk(chunk, chains[chunk["node_id"]], blocks, texts, source, structure_id):
+        if anchor not in descendants:
+            # A merged clause group anchored above the target point carries
+            # provision evidence only when one of its spans covers a target block.
+            spans = chunk["metadata"].get("block_spans") or []
+            if not any(
+                isinstance(s, dict) and isinstance(s.get("block_id"), str) and s["block_id"] in texts for s in spans
+            ):
+                continue
+        for bid, start, end in _bind_chunk(
+            chunk, chains[anchor], by_id, blocks_by_id, blocks, source, structure_id
+        ):
             coverage[bid].append((start, end))
         selected.append(chunk)
     if not selected:

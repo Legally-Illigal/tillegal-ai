@@ -94,7 +94,11 @@ class LangGraphSettings(StrictConfig):
 
 class VbplCrawlSettings(StrictConfig):
     api_worker_enabled: bool = True
-    search_action_id: str = Field(default="c529d164f28418e5898a834422629e64c6816af1", pattern=r"^[a-f0-9]{40}$")
+    search_action_id: str = Field(
+        default="409f33adb14770dd050353aa51175adfc249f963bd",
+        # Next.js server action IDs: 40 chars on older deployments, 42 on current ones.
+        pattern=r"^[a-f0-9]{40,42}$",
+    )
     max_sitemap_size_mb: int = Field(default=10, ge=1)
     max_sitemap_count: int = Field(default=100, ge=1)
     sitemap_timeout_seconds: float = Field(default=45, gt=0)
@@ -108,6 +112,7 @@ class VbplCrawlSettings(StrictConfig):
     worker_poll_interval_seconds: float = Field(default=5, gt=0)
     worker_lease_seconds: int = Field(default=180, ge=1)
     worker_heartbeat_interval_seconds: float = Field(default=45, gt=0)
+    checkpoint_interval_seconds: float = Field(default=30, gt=0)
     chunk_max_tokens: int = Field(default=480, ge=16, le=512)
     embedding_batch_size: int = Field(default=32, ge=1, le=256)
 
@@ -292,6 +297,7 @@ def load_settings(
         "VBPL_WORKER_POLL_INTERVAL_SECONDS": "worker_poll_interval_seconds",
         "VBPL_WORKER_LEASE_SECONDS": "worker_lease_seconds",
         "VBPL_WORKER_HEARTBEAT_INTERVAL_SECONDS": "worker_heartbeat_interval_seconds",
+        "VBPL_CHECKPOINT_INTERVAL_SECONDS": "checkpoint_interval_seconds",
         "VBPL_CHUNK_MAX_TOKENS": "chunk_max_tokens",
         "VBPL_EMBEDDING_BATCH_SIZE": "embedding_batch_size",
     }
