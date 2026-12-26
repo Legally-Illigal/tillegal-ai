@@ -335,6 +335,8 @@ def salvage_scope_violations(parsed, summary_input, violations):
     - SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH: units pairing evidence with an
       issue the judge never checked it against — dropped, since the mapping
       cannot be repaired without faking a judge check.
+    - SUMMARY_INVALID_OUTPUT_REFERENCE: units citing issues or evidence outside
+      the allowed set — dropped, an invalid reference is never publishable.
 
     Returns (repaired, stats) or None when nothing can be salvaged
     deterministically.
@@ -346,12 +348,17 @@ def salvage_scope_violations(parsed, summary_input, violations):
     relabeled, dropped = [], []
     for violation in violations:
         rule = violation.get("rule")
-        if rule not in {"SUMMARY_CONTEXT_SCOPE_REQUIRED", "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH"}:
+        if rule not in {
+            "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+            "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
+            "SUMMARY_INVALID_OUTPUT_REFERENCE",
+        }:
             return None
         index = violation.get("unit_index")
         if not isinstance(index, int) or not 0 <= index < len(units):
             return None
-        if rule == "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH":
+        if rule != "SUMMARY_CONTEXT_SCOPE_REQUIRED":
+            # Mapping and reference violations cannot be relabelled — drop.
             dropped.append(index)
             continue
         unit = units[index]

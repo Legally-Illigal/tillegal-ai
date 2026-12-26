@@ -115,6 +115,25 @@ def test_mixed_scope_and_mapping_violations_salvage_together():
     assert repaired["abstain"] is False
 
 
+def test_invalid_reference_units_are_dropped():
+    parsed = {
+        "abstain": False,
+        "units": [
+            _unit("Trỏ evidence lạ", ["E:404"], ["I:1"], statement_type="source_statement"),
+            _unit("Unit hợp lệ", ["E:1"], ["I:1"], statement_type="source_statement"),
+        ],
+        "limitations": [],
+    }
+    summary_input = _input({"E:1": _native("Nội dung nguồn")})
+    violations = [{"rule": "SUMMARY_INVALID_OUTPUT_REFERENCE", "unit_index": 0}]
+
+    repaired, stats = salvage_scope_violations(parsed, summary_input, violations)
+
+    assert stats == {"relabeled_units": [], "dropped_units": [0]}
+    assert [u["text"] for u in repaired["units"]] == ["Unit hợp lệ"]
+    assert repaired["abstain"] is False
+
+
 def test_unknown_rule_or_index_returns_none():
     scope = "SUMMARY_CONTEXT_SCOPE_REQUIRED"
     parsed = {"abstain": False, "units": [_unit("x", ["E:1"], ["I:1"])], "limitations": []}
