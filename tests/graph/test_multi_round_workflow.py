@@ -500,8 +500,21 @@ def test_input_limit_never_truncates_evidence():
 
     retrieval.search = large
     output = run(setup(retrieval=retrieval))
-    assert output.workflow_status == "ERROR" and output.stop_reason == "judge_error"
+    # A 100KB chunk fits the 110KB projection ceiling; the invariant is that the
+    # evidence is never silently truncated to fit any ceiling.
+    assert output.workflow_status == "COMPLETED"
     assert len(next(iter(output.evidence_archive["evidence_store"].values()))["native"]["content"]) == 100000
+    assert output.summary_output is not None
+
+    async def oversized(request):
+        response = await original(request)
+        evidence = source(1).model_copy(update={"content": "y" * 130000})
+        return response.model_copy(update={"evidence": (evidence,)})
+
+    retrieval.search = oversized
+    output = run(setup(retrieval=retrieval))
+    assert output.workflow_status == "ERROR" and output.stop_reason == "judge_error"
+    assert len(next(iter(output.evidence_archive["evidence_store"].values()))["native"]["content"]) == 130000
     assert output.counters.search_rounds_completed == 1 and output.summary_output is None
 
 

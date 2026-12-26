@@ -38,9 +38,10 @@ class AccumulationLimits:
     max_occurrences: int = 512
     # Measures the input payload alone; JudgeLimits.max_input_bytes measures the
     # FULL judge messages and must stay above this plus prompt overhead
-    # (~10-17KB). Oversized projections are pruned to cited+fresh evidence in
-    # adapt_rounds before this limit rejects the run.
-    max_judge_input_bytes: int = 100000
+    # (~13-17KB: system + answerability + incremental/correction instructions).
+    # 128000 + 17KB ≈ 145KB < 160000. Oversized projections are pruned to
+    # cited+fresh evidence in adapt_rounds before this limit rejects the run.
+    max_judge_input_bytes: int = 128000
 
     def __post_init__(self):
         bounds = [

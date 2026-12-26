@@ -138,7 +138,9 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
                     raise ValueError("ORCHESTRATOR_RERANK_MODEL_PATH_REQUIRED")
                 rerank_config = RerankConfig(
                     enabled=True,
-                    candidate_pool=20,
+                    # Halved from 20: long multi-round conversations accumulate
+                    # evidence per query and overflow even pruned judge input.
+                    candidate_pool=10,
                     model_path=Path(profile.rerank_model_path),
                 )
             from src.retrieval_bootstrap import create_retrieval_service

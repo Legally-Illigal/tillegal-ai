@@ -13,7 +13,7 @@ from src.applications.tillegal.agents.judge.multiround import adapt_rounds, judg
 from src.applications.tillegal.agents.response.adapter import adapt_judge
 from src.applications.tillegal.agents.response.renderer import render_draft
 from src.applications.tillegal.agents.response.revision import revise, units
-from src.applications.tillegal.agents.response.schemas import validate_llm_output
+from src.applications.tillegal.agents.response.schemas import SummaryError, validate_llm_output
 from src.applications.tillegal.agents.verify.integration import check_report
 from src.applications.tillegal.agents.verify.recovery_policy import RecoveryAction, propose_recovery
 from src.applications.tillegal.graphs.multi_round import MultiRoundNodes, remaining_time
@@ -366,7 +366,29 @@ class RecoveryNodes(MultiRoundNodes):
                 "limitations": state["summary_result"]["limitations"],
                 "abstain": not selected_units,
             }
-            validate_llm_output(llm, value, carrier.judge_result["usable_evidence_ids"])
+            try:
+                validate_llm_output(llm, value, carrier.judge_result["usable_evidence_ids"])
+            except SummaryError as exc:
+                # The refreshed recovery carrier invalidates some draft units;
+                # salvage deterministically (relabel/drop) instead of failing
+                # the whole recovery proposal.
+                from src.applications.tillegal.agents.response.schemas import salvage_scope_violations
+
+                salvaged = (
+                    salvage_scope_violations(deepcopy(llm), value, exc.diagnostic.get("violations", []))
+                    if exc.diagnostic
+                    else None
+                )
+                if salvaged is None:
+                    raise
+                llm, salvage_stats = salvaged
+                validate_llm_output(llm, value, carrier.judge_result["usable_evidence_ids"])
+                log_event(
+                    "recovery_summary_salvaged",
+                    component="graph.recovery",
+                    run_id=state.get("run_id"),
+                    **salvage_stats,
+                )
             candidate = render_draft(value, llm, [])
             if hasattr(self.verify_agent, "prepare_context"):
                 pack = await asyncio.to_thread(self.verify_agent.prepare_context, candidate, carrier)

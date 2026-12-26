@@ -38,8 +38,8 @@ class JudgeLimits:
     # unlike AccumulationLimits.max_judge_input_bytes which measures the input
     # payload alone. Prompt overhead is ~10-17KB (system + answerability +
     # incremental/correction instructions), so the judge ceiling must stay ABOVE
-    # the projection ceiling (100000) by more than that overhead.
-    max_input_bytes: int = 128000
+    # the projection ceiling (128000) by more than that overhead.
+    max_input_bytes: int = 160000
     max_output_chars: int = 24000
 
     def __post_init__(self):

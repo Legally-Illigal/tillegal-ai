@@ -217,7 +217,8 @@ def build_live_workflow(
                 raise ValueError("ORCHESTRATOR_RERANK_MODEL_PATH_REQUIRED")
             rerank_config = RerankConfig(
                 enabled=True,
-                candidate_pool=20,
+                # Keep in sync with bootstrap.py: halved to bound judge input growth.
+                candidate_pool=10,
                 model_path=Path(profile.rerank_model_path),
             )
         pipeline = create_query_search(
