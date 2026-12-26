@@ -149,6 +149,15 @@ UPSTREAM_CODES = frozenset(
         "DOCUMENT_LOOKUP_READ_FAILED",
     }
 )
+# Size ceilings without a _INPUT_LIMIT/_OUTPUT_LIMIT suffix.
+SIZE_LIMIT_CODES = frozenset(
+    {
+        "MULTI_ROUND_ARCHIVE_LIMIT",
+        "MULTI_ROUND_JUDGE_INPUT_LIMIT",
+        "VERIFY_INPUT_SIZE_LIMIT",
+        "SUMMARY_REQUEST_LIMIT",
+    }
+)
 
 
 def failure_for_codes(codes):
@@ -158,6 +167,20 @@ def failure_for_codes(codes):
             422,
             "QA_DOCUMENT_EVIDENCE_MISSING",
             "Đã tìm thấy văn bản nhưng chưa tìm được đoạn đủ liên quan để trả lời mục tiêu yêu cầu.",
+        )
+    # Size ceilings are definitive (not transient, not a bug): tell the user how
+    # to proceed instead of a generic 500/502.
+    size_limit_codes = {
+        code
+        for code in codes
+        if code.endswith("_INPUT_LIMIT") or code.endswith("_OUTPUT_LIMIT") or code in SIZE_LIMIT_CODES
+    }
+    if size_limit_codes:
+        return Failure(
+            422,
+            "QA_INPUT_TOO_LARGE",
+            "Hội thoại hoặc dữ kiện tra cứu quá lớn so với giới hạn xử lý. "
+            "Vui lòng bắt đầu cuộc trò chuyện mới hoặc đặt câu hỏi ngắn gọn hơn.",
         )
     # Root failures outrank wrapper markers such as VERIFY_PARTIAL and skipped claims.
     if codes & TIMEOUT_CODES:

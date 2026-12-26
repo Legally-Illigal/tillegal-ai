@@ -133,7 +133,9 @@ def bind_native(summary, carrier: NativeJudgeResult | None) -> BoundInput:
             if summary["display_response"] != render_display_response(summary):
                 raise VerifyError("VERIFY_RENDERER_MISMATCH")
         raw = snapshot_bytes(summary)
-        if len(raw) + len(carrier_raw or b"") > 2500000:
+        # The carrier embeds the accumulated archive (up to 4MB) plus judge
+        # results, so the combined bound must follow SummaryLimits.max_request_bytes.
+        if len(raw) + len(carrier_raw or b"") > 8000000:
             raise VerifyError("VERIFY_INPUT_SIZE_LIMIT")
         return BoundInput(
             raw,

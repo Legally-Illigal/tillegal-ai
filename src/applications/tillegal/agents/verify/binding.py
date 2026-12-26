@@ -9,7 +9,7 @@ from uuid import UUID
 
 from .contracts import VerifyError
 
-MAX_BYTES = 2500000
+MAX_BYTES = 8000000
 MAX_DEPTH = 64
 
 
