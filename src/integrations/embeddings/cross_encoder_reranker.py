@@ -44,7 +44,9 @@ class LocalCrossEncoder:
         self._tokenizer, self._model = tokenizer, model
 
     def _score(self, query: str, passages: tuple[str, ...]) -> PairScores:
-        if not self._lock.acquire(blocking=False):
+        # Bounded wait: concurrent scoring is short CPU work; waiting beats the
+        # silent quality degradation of an instant fallback.
+        if not self._lock.acquire(timeout=5.0):
             raise RerankingOperationalError("MODEL_BUSY")
         stage = "MODEL_LOAD_FAILED"
         try:

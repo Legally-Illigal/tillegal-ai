@@ -31,7 +31,7 @@ class FakeModel:
         return self.rows
 
 
-def encoder(monkeypatch, tmp_path, model=None):
+def encoder(monkeypatch, tmp_path, model=None, **kwargs):
     model = model or FakeModel()
     loads = []
 
@@ -43,7 +43,7 @@ def encoder(monkeypatch, tmp_path, model=None):
         "src.integrations.embeddings.e5_query_encoder.importlib.import_module",
         lambda name: SimpleNamespace(SentenceTransformer=load),
     )
-    return E5QueryEncoder(tmp_path), model, loads
+    return E5QueryEncoder(tmp_path, **kwargs), model, loads
 
 
 def test_query_prefix_local_only_lazy_load_and_normalization(monkeypatch, tmp_path):
@@ -106,8 +106,8 @@ def test_missing_model_does_not_import(monkeypatch, tmp_path):
     assert exc.value.detail.code == "MODEL_NOT_PROVISIONED"
 
 
-def test_busy_encoder_does_not_start_parallel_work(monkeypatch, tmp_path):
-    enc, _, loads = encoder(monkeypatch, tmp_path)
+def test_busy_encoder_waits_then_reports_busy(monkeypatch, tmp_path):
+    enc, _, loads = encoder(monkeypatch, tmp_path, lock_wait_seconds=0.05)
     enc._lock.acquire()
     try:
         with pytest.raises(RetrievalServiceError) as exc:
@@ -138,6 +138,8 @@ def test_incompatible_model_config(monkeypatch, tmp_path, dimension, limit):
 
 
 def test_cancelled_awaiter_keeps_worker_exclusive(monkeypatch, tmp_path):
+    """The lock stays exclusive after a cancelled awaiter: the next request
+    waits (bounded) for the worker instead of encoding concurrently."""
     enc, model, _ = encoder(monkeypatch, tmp_path)
     entered, release, finished = Event(), Event(), Event()
     original_encode = model.encode
@@ -145,7 +147,7 @@ def test_cancelled_awaiter_keeps_worker_exclusive(monkeypatch, tmp_path):
     def blocking_encode(*args, **kwargs):
         entered.set()
         try:
-            assert release.wait(5)
+            assert release.wait(15)
             return original_encode(*args, **kwargs)
         finally:
             finished.set()
@@ -159,11 +161,43 @@ def test_cancelled_awaiter_keeps_worker_exclusive(monkeypatch, tmp_path):
             task.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await task
+            # The follow-up request queues behind the still-running worker and
+            # completes once it releases the lock.
+            followup = asyncio.create_task(enc.encode_query("another query"))
+            release.set()
+            result = await asyncio.wait_for(followup, 15)
+            assert len(result) == 384
+            assert await asyncio.to_thread(finished.wait, 5)
+        finally:
+            release.set()
+
+    asyncio.run(scenario())
+
+
+def test_stuck_worker_surfaces_model_busy_after_bounded_wait(monkeypatch, tmp_path):
+    enc, model, _ = encoder(monkeypatch, tmp_path, lock_wait_seconds=0.1)
+    entered, release = Event(), Event()
+    original_encode = model.encode
+
+    def blocking_encode(*args, **kwargs):
+        entered.set()
+        try:
+            assert release.wait(5)
+            return original_encode(*args, **kwargs)
+        finally:
+            pass
+
+    model.encode = blocking_encode
+
+    async def scenario():
+        worker = asyncio.create_task(enc.encode_query("first"))
+        try:
+            assert await asyncio.to_thread(entered.wait, 2)
             with pytest.raises(RetrievalServiceError) as exc:
-                await enc.encode_query("another query")
+                await enc.encode_query("second")
             assert exc.value.detail.code == "MODEL_BUSY"
         finally:
             release.set()
-            assert await asyncio.to_thread(finished.wait, 2)
+            await worker
 
     asyncio.run(scenario())

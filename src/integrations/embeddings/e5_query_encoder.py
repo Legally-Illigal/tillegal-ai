@@ -28,14 +28,15 @@ class E5QueryEncoder:
     """Read an explicitly provisioned local checkpoint and run single-query CPU inference.
 
     A threading lock stays held if the awaiting coroutine is cancelled, preventing
-    overlapping model work. Another request fails MODEL_BUSY instead of starting a
-    second encode while a timed-out worker is still running.
+    overlapping model work. Concurrent requests wait on the lock (bounded by a
+    timeout) rather than failing instantly with MODEL_BUSY.
     """
 
-    def __init__(self, model_path: Path) -> None:
+    def __init__(self, model_path: Path, *, lock_wait_seconds: float = 10.0) -> None:
         self._path = model_path
         self._model: Any | None = None
         self._lock = Lock()
+        self._lock_wait_seconds = lock_wait_seconds
 
     async def encode_query(self, query: str) -> tuple[float, ...]:
         """Offload loading/tokenization/inference; preserve query case and accents."""
@@ -67,7 +68,11 @@ class E5QueryEncoder:
         return self._model
 
     def _encode(self, query: str) -> tuple[float, ...]:
-        if not self._lock.acquire(blocking=False):
+        # A bounded wait instead of an instant MODEL_BUSY: overlapping requests
+        # are short CPU encodes, so waiting is far cheaper than killing the
+        # caller's run. The timeout still guarantees a busy encoder surfaces
+        # instead of queueing forever behind a stuck worker.
+        if not self._lock.acquire(timeout=self._lock_wait_seconds):
             raise _encoding_error("MODEL_BUSY", "The query encoder is still processing another request.")
         try:
             model = self._get_model()

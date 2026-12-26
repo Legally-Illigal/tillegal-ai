@@ -183,6 +183,10 @@ def failure_for_codes(codes):
             "Vui lòng bắt đầu cuộc trò chuyện mới hoặc đặt câu hỏi ngắn gọn hơn.",
         )
     # Root failures outrank wrapper markers such as VERIFY_PARTIAL and skipped claims.
+    if "MODEL_BUSY" in codes:
+        # Local CPU model contention is transient: ask the caller to retry
+        # instead of surfacing an internal error.
+        return BUSY
     if codes & TIMEOUT_CODES:
         return TIMEOUT
     if codes & CONFIG_CODES:
