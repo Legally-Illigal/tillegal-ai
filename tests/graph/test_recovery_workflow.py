@@ -395,3 +395,38 @@ def test_separate_judge_verify_search_budgets(monkeypatch, total_limit, verify_l
     assert output.counters.refine_calls == 2
     assert output.recovery_info["counters"]["post_search_completed"] == expected - 3
     assert search_usage(output) == {"initial": 1, "after_judge": 2, "after_verify": expected - 3, "total": expected}
+
+
+def test_recovery_withdrawn_draft_source_preserves_bound_report_without_internal_error():
+    class WithdrawingJudge(FixtureJudge):
+        calls = 0
+
+        def generate(self, messages):
+            self.calls += 1
+            result = json.loads(super().generate(messages))
+            if self.calls == 1:
+                self.old_ids = set(result["usable_evidence_ids"])
+            if self.calls > 1:
+                # Keep only new sources, withdrawing all old draft citations.
+                kept = [eid for eid in result["usable_evidence_ids"] if eid not in self.old_ids]
+                assert kept
+                result["usable_evidence_ids"] = kept
+                for check in result["issue_checks"]:
+                    check["evidence_ids"] = kept
+            return json.dumps(result)
+
+    output = run(fixture_recovery_workflow(
+        judge=WithdrawingJudge(1), search_planner=Planner(),
+        verify_agent=VerifyAgent(ContextVerifier(), mode="fixture"),
+    ))
+    assert output.recovery_info["stop_reason"] == "RECOVERY_DRAFT_SOURCES_CHANGED"
+    assert output.workflow_status == "COMPLETED"
+    assert "RECOVERY_INVALID_PROPOSAL" not in output.errors
+    old = output.recovery_info["history"][0]
+    assert output.summary_output == old["summary"]
+    assert output.verification_report == old["report"]
+    assert output.verify_binding == old["binding"]
+    assert output.trace.count("verify") == 1
+    from src.applications.tillegal.graphs.display import render_workflow_display
+
+    assert "Đánh giá nguồn sau tìm kiếm bổ sung đã thay đổi" in render_workflow_display(output)

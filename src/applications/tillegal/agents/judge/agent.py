@@ -243,6 +243,12 @@ class JudgeAgent:
                     for c in result["issue_checks"]
                 ):
                     raise JudgeError("JUDGE_INCREMENTAL_UNREAD_REFERENCE")
+                from .incremental import retain_unread_accepted
+
+                result, retained = retain_unread_accepted(
+                    result, payload["previous_assessment"], manifest, validated
+                )
+                info["retained_accepted_evidence"] = retained
             if query_policy is not None:
                 info["query_proposal_policy"] = query_policy
             info["error_code"] = result["error_code"]
