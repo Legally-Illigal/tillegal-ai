@@ -34,10 +34,12 @@ class JudgeProvider(Protocol):
 
 @dataclass(frozen=True)
 class JudgeLimits:
-    # Must equal AccumulationLimits.max_judge_input_bytes: the accumulator may
-    # hand the judge any input up to that size. Long multi-round archives are
-    # kept under the limit by projection pruning (adapt_rounds keep_evidence_ids).
-    max_input_bytes: int = 100000
+    # Measures the FULL messages (system prompt + instructions + input payload),
+    # unlike AccumulationLimits.max_judge_input_bytes which measures the input
+    # payload alone. Prompt overhead is ~10-17KB (system + answerability +
+    # incremental/correction instructions), so the judge ceiling must stay ABOVE
+    # the projection ceiling (100000) by more than that overhead.
+    max_input_bytes: int = 128000
     max_output_chars: int = 24000
 
     def __post_init__(self):
