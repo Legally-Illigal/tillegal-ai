@@ -89,7 +89,8 @@ class SummaryAgent:
                 model_output = validate_llm_output(parsed, value, [e["evidence_id"] for e in selected], context_gaps)
             except SummaryError as exc:
                 salvaged = None
-                if exc.code == "SUMMARY_CONTEXT_SCOPE_REQUIRED" and exc.diagnostic:
+                salvage_codes = {"SUMMARY_CONTEXT_SCOPE_REQUIRED", "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH"}
+                if exc.code in salvage_codes and exc.diagnostic:
                     from .schemas import salvage_scope_violations
 
                     candidate = salvage_scope_violations(

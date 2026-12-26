@@ -326,13 +326,18 @@ def validate_llm_output(value, summary_input, allowed_ids, context_gaps=None):
 
 
 def salvage_scope_violations(parsed, summary_input, violations):
-    """Deterministic fallback for SUMMARY_CONTEXT_SCOPE_REQUIRED: the model keeps
-    labelling paraphrased units on partially-covered issues as "application".
+    """Deterministic fallback for two contract violations the model keeps making:
 
-    A violating unit whose text is a verbatim excerpt of its own evidence content
-    is relabelled source_statement; anything else is dropped with a per-issue
-    limitation (the prompt's prescribed alternative). Returns (repaired, stats)
-    or None when nothing can be salvaged deterministically.
+    - SUMMARY_CONTEXT_SCOPE_REQUIRED: application-labelled units on partially
+      covered issues. A violating unit whose text is a verbatim excerpt of its
+      own evidence content is relabelled source_statement; anything else is
+      dropped with a per-issue limitation (the prompt's prescribed alternative).
+    - SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH: units pairing evidence with an
+      issue the judge never checked it against — dropped, since the mapping
+      cannot be repaired without faking a judge check.
+
+    Returns (repaired, stats) or None when nothing can be salvaged
+    deterministically.
     """
     units = parsed.get("units")
     if not isinstance(units, list) or not violations:
@@ -340,11 +345,15 @@ def salvage_scope_violations(parsed, summary_input, violations):
     native = summary_input.get("carrier", {}).get("adapted", {}).get("evidence_map", {})
     relabeled, dropped = [], []
     for violation in violations:
-        if violation.get("rule") != "SUMMARY_CONTEXT_SCOPE_REQUIRED":
+        rule = violation.get("rule")
+        if rule not in {"SUMMARY_CONTEXT_SCOPE_REQUIRED", "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH"}:
             return None
         index = violation.get("unit_index")
         if not isinstance(index, int) or not 0 <= index < len(units):
             return None
+        if rule == "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH":
+            dropped.append(index)
+            continue
         unit = units[index]
         sources = [native[e]["native"] for e in unit["evidence_ids"] if e in native]
         if any(unit["text"] in e["content"] for e in sources):

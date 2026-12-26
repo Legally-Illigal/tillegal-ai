@@ -74,6 +74,47 @@ def test_mixed_units_keep_survivors():
     assert repaired["abstain"] is False
 
 
+def test_mapping_mismatch_units_are_dropped():
+    parsed = {
+        "abstain": False,
+        "units": [
+            _unit("Ghép sai issue", ["E:1"], ["I:1"], statement_type="source_statement"),
+            _unit("Unit hợp lệ", ["E:1"], ["I:1"], statement_type="source_statement"),
+        ],
+        "limitations": [],
+    }
+    summary_input = _input({"E:1": _native("Trích nguyên văn chung")})
+    violations = [{"rule": "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH", "unit_index": 0}]
+
+    repaired, stats = salvage_scope_violations(parsed, summary_input, violations)
+
+    assert stats == {"relabeled_units": [], "dropped_units": [0]}
+    assert [u["text"] for u in repaired["units"]] == ["Unit hợp lệ"]
+    assert repaired["abstain"] is False
+
+
+def test_mixed_scope_and_mapping_violations_salvage_together():
+    parsed = {
+        "abstain": False,
+        "units": [
+            _unit("Trích nguyên văn", ["E:1"], ["I:1"]),
+            _unit("Diễn giải sai issue", ["E:1"], ["I:2"]),
+        ],
+        "limitations": [],
+    }
+    summary_input = _input({"E:1": _native("Trích nguyên văn")})
+    violations = [
+        {"rule": "SUMMARY_CONTEXT_SCOPE_REQUIRED", "unit_index": 0},
+        {"rule": "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH", "unit_index": 1},
+    ]
+
+    repaired, stats = salvage_scope_violations(parsed, summary_input, violations)
+
+    assert stats == {"relabeled_units": [0], "dropped_units": [1]}
+    assert repaired["units"][0]["statement_type"] == "source_statement"
+    assert repaired["abstain"] is False
+
+
 def test_unknown_rule_or_index_returns_none():
     scope = "SUMMARY_CONTEXT_SCOPE_REQUIRED"
     parsed = {"abstain": False, "units": [_unit("x", ["E:1"], ["I:1"])], "limitations": []}

@@ -196,5 +196,8 @@ def test_actual_issue_evidence_mismatch():
     v["carrier"]["judge_result"] = deepcopy(v["judge_result"])
     o = output(v)
     o["units"][0]["evidence_ids"] = [eid]
+    # Salvage drops the unverifiable mapping instead of failing the run; the
+    # mismatched claim is never published.
     r = SummaryAgent(FixtureSummaryProvider(o)).summarize(v)
-    assert r["error"]["code"] == "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH"
+    assert r["status"] == "ABSTAINED_UNVERIFIED"
+    assert not (r.get("answer_draft") or {}).get("units")
