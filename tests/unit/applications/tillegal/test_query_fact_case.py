@@ -56,13 +56,13 @@ def test_ambiguous_case_match_is_rejected(text, quote):
     "text,quote",
     [
         ("Cong ty", "Cong ty"),
-        ("Công  ty", "Công  ty"),
-        ("Công ty!", "Công ty!"),
+        ("Công. ty", "Công. ty"),
+        ("Công ty, chưa nộp đơn", "Công ty chưa nộp đơn"),
         ("Doanh nghiệp", "Công ty"),
         ("Công ty đã nộp đơn", "Công ty đã nộp đơn"),
     ],
 )
-def test_changes_beyond_case_are_rejected(text, quote):
+def test_changes_beyond_safe_surface_normalization_are_rejected(text, quote):
     with pytest.raises(QueryAnalysisError, match="QUERY_ANALYSIS_INVALID_RESPONSE"):
         analyze("Công ty chưa nộp đơn nhãn hiệu.", [{"text": text, "source_quote": quote}])
 

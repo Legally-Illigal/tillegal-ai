@@ -17,7 +17,11 @@ from src.applications.tillegal.agents.query.context import (
     supplied_context,
 )
 from src.applications.tillegal.agents.query.prompts import SYSTEM_PROMPT
-from src.applications.tillegal.agents.query.schemas import SemanticAnalysis
+from src.applications.tillegal.agents.query.schemas import (
+    SemanticAnalysis,
+    normalize_fact_surface,
+    normalize_fact_text,
+)
 from src.framework.llm.providers.gemini_adapter import GeminiProviderError
 
 
@@ -36,6 +40,7 @@ def restore_fact_case(value, question):
     """Restore only unique case-insensitive source spans; validators stay authoritative."""
     if not isinstance(value, dict) or not isinstance(value.get("facts"), list):
         return value
+    normalized_question = normalize_fact_text(question)
     folded = question.casefold()
     boundaries = {0: 0}
     offset = 0
@@ -48,10 +53,14 @@ def restore_fact_case(value, question):
         text, quote = fact.get("text"), fact.get("source_quote")
         if not isinstance(text, str) or not isinstance(quote, str) or not quote:
             continue
-        if text == quote and quote in question:
+        norm_text = normalize_fact_surface(text)
+        norm_quote = normalize_fact_surface(quote)
+        if not norm_quote:
             continue
-        needle = quote.casefold()
-        if text.casefold() != needle:
+        if norm_text == norm_quote and norm_quote in normalized_question:
+            continue
+        needle = norm_quote.casefold()
+        if norm_text.casefold() != needle:
             continue
         matches, start = [], 0
         while (position := folded.find(needle, start)) != -1:
@@ -132,7 +141,12 @@ class SemanticQueryAgent:
                 raise ValueError("Response size/type")
             restored = restore_fact_case(json.loads(raw), text)
             analysis = SemanticAnalysis.model_validate_json(json.dumps(restored, ensure_ascii=False))
-            if any(fact.source_quote not in text for fact in analysis.facts):
+            normalized_text = normalize_fact_text(text)
+            if any(
+                not (normalized_quote := normalize_fact_surface(fact.source_quote))
+                or normalized_quote not in normalized_text
+                for fact in analysis.facts
+            ):
                 raise ValueError("Unsupported fact")
             model_times = []
             planning_warnings = []

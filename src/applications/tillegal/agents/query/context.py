@@ -14,8 +14,25 @@ STATUTE = re.compile(
 )
 CALENDAR = re.compile(r"(?<![\w/])(?:\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})(?![\w/])")
 YEAR = re.compile(r"(?<![\w/])(?:19|20)\d{2}(?![\w/])")
-DURATION = re.compile(r"\b\d+\s*(?:ngày|tháng|năm|tuổi|giờ)\b", re.I)
-RELATIVE = re.compile(r"hiện nay|hiện hành|thời điểm đó|khi đó|trước đây|năm tới|năm trước", re.I)
+_VN_TENS_UNIT = r"(?:hai|ba|bốn|tư|năm|sáu|bảy|bẩy|tám|chín)"
+_VN_COMPOUND_UNIT = r"(?:mốt|một|hai|ba|bốn|tư|năm|lăm|sáu|bảy|bẩy|tám|chín)"
+_VN_SINGLE_UNIT = r"(?:một|hai|ba|bốn|tư|năm|sáu|bảy|bẩy|tám|chín)"
+_VN_WORD_QUANTITY = (
+    rf"(?:{_VN_TENS_UNIT}\s+mươi(?:\s+{_VN_COMPOUND_UNIT})?"
+    rf"|mười(?:\s+{_VN_COMPOUND_UNIT})?"
+    rf"|một\s+vài|một\s+nửa|vài|nửa"
+    rf"|{_VN_SINGLE_UNIT})"
+)
+_TIME_UNIT = r"(?:ngày|tuần|tháng|năm|quý|tuổi|giờ)"
+_RELATIVE_DIRECTION = r"(?:vừa\s+qua|gần\s+đây|sắp\s+tới|tới\s+đây|sau|trước|tới|nữa)"
+_DURATION_CORE = rf"(?:\d+(?:[.,]\d+)?\s*|{_VN_WORD_QUANTITY}\s+){_TIME_UNIT}(?:\s+rưỡi)?"
+DURATION = re.compile(rf"\b{_DURATION_CORE}\b", re.I)
+RELATIVE = re.compile(
+    rf"\b(?:{_DURATION_CORE}\s+{_RELATIVE_DIRECTION}"
+    rf"|hiện\s+nay|hiện\s+hành|thời\s+điểm\s+đó|khi\s+đó|trước\s+đây"
+    rf"|(?:ngày|tuần|tháng|quý|năm)\s+(?:tới|trước|sau|ngoái|vừa\s+qua|gần\s+đây))\b",
+    re.I,
+)
 CUES = {
     "publication_date": r"ban hành|công bố|thông qua",
     "effective_date": r"có hiệu lực|hiệu lực từ|hiệu lực ngày",
@@ -60,7 +77,11 @@ def parse_context(text: str) -> tuple[list[LegalReference], list[TemporalContext
     candidates += [(match, "relative") for match in RELATIVE.finditer(text)]
     used = set()
     for match, category in sorted(candidates, key=lambda item: (item[0].start(), -len(item[0].group()))):
-        if overlaps(match.start(), match.end(), references) or (match.start(), match.end()) in used:
+        if (
+            overlaps(match.start(), match.end(), references)
+            or overlaps(match.start(), match.end(), temporal)
+            or (match.start(), match.end()) in used
+        ):
             continue
         value = match.group()
         iso_date = None
@@ -79,12 +100,13 @@ def parse_context(text: str) -> tuple[list[LegalReference], list[TemporalContext
         if category == "duration":
             role = "duration"
         elif category == "relative":
+            folded = value.casefold()
             role = (
                 "current_reference"
-                if value.casefold() in {"hiện nay", "hiện hành"}
-                else "relative_reference"
-                if value.casefold() in {"năm tới", "năm trước"}
+                if folded in {"hiện nay", "hiện hành"}
                 else "historical_reference"
+                if folded in {"thời điểm đó", "khi đó", "trước đây"}
+                else "relative_reference"
             )
         negated = bool(re.search(r"(?:không phải|không áp dụng|không theo)\s*$", prefix, re.I))
         temporal.append(
@@ -101,20 +123,40 @@ def parse_context(text: str) -> tuple[list[LegalReference], list[TemporalContext
     return references, temporal
 
 
+def _casefold_spans(needle: str, haystack: str) -> list[tuple[int, int]]:
+    folded_needle = needle.casefold()
+    if not folded_needle:
+        return []
+    folded = haystack.casefold()
+    boundaries = {0: 0}
+    offset = 0
+    for index, char in enumerate(haystack):
+        offset += len(char.casefold())
+        boundaries[offset] = index + 1
+    spans = []
+    start = 0
+    while (position := folded.find(folded_needle, start)) != -1:
+        end = position + len(folded_needle)
+        if position in boundaries and end in boundaries:
+            spans.append((boundaries[position], boundaries[end]))
+        start = position + 1
+    return spans
+
+
 def classify_model_time(mention: str, text: str, references, temporal) -> str:
     """Only literal grounded references are reclassified, never unsupported dates."""
-    positions = [match for match in re.finditer(re.escape(mention), text)]
+    positions = _casefold_spans(mention, text)
     has_negated_time = False
-    for match in positions:
+    for match_start, match_end in positions:
         for item in temporal:
-            start, end = max(match.start(), item.start), min(match.end(), item.end)
+            start, end = max(match_start, item.start), min(match_end, item.end)
             if start < end and not overlaps(start, end, references):
                 if not item.negated:
                     return "time"
                 has_negated_time = True
     if has_negated_time:
         return "negated_time"
-    if positions and all(overlaps(match.start(), match.end(), references) for match in positions):
+    if positions and all(overlaps(match_start, match_end, references) for match_start, match_end in positions):
         return "reference"
     raise ValueError("Unsupported temporal span")
 
