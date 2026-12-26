@@ -134,6 +134,33 @@ def test_invalid_reference_units_are_dropped():
     assert repaired["abstain"] is False
 
 
+def test_duplicate_limitations_are_deduped():
+    # Two dropped units on the same issue (plus a pre-existing identical
+    # limitation) must not produce duplicate limitation strings — the output
+    # schema requires them unique and the duplicate killed recovery proposals.
+    parsed = {
+        "abstain": False,
+        "units": [
+            _unit("Diễn giải 1", ["E:1"], ["I:1"]),
+            _unit("Diễn giải 2", ["E:1"], ["I:1"]),
+            _unit("Trích hợp lệ", ["E:1"], ["I:1"], statement_type="source_statement"),
+        ],
+        "limitations": ["I:1: bỏ khẳng định không đủ căn cứ phạm vi nguồn cho phần này"],
+    }
+    summary_input = _input({"E:1": _native("Trích nguyên văn chung")})
+    violations = [
+        {"rule": "SUMMARY_CONTEXT_SCOPE_REQUIRED", "unit_index": 0},
+        {"rule": "SUMMARY_CONTEXT_SCOPE_REQUIRED", "unit_index": 1},
+    ]
+
+    repaired, stats = salvage_scope_violations(parsed, summary_input, violations)
+
+    assert stats == {"relabeled_units": [], "dropped_units": [0, 1]}
+    assert [u["text"] for u in repaired["units"]] == ["Trích hợp lệ"]
+    assert len(repaired["limitations"]) == 1
+    assert repaired["abstain"] is False
+
+
 def test_unknown_rule_or_index_returns_none():
     scope = "SUMMARY_CONTEXT_SCOPE_REQUIRED"
     parsed = {"abstain": False, "units": [_unit("x", ["E:1"], ["I:1"])], "limitations": []}

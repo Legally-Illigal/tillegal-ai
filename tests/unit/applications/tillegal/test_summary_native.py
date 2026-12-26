@@ -76,8 +76,16 @@ def test_no_provider_on_error_or_no_usable(status):
     assert r["status"] == ("ERROR" if status == "ERROR" else "ABSTAINED_UNVERIFIED")
 
 
-@pytest.mark.parametrize("kind", ["foreign", "url", "marker", "mapping"])
-def test_invalid_model_content(kind):
+@pytest.mark.parametrize(
+    "kind,expected",
+    [
+        ("foreign", "ABSTAINED_UNVERIFIED"),
+        ("url", "ERROR"),
+        ("marker", "ERROR"),
+        ("mapping", "ABSTAINED_UNVERIFIED"),
+    ],
+)
+def test_invalid_model_content(kind, expected):
     v = value("INSUFFICIENT")
     o = output(v)
     if kind == "foreign":
@@ -88,7 +96,9 @@ def test_invalid_model_content(kind):
         o["units"][0]["text"] = "Citation [R1]"
     if kind == "mapping":
         o["units"][0]["issue_ids"] = ["foreign"]
-    assert SummaryAgent(FixtureSummaryProvider(o)).summarize(v)["status"] == "ERROR"
+    # Foreign references/mappings are deterministically dropped (never
+    # published); URL/marker content has no safe repair and fails the run.
+    assert SummaryAgent(FixtureSummaryProvider(o)).summarize(v)["status"] == expected
 
 
 def test_invalid_application_label_is_salvaged_not_published():

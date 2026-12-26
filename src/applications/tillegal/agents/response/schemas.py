@@ -345,18 +345,26 @@ def salvage_scope_violations(parsed, summary_input, violations):
     if not isinstance(units, list) or not violations:
         return None
     native = summary_input.get("carrier", {}).get("adapted", {}).get("evidence_map", {})
-    relabeled, dropped = [], []
+    # A unit can violate several rules at once; decide once per unit, preferring
+    # the drop rules over the relabel rule, so limitations are never duplicated.
+    salvage_rules = {
+        "SUMMARY_CONTEXT_SCOPE_REQUIRED",
+        "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
+        "SUMMARY_INVALID_OUTPUT_REFERENCE",
+    }
+    decisions = {}
     for violation in violations:
         rule = violation.get("rule")
-        if rule not in {
-            "SUMMARY_CONTEXT_SCOPE_REQUIRED",
-            "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH",
-            "SUMMARY_INVALID_OUTPUT_REFERENCE",
-        }:
+        if rule not in salvage_rules:
             return None
         index = violation.get("unit_index")
         if not isinstance(index, int) or not 0 <= index < len(units):
             return None
+        prefer_drop = decisions.get(index) == "SUMMARY_CONTEXT_SCOPE_REQUIRED" and rule != decisions[index]
+        if index not in decisions or prefer_drop:
+            decisions[index] = rule
+    relabeled, dropped = [], []
+    for index, rule in decisions.items():
         if rule != "SUMMARY_CONTEXT_SCOPE_REQUIRED":
             # Mapping and reference violations cannot be relabelled — drop.
             dropped.append(index)
@@ -379,7 +387,9 @@ def salvage_scope_violations(parsed, summary_input, violations):
         issue_ids = [iid for iid in unit.get("issue_ids", []) if isinstance(iid, str) and iid.strip()]
         text = "bỏ khẳng định không đủ căn cứ phạm vi nguồn cho phần này"
         limitations.append(f"{issue_ids[0]}: {text}" if issue_ids else text)
-    repaired["limitations"] = limitations
+    # The schema requires unique limitations; several dropped units on the same
+    # issue (or a drop echoing an existing limitation) would duplicate strings.
+    repaired["limitations"] = list(dict.fromkeys(limitations))
     if not repaired["units"]:
         repaired["abstain"] = True
     stats = {"relabeled_units": relabeled, "dropped_units": dropped}

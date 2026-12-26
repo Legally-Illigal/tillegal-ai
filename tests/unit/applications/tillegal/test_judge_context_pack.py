@@ -188,7 +188,7 @@ def test_omitted_output_rejected_and_summary_verify_bind_selected_sources():
     assert bound.carrier()["adapted"]["native_context"]["manifest"] == packed.native_context["manifest"]
     response["units"][0]["evidence_ids"] = [omitted]
     bad_summary = SummaryAgent(FixtureSummaryProvider(response)).summarize(adapt_judge(carrier))
-    assert bad_summary["status"] == "ERROR"
+    assert bad_summary["status"] == "ABSTAINED_UNVERIFIED"
 
 
 def test_conflicts_atomic_fit_omitted_and_unknown_scope():

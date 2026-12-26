@@ -170,7 +170,7 @@ def test_verify_partial_provider_503_is_not_success(caplog):
     assert event["run_id"] == body["run_id"] and event["code"] == body["error"]["code"]
 
 
-def test_bad_summary_reference_is_502():
+def test_bad_summary_reference_is_salvaged():
     from examples.orchestrator_multiround_offline import FixtureSummary
 
     class Bad(FixtureSummary):
@@ -181,8 +181,9 @@ def test_bad_summary_reference_is_502():
 
     with TestClient(app_for(fixture_service(summary_provider=Bad()))) as client:
         response = client.post("/consultation", json={"prompt": question()}, headers=HEADERS)
-    assert response.status_code == 502
-    assert response.json()["error"]["code"] == "QA_UPSTREAM_INVALID_OUTPUT"
+    # The invalid unit is dropped deterministically (never published) instead of
+    # failing the whole run as an upstream error.
+    assert response.status_code == 200
     assert "FOREIGN_REFERENCE" not in response.text
 
 
