@@ -76,7 +76,7 @@ def test_no_provider_on_error_or_no_usable(status):
     assert r["status"] == ("ERROR" if status == "ERROR" else "ABSTAINED_UNVERIFIED")
 
 
-@pytest.mark.parametrize("kind", ["foreign", "url", "marker", "mapping", "application"])
+@pytest.mark.parametrize("kind", ["foreign", "url", "marker", "mapping"])
 def test_invalid_model_content(kind):
     v = value("INSUFFICIENT")
     o = output(v)
@@ -88,9 +88,20 @@ def test_invalid_model_content(kind):
         o["units"][0]["text"] = "Citation [R1]"
     if kind == "mapping":
         o["units"][0]["issue_ids"] = ["foreign"]
-    if kind == "application":
-        o["units"][0]["statement_type"] = "application"
     assert SummaryAgent(FixtureSummaryProvider(o)).summarize(v)["status"] == "ERROR"
+
+
+def test_invalid_application_label_is_salvaged_not_published():
+    """An application-labelled unit on a partially-covered issue is salvaged:
+    verbatim text is relabelled, non-verbatim text is dropped — content is
+    never published with the invalid label."""
+    v = value("INSUFFICIENT")
+    dropped = output(v)
+    dropped["units"][0]["statement_type"] = "application"
+    dropped["units"][0]["text"] = " diễn giải ngoài nguồn "  # not verbatim anywhere
+    r = SummaryAgent(FixtureSummaryProvider(dropped)).summarize(v)
+    assert r["status"] == "ABSTAINED_UNVERIFIED"
+    assert r["answer_draft"] is None or not r["answer_draft"].get("units")
 
 
 def test_tampered_mapping_and_schema():

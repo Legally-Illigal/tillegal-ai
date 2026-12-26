@@ -88,23 +88,52 @@ class SummaryAgent:
             try:
                 model_output = validate_llm_output(parsed, value, [e["evidence_id"] for e in selected], context_gaps)
             except SummaryError as exc:
-                if exc.diagnostic:
-                    info["scope_diagnostic"] = deepcopy(exc.diagnostic)
-                if exc.code == "SUMMARY_INVALID_OUTPUT_REFERENCE":
-                    allowed_issues = {i["issue_id"] for i in value["query_plan"]["issues"]}
-                    allowed_evidence = {e["evidence_id"] for e in selected}
-                    # Only counts/indexes: never record arbitrary model strings or raw responses.
-                    info["reference_diagnostics"] = [
-                        {
-                            "unit_index": index,
-                            "invalid_issue_count": len(set(unit["issue_ids"]) - allowed_issues),
-                            "invalid_evidence_count": len(set(unit["evidence_ids"]) - allowed_evidence),
-                        }
-                        for index, unit in enumerate(parsed["units"])
-                        if not set(unit["issue_ids"]) <= allowed_issues
-                        or not set(unit["evidence_ids"]) <= allowed_evidence
-                    ]
-                raise
+                salvaged = None
+                if exc.code == "SUMMARY_CONTEXT_SCOPE_REQUIRED" and exc.diagnostic:
+                    from .schemas import salvage_scope_violations
+
+                    candidate = salvage_scope_violations(
+                        deepcopy(parsed), value, exc.diagnostic.get("violations", [])
+                    )
+                    if candidate is not None:
+                        repaired, salvage_stats = candidate
+                        try:
+                            model_output = validate_llm_output(
+                                repaired, value, [e["evidence_id"] for e in selected], context_gaps
+                            )
+                        except SummaryError:
+                            salvaged = None
+                        else:
+                            salvaged = salvage_stats
+                if salvaged is not None:
+                    # Deterministic repair beat the retry loop: record and proceed.
+                    info["scope_salvage"] = salvaged
+                    from src.framework.observability.events import log_event
+
+                    log_event(
+                        "summary_scope_salvaged",
+                        component="agents.response",
+                        request_id=value.get("request_id"),
+                        **salvaged,
+                    )
+                else:
+                    if exc.diagnostic:
+                        info["scope_diagnostic"] = deepcopy(exc.diagnostic)
+                    if exc.code == "SUMMARY_INVALID_OUTPUT_REFERENCE":
+                        allowed_issues = {i["issue_id"] for i in value["query_plan"]["issues"]}
+                        allowed_evidence = {e["evidence_id"] for e in selected}
+                        # Only counts/indexes: never record arbitrary model strings or raw responses.
+                        info["reference_diagnostics"] = [
+                            {
+                                "unit_index": index,
+                                "invalid_issue_count": len(set(unit["issue_ids"]) - allowed_issues),
+                                "invalid_evidence_count": len(set(unit["evidence_ids"]) - allowed_evidence),
+                            }
+                            for index, unit in enumerate(parsed["units"])
+                            if not set(unit["issue_ids"]) <= allowed_issues
+                            or not set(unit["evidence_ids"]) <= allowed_evidence
+                        ]
+                    raise
 
             if any(e["native"].get("document_binding") for e in value["carrier"]["adapted"]["evidence_map"].values()):
                 info["model_limitations_not_published"] = len(model_output["limitations"])

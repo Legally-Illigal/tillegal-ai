@@ -93,10 +93,19 @@ class VerifySearchPlanner:
             raise ValueError("VERIFY_SEARCH_OUTPUT_LIMIT")
         proposed = RefineProposal.model_validate(strict_json(raw))
         seen = {normalize_query(q) for q in history}
+        # Issues of the claims verify asked to repair: querying anything else
+        # fails validate_plan_context (VERIFY_SEARCH_TARGET_SCOPE_CHANGED) and
+        # used to kill the whole run. Skip such candidates instead.
+        allowed_issue_ids = {
+            i for c in summary["claims"] if c["claim_id"] in action.claim_ids for i in c["issue_ids"]
+        }
         queries, objectives = [], []
         for candidate in proposed.candidates:
             if not set(candidate.issue_ids) <= set(issue_map):
-                raise ValueError("VERIFY_SEARCH_UNKNOWN_ISSUE")
+                # Unknown issue id: skip the candidate, same policy as repeated queries.
+                continue
+            if not set(candidate.issue_ids) <= allowed_issue_ids:
+                continue
             if normalize_query(candidate.text) in seen:
                 continue
             seen.add(normalize_query(candidate.text))
