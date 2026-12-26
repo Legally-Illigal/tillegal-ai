@@ -112,7 +112,9 @@ class SummaryLimits:
     # multi-issue revision payloads (previously SUMMARY_INPUT_LIMIT at 100000).
     max_input_bytes: int = 120000
     max_output_chars: int = 32000
-    max_request_bytes: int = 2000000
+    # v2.14: raised to keep the carrier invariant (archive now up to 4MB plus
+    # judge results) — 4MB requests would fail the same way 2MB did.
+    max_request_bytes: int = 8000000
 
     def __post_init__(self):
         if (
@@ -121,7 +123,7 @@ class SummaryLimits:
             or type(self.max_output_chars) is not int
             or not 128 <= self.max_output_chars <= 65536
             or type(self.max_request_bytes) is not int
-            or not 1024 <= self.max_request_bytes <= 4000000
+            or not 1024 <= self.max_request_bytes <= 8000000
         ):
             raise SummaryError("SUMMARY_CONFIGURATION_ERROR")
 
@@ -321,6 +323,51 @@ def validate_llm_output(value, summary_input, allowed_ids, context_gaps=None):
         raise
     except (ValueError, TypeError, KeyError, RecursionError):
         raise SummaryError("SUMMARY_INVALID_OUTPUT_SCHEMA") from None
+
+
+def salvage_scope_violations(parsed, summary_input, violations):
+    """Deterministic fallback for SUMMARY_CONTEXT_SCOPE_REQUIRED: the model keeps
+    labelling paraphrased units on partially-covered issues as "application".
+
+    A violating unit whose text is a verbatim excerpt of its own evidence content
+    is relabelled source_statement; anything else is dropped with a per-issue
+    limitation (the prompt's prescribed alternative). Returns (repaired, stats)
+    or None when nothing can be salvaged deterministically.
+    """
+    units = parsed.get("units")
+    if not isinstance(units, list) or not violations:
+        return None
+    native = summary_input.get("carrier", {}).get("adapted", {}).get("evidence_map", {})
+    relabeled, dropped = [], []
+    for violation in violations:
+        if violation.get("rule") != "SUMMARY_CONTEXT_SCOPE_REQUIRED":
+            return None
+        index = violation.get("unit_index")
+        if not isinstance(index, int) or not 0 <= index < len(units):
+            return None
+        unit = units[index]
+        sources = [native[e]["native"] for e in unit["evidence_ids"] if e in native]
+        if any(unit["text"] in e["content"] for e in sources):
+            unit["statement_type"] = "source_statement"
+            relabeled.append(index)
+        else:
+            dropped.append(index)
+    if not relabeled and not dropped:
+        return None
+    dropped_set = set(dropped)
+    repaired = deepcopy(parsed)
+    repaired["units"] = [u for i, u in enumerate(units) if i not in dropped_set]
+    limitations = [item for item in repaired.get("limitations", []) if isinstance(item, str)]
+    for i in dropped:
+        unit = units[i]
+        issue_ids = [iid for iid in unit.get("issue_ids", []) if isinstance(iid, str) and iid.strip()]
+        text = "bỏ khẳng định không đủ căn cứ phạm vi nguồn cho phần này"
+        limitations.append(f"{issue_ids[0]}: {text}" if issue_ids else text)
+    repaired["limitations"] = limitations
+    if not repaired["units"]:
+        repaired["abstain"] = True
+    stats = {"relabeled_units": relabeled, "dropped_units": dropped}
+    return repaired, stats
 
 
 def empty_result(value, *, code=None, stage="input", limitations=None):

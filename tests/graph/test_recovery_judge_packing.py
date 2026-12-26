@@ -39,7 +39,7 @@ def test_recovery_routes_to_configured_context_policy(monkeypatch, mode):
     monkeypatch.setattr("src.applications.tillegal.agents.judge.related_batches.assess_batches", batch)
     events = []
     result = asyncio.run(assess_recovery_sources(nodes, {"aggregate": "archive"}, events))
-    adapt.assert_called_once_with("archive", for_packing=mode != "legacy")
+    adapt.assert_called_once_with("archive", for_packing=mode != "legacy", keep_evidence_ids=None)
     if mode == "batch":
         assert result is sentinel and len(events) == 1
         evaluate.assert_not_called()

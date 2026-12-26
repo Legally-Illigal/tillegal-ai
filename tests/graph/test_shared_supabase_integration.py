@@ -251,7 +251,7 @@ def test_saved_case3_judge_budget_no_content_loss():
     assert measured["whole_request_tokens"] == 8203
     assert 8000 < measured["whole_request_tokens"] < OrchestratorSettings().judge_input_token_limit
     with pytest.raises(ValueError):
-        OrchestratorSettings(judge_input_token_limit=16001)
+        OrchestratorSettings(judge_input_token_limit=65537)
 
 
 def test_budgeted_provider_accepts_only_bounded_input_options(tmp_path):

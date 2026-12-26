@@ -224,8 +224,21 @@ def restore_judge_carrier(value) -> NativeJudgeResult:
                 from .context_pack import restore_packed
 
                 rebuilt = restore_packed(state)
-            elif set(state) == {"schema_version", "aggregate"} and state["schema_version"] == "multi-round-v1":
-                rebuilt = adapt_rounds(state["aggregate"])
+            elif set(state) >= {"schema_version", "aggregate"} and state["schema_version"] == "multi-round-v1":
+                # for_packing defers the projection byte check: the full rebuild of a
+                # pruned carrier can exceed max_judge_input_bytes before the recorded
+                # prune is re-applied below.
+                rebuilt = adapt_rounds(state["aggregate"], for_packing=True)
+                # Pruned carriers replay deterministically: re-apply the exact
+                # projection prune recorded when the carrier was built, and keep
+                # the recorded prune stats so the carrier byte-matches.
+                prune = state.get("prune") or {}
+                kept = prune.get("kept_evidence_ids")
+                if kept is not None:
+                    from .multiround import _prune_projection
+
+                    _prune_projection(rebuilt.judge_input, set(kept))
+                    rebuilt.native_context["prune"] = prune
             else:
                 raise ValueError("Unsupported native carrier version")
         else:

@@ -27,10 +27,18 @@ class AccumulationError(ValueError):
 
 @dataclass(frozen=True)
 class AccumulationLimits:
-    max_archive_bytes: int = 2000000
+    # max_archive_bytes measures the RAW rounds dump (round contents repeat
+    # across rounds; the deduped store is much smaller). 2MB was hit by real
+    # multi-round runs (MULTI_ROUND_ARCHIVE_LIMIT at recovery accumulate);
+    # 4MB keeps headroom. SummaryLimits.max_request_bytes must stay ABOVE
+    # this: the summary carrier embeds the whole archive.
+    max_archive_bytes: int = 4000000
     max_rounds: int = 16
     max_evidence: int = 128
     max_occurrences: int = 512
+    # Must equal JudgeLimits.max_input_bytes: the judge must accept any input
+    # this ceiling admits. Oversized projections are pruned to cited+fresh
+    # evidence in adapt_rounds before this limit rejects the run.
     max_judge_input_bytes: int = 100000
 
     def __post_init__(self):
@@ -39,7 +47,7 @@ class AccumulationLimits:
             (self.max_rounds, 1, 16),
             (self.max_evidence, 1, 128),
             (self.max_occurrences, 1, 512),
-            (self.max_judge_input_bytes, 1024, 120000),
+            (self.max_judge_input_bytes, 1024, 256000),
         ]
         if any(type(value) is not int or not low <= value <= high for value, low, high in bounds):
             raise AccumulationError("MULTI_ROUND_INVALID_LIMITS")

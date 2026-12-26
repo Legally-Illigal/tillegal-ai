@@ -1,13 +1,15 @@
 """Opt-in bounded post-Verify recovery; no hidden I/O in policy/proposal helpers."""
 
 import asyncio
+import logging
+import traceback
 from copy import deepcopy
 from dataclasses import asdict
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.applications.tillegal.agents.judge.adapter import NativeJudgeResult, restore_judge_carrier
-from src.applications.tillegal.agents.judge.multiround import adapt_rounds
+from src.applications.tillegal.agents.judge.multiround import adapt_rounds, judge_input_keep_ids
 from src.applications.tillegal.agents.response.adapter import adapt_judge
 from src.applications.tillegal.agents.response.renderer import render_draft
 from src.applications.tillegal.agents.response.revision import revise, units
@@ -15,12 +17,23 @@ from src.applications.tillegal.agents.response.schemas import validate_llm_outpu
 from src.applications.tillegal.agents.verify.integration import check_report
 from src.applications.tillegal.agents.verify.recovery_policy import RecoveryAction, propose_recovery
 from src.applications.tillegal.graphs.multi_round import MultiRoundNodes, remaining_time
+from src.framework.observability.events import log_event
 
 
 async def assess_recovery_sources(nodes, state, batch_events=None):
     """Use the configured Judge context policy after recovery changes the archive."""
     enabled = nodes.config.judge_context_pack_enabled
-    adapted = adapt_rounds(state["aggregate"], for_packing=enabled)
+    keep_ids = judge_input_keep_ids(state.get("judge_carrier"), state["aggregate"])
+    adapted = adapt_rounds(state["aggregate"], for_packing=enabled, keep_evidence_ids=keep_ids)
+    prune = adapted.native_context.get("prune") if isinstance(adapted.native_context, dict) else None
+    if prune:
+        log_event(
+            "judge_input_pruned",
+            component="graph.recovery",
+            run_id=state.get("run_id"),
+            scope="recovery",
+            **prune,
+        )
     packer = nodes.judge_agent.context_packer
     if enabled:
         from src.applications.tillegal.agents.judge.context_pack import PackingError
@@ -294,7 +307,21 @@ class RecoveryNodes(MultiRoundNodes):
             counts["post_search_completed"] += 1
             updated.update(await super().accumulate(updated))
             if updated.get("status") == "ERROR":
-                return self.stop(updated, "RECOVERY_SEARCH_INCOMPLETE", technical=True, recovery_counts=counts)
+                inner_errors = [c for c in updated.get("errors", []) if isinstance(c, str)]
+                log_event(
+                    "recovery_search_incomplete",
+                    component="graph.recovery",
+                    run_id=state.get("run_id"),
+                    inner_errors=inner_errors,
+                    inner_stop_reason=updated.get("stop_reason"),
+                )
+                return self.stop(
+                    updated,
+                    "RECOVERY_SEARCH_INCOMPLETE",
+                    technical=True,
+                    recovery_counts=counts,
+                    errors=list(dict.fromkeys([*inner_errors, "RECOVERY_SEARCH_INCOMPLETE"])),
+                )
             old_ids = set(state["aggregate"].evidence_store)
             new_ids = set(updated["aggregate"].evidence_store)
 
@@ -319,6 +346,17 @@ class RecoveryNodes(MultiRoundNodes):
             events = [*events[:-1], *batch_events, events[-1]]
             updated["judge_attempts"] += 1
             if carrier.judge_result["status"] == "ERROR":
+                telemetry = carrier.telemetry or {}
+                log_event(
+                    "recovery_judge_failed",
+                    component="graph.recovery",
+                    run_id=state.get("run_id"),
+                    error_code=carrier.judge_result.get("error_code"),
+                    stage=telemetry.get("stage"),
+                    contract_validation_error=telemetry.get("contract_validation_error"),
+                    input_bytes=telemetry.get("input_bytes"),
+                    provider_calls=telemetry.get("provider_calls"),
+                )
                 return self.stop(updated, "RECOVERY_JUDGE_ERROR", technical=True, recovery_counts=counts, events=events)
             version = state["summary_result"]["draft_version"]
             selected_units = units(state["summary_result"])
@@ -374,8 +412,18 @@ class RecoveryNodes(MultiRoundNodes):
             )
         except (TimeoutError, asyncio.CancelledError):
             raise
-        except Exception:
+        except Exception as exc:
             # Keep the bound current snapshot; failed proposals are not new draft versions.
+            log_event(
+                "recovery_proposal_failed",
+                component="consultation.recovery",
+                level=logging.ERROR,
+                run_id=state["run_id"],
+                error_type=type(exc).__name__,
+                error_code=getattr(exc, "code", None),
+                error=str(exc)[:500],
+                origin=traceback.format_exc(limit=8),
+            )
             return self.stop(
                 locals().get("updated", state), "RECOVERY_INVALID_PROPOSAL", technical=True, recovery_counts=counts
             )

@@ -73,8 +73,11 @@ def adapt_judge(result: NativeJudgeResult, *, stop_reason="single_pass_completed
     }
     from .schemas import SummaryLimits
 
-    if len(canonical_json(value)) > SummaryLimits().max_request_bytes:
-        raise SummaryError("SUMMARY_REQUEST_LIMIT")
+    request_bytes = len(canonical_json(value))
+    if request_bytes > SummaryLimits().max_request_bytes:
+        error = SummaryError("SUMMARY_REQUEST_LIMIT")
+        error.diagnostic = {"request_bytes": request_bytes, "max_request_bytes": SummaryLimits().max_request_bytes}
+        raise error
     return validate_native(value)[0]
 
 

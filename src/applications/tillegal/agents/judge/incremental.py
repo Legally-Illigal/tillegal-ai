@@ -9,6 +9,11 @@ PROMPT = """
 Đánh giá nối tiếp: previous_assessment là báo cáo của vòng trước, không phải văn bản pháp luật.
 Nguồn có content_representation=previous_assessment_reference chỉ có ID và metadata; nội dung gốc
 không được gửi lại. Không tuyên bố đã đọc lại nguồn đó hoặc tự tạo quote từ báo cáo.
+QUAN TRỌNG về evidence_ids: mỗi issue_checks[].evidence_ids chỉ được chứa (a) nguồn có nội dung
+được gửi lại đầy đủ trong request này, hoặc (b) nguồn đã nằm trong issue_checks của
+previous_assessment cho CÙNG issue_id đó. Tuyệt đối không đưa ID từ missing_items, next_queries
+hay danh mục nguồn vào evidence_ids khi nó không thỏa (a) hoặc (b) — những nguồn đó chỉ được
+nêu trong missing_items/next_queries.
 Đọc nguồn mới và các đoạn cũ được gửi lại để đối chiếu, cập nhật từng issue và danh sách nguồn dùng được.
 Giữ các điều kiện, ngoại lệ, phủ định và gaps từ báo cáo trước trừ khi có căn cứ mới giải quyết rõ.
 Nguồn trước đã bị đánh giá không liên quan không tự trở thành usable chỉ vì có ID trong danh mục.

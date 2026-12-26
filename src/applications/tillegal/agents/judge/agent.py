@@ -34,13 +34,16 @@ class JudgeProvider(Protocol):
 
 @dataclass(frozen=True)
 class JudgeLimits:
+    # Must equal AccumulationLimits.max_judge_input_bytes: the accumulator may
+    # hand the judge any input up to that size. Long multi-round archives are
+    # kept under the limit by projection pruning (adapt_rounds keep_evidence_ids).
     max_input_bytes: int = 100000
     max_output_chars: int = 24000
 
     def __post_init__(self):
         if (
             type(self.max_input_bytes) is not int
-            or not 1024 <= self.max_input_bytes <= 120000
+            or not 1024 <= self.max_input_bytes <= 160000
             or type(self.max_output_chars) is not int
             or not 128 <= self.max_output_chars <= 65536
         ):
@@ -156,6 +159,7 @@ class JudgeAgent:
                 if prepared_request is not None or correction_code not in {
                     "INVALID_OUTPUT_CONSISTENCY",
                     "INVALID_OUTPUT_REFERENCE",
+                    "JUDGE_INCREMENTAL_UNREAD_REFERENCE",
                 }:
                     raise JudgeError("JUDGE_CORRECTION_INVALID")
                 messages[0]["content"] += (
@@ -170,6 +174,13 @@ class JudgeAgent:
                     "Không tự sửa thành full hay usable nếu nội dung không hỗ trợ. "
                     "Trả JSON đầy đủ theo schema; không thêm lời giải thích ngoài JSON."
                 )
+                if correction_code == "JUDGE_INCREMENTAL_UNREAD_REFERENCE":
+                    messages[0]["content"] += (
+                        "Cụ thể với nguồn previous_assessment_reference (chỉ có ID, không có nội dung): "
+                        "chỉ được đưa vào evidence_ids của một issue nếu nguồn đó ĐÃ nằm trong "
+                        "issue_checks của previous_assessment cho cùng issue_id; nếu không, loại khỏi "
+                        "evidence_ids và chỉ nêu nhu cầu đọc lại trong missing_items/next_queries."
+                    )
                 if len(canonical_json(messages)) > self.limits.max_input_bytes:
                     raise JudgeError("JUDGE_INPUT_LIMIT")
                 info["correction_code"] = correction_code
