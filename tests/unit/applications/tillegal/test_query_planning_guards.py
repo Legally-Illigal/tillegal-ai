@@ -70,11 +70,11 @@ def test_multiple_objectives_do_not_receive_unrelated_citations():
 @pytest.mark.parametrize(
     "facts",
     [
-        [{"text": "chuyển tiền", "source_quote": "chuyển tiền."}],
+        [{"text": "chuyển, tiền", "source_quote": "chuyển tiền"}],
         [{"text": "đã chuyển khoản", "source_quote": "đã chuyển khoản"}],
     ],
 )
-def test_punctuation_or_paraphrased_facts_still_fail_strict_grounding(facts):
+def test_inner_punctuation_or_paraphrased_facts_still_fail_strict_grounding(facts):
     completion = AsyncMock(return_value=json.dumps(model_output(facts=facts)))
     with pytest.raises(QueryAnalysisError, match="QUERY_ANALYSIS_INVALID_RESPONSE"):
         asyncio.run(
