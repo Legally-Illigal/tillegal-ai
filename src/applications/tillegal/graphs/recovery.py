@@ -74,6 +74,31 @@ async def assess_recovery_sources(nodes, state, batch_events=None):
     )
     if enabled:
         telemetry["context_manifest"] = deepcopy(adapted.native_context["manifest"])
+    # Output-contract violations get one self-correction retry, mirroring the
+    # main judge loop: the model is re-asked with the exact contract error.
+    if (
+        result.get("status") == "ERROR"
+        and not enabled
+        and telemetry.get("stage") == "output"
+        and telemetry.get("contract_validation_error")
+        in {"INVALID_OUTPUT_CONSISTENCY", "INVALID_OUTPUT_REFERENCE", "JUDGE_INCREMENTAL_UNREAD_REFERENCE"}
+    ):
+        correction_code = telemetry["contract_validation_error"]
+        retry_telemetry = {}
+        result = await asyncio.to_thread(
+            nodes.judge_agent.evaluate,
+            deepcopy(adapted.judge_input),
+            telemetry=retry_telemetry,
+            correction_code=correction_code,
+        )
+        telemetry = retry_telemetry
+        log_event(
+            "recovery_judge_retried",
+            component="graph.recovery",
+            run_id=state.get("run_id"),
+            correction_code=correction_code,
+            repaired=result.get("status") != "ERROR",
+        )
     return NativeJudgeResult(adapted, result, telemetry)
 
 
