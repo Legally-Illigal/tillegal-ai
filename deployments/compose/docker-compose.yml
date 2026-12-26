@@ -26,6 +26,7 @@ services:
       - ../../.env
     volumes:
       - hf-cache:/root/.cache/huggingface
+      - ../../logs:/app/logs
     healthcheck:
       test:
         - CMD

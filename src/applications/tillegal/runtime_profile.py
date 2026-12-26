@@ -147,7 +147,12 @@ def build_live_workflow(
     if llm_provider == "viettel":
         # Private-capacity OpenAI-compatible gateway: no generation pacing, no
         # Gemini budget ledger; agents inherit the configured gateway model.
+        # Content audit mirrors BudgetedGeminiCompletion(audit_content=True): one
+        # JSONL line per LLM call (prompt + raw response), under the bind-mounted
+        # logs directory so runs stay inspectable from the host.
         from src.framework.llm.providers.viettel_adapter import ViettelStructuredCompletion
+
+        audit_ledger = Path("logs") / "llm-audit" / f"{run_folder.name}.jsonl"
 
         def completion(stage, output=4096, inputs=8000):
             return ViettelStructuredCompletion(
@@ -157,6 +162,9 @@ def build_live_workflow(
                 timeout_seconds=90 if stage != "verify" else 60,
                 max_output_tokens=output,
                 max_retries=int(env.get("VIETTEL_MAX_RETRIES", "1")),
+                audit_content=True,
+                audit_ledger=audit_ledger,
+                stage=stage,
             )
 
         query_agent = SemanticQueryAgent(

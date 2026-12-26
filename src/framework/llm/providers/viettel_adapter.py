@@ -23,11 +23,15 @@ import json
 import logging
 import time
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
 
 import httpx
 from pydantic import SecretStr
 
 from src.framework.llm.providers.gemini_budgeted import provider_schema
+
+_LOGGER = logging.getLogger("tillegal.llm.viettel")
 
 
 class ViettelProviderError(RuntimeError):
@@ -61,6 +65,11 @@ class ViettelStructuredCompletion:
     max_output_tokens: int = 4096
     max_retries: int = 1
     reasoning_effort: str = "low"
+    # Audit parity with BudgetedGeminiCompletion: when enabled, every call appends
+    # one JSONL line (prompt payload + raw gateway response) to ``audit_ledger``.
+    audit_content: bool = False
+    audit_ledger: Path | None = None
+    stage: str = ""
 
     def __post_init__(self) -> None:
         if not self.api_key.get_secret_value().strip():
@@ -79,6 +88,17 @@ class ViettelStructuredCompletion:
     @property
     def effective_output_tokens(self) -> int:
         return min(max(self.max_output_tokens, _MIN_OUTPUT_TOKENS), _MAX_OUTPUT_TOKENS)
+
+    def _audit(self, info: dict[str, object]) -> None:
+        """Append one audit line; audit failures must never break the LLM call."""
+        if not self.audit_content or self.audit_ledger is None:
+            return
+        try:
+            self.audit_ledger.parent.mkdir(parents=True, exist_ok=True)
+            with self.audit_ledger.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(info, ensure_ascii=False, default=str) + "\n")
+        except OSError:
+            _LOGGER.warning("viettel_audit_write_failed path=%s", self.audit_ledger)
 
     async def __call__(self, *, model: str, system: str, user: str, schema: dict) -> str:
         """Return JSON text; agents remain the strict validation owners.
@@ -128,90 +148,133 @@ class ViettelStructuredCompletion:
         }
         url = f"{self.base_url.rstrip('/')}/chat/completions"
 
+        info: dict[str, object] = {
+            "ts": datetime.now(UTC).isoformat(timespec="milliseconds"),
+            "stage": self.stage,
+            "model": self.configured_model,
+            "state": "ERROR",
+            "attempt": 0,
+            "http_status": None,
+            "usage": None,
+            "reasoning_chars": None,
+            "content_chars": None,
+            "latency_seconds": None,
+            "error_code": None,
+        }
         attempts = 1 + self.max_retries
         guided = True
-        for attempt in range(1, attempts + 1):
-            try:
-                async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                    response = await client.post(url, headers=headers, json=payload)
-            except httpx.TimeoutException:
-                logger.warning(
-                    "viettel_call_timeout after=%.2fs attempt=%d timeout_seconds=%s",
-                    time.perf_counter() - started,
-                    attempt,
-                    self.timeout_seconds,
-                )
-                raise TimeoutError("GEMINI_TIMEOUT") from None
-            except httpx.HTTPError as error:
-                logger.warning(
-                    "viettel_request_failed after=%.2fs attempt=%d type=%s message=%s",
-                    time.perf_counter() - started,
-                    attempt,
-                    type(error).__name__,
-                    str(error)[:300],
-                )
-                code = "GEMINI_RATE_LIMITED" if isinstance(error, httpx.HTTPStatusError) else "GEMINI_REQUEST_FAILED"
-                raise ViettelProviderError(code) from None
-
-            if response.status_code == 400 and guided:
-                # Gateway without guided-decoding support: degrade to json_object,
-                # where the prompt-embedded schema plus agent-side validation hold.
-                logger.warning("viettel_guided_decoding_rejected status=400 falling_back_to_json_object")
-                payload["response_format"] = {"type": "json_object"}
-                guided = False
-                continue
-            if response.status_code in (500, 502, 503, 504) and attempt < attempts:
-                logger.warning(
-                    "viettel_transient_status after=%.2fs attempt=%d status=%d",
-                    time.perf_counter() - started,
-                    attempt,
-                    response.status_code,
-                )
-                continue
-            break
-
-        if response.status_code != 200:
-            code = _STATUS_CODES.get(
-                response.status_code,
-                "GEMINI_SERVICE_UNAVAILABLE" if response.status_code >= 500 else "GEMINI_REQUEST_FAILED",
-            )
-            logger.warning(
-                "viettel_http_error after=%.2fs status=%d code=%s",
-                time.perf_counter() - started,
-                response.status_code,
-                code,
-            )
-            raise ViettelProviderError(code, response.status_code)
-
+        info["request"] = payload
         try:
-            body = response.json()
-            choice = body["choices"][0]
-            finish_reason = choice.get("finish_reason")
-            message = choice.get("message") or {}
-            content = message.get("content")
-            reasoning_chars = len(message.get("reasoning_content") or "")
-            usage = body.get("usage") or {}
-            if finish_reason != "stop":
-                raise ValueError("Incomplete or blocked response")
-            if not isinstance(content, str) or not 1 <= len(content) <= _MAX_CONTENT_CHARS:
-                raise ValueError("Missing or oversized content")
-        except (AttributeError, IndexError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
-            logger.warning(
-                "viettel_response_contract_invalid after=%.2fs finish=%r content_type=%s reasoning_chars=%s "
-                "completion_tokens=%s prompt_tokens=%s error=%s",
+            for attempt in range(1, attempts + 1):
+                try:
+                    async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+                        response = await client.post(url, headers=headers, json=payload)
+                except httpx.TimeoutException:
+                    logger.warning(
+                        "viettel_call_timeout after=%.2fs attempt=%d timeout_seconds=%s",
+                        time.perf_counter() - started,
+                        attempt,
+                        self.timeout_seconds,
+                    )
+                    raise TimeoutError("GEMINI_TIMEOUT") from None
+                except httpx.HTTPError as error:
+                    logger.warning(
+                        "viettel_request_failed after=%.2fs attempt=%d type=%s message=%s",
+                        time.perf_counter() - started,
+                        attempt,
+                        type(error).__name__,
+                        str(error)[:300],
+                    )
+                    code = (
+                        "GEMINI_RATE_LIMITED" if isinstance(error, httpx.HTTPStatusError) else "GEMINI_REQUEST_FAILED"
+                    )
+                    raise ViettelProviderError(code) from None
+
+                if response.status_code == 400 and guided:
+                    # Gateway without guided-decoding support: degrade to json_object,
+                    # where the prompt-embedded schema plus agent-side validation hold.
+                    logger.warning("viettel_guided_decoding_rejected status=400 falling_back_to_json_object")
+                    payload["response_format"] = {"type": "json_object"}
+                    guided = False
+                    continue
+                if response.status_code in (500, 502, 503, 504) and attempt < attempts:
+                    logger.warning(
+                        "viettel_transient_status after=%.2fs attempt=%d status=%d",
+                        time.perf_counter() - started,
+                        attempt,
+                        response.status_code,
+                    )
+                    continue
+                break
+
+            if response.status_code != 200:
+                code = _STATUS_CODES.get(
+                    response.status_code,
+                    "GEMINI_SERVICE_UNAVAILABLE" if response.status_code >= 500 else "GEMINI_REQUEST_FAILED",
+                )
+                logger.warning(
+                    "viettel_http_error after=%.2fs status=%d code=%s",
+                    time.perf_counter() - started,
+                    response.status_code,
+                    code,
+                )
+                raise ViettelProviderError(code, response.status_code)
+
+            try:
+                body = response.json()
+                choice = body["choices"][0]
+                finish_reason = choice.get("finish_reason")
+                message = choice.get("message") or {}
+                content = message.get("content")
+                reasoning_chars = len(message.get("reasoning_content") or "")
+                usage = body.get("usage") or {}
+                if finish_reason != "stop":
+                    raise ValueError("Incomplete or blocked response")
+                if not isinstance(content, str) or not 1 <= len(content) <= _MAX_CONTENT_CHARS:
+                    raise ValueError("Missing or oversized content")
+            except (AttributeError, IndexError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+                logger.warning(
+                    "viettel_response_contract_invalid after=%.2fs finish=%r content_type=%s reasoning_chars=%s "
+                    "completion_tokens=%s prompt_tokens=%s error=%s",
+                    time.perf_counter() - started,
+                    finish_reason if isinstance(finish_reason, str) else None,
+                    type(content).__name__,
+                    reasoning_chars if isinstance(reasoning_chars, int) else None,
+                    usage.get("completion_tokens"),
+                    usage.get("prompt_tokens"),
+                    type(error).__name__,
+                )
+                raise ViettelProviderError("GEMINI_RESPONSE_CONTRACT_INVALID") from None
+            logger.info(
+                "viettel_call_ok after=%.2fs content_len=%d completion_tokens=%s",
                 time.perf_counter() - started,
-                finish_reason if isinstance(finish_reason, str) else None,
-                type(content).__name__,
-                reasoning_chars if isinstance(reasoning_chars, int) else None,
+                len(content),
                 usage.get("completion_tokens"),
-                usage.get("prompt_tokens"),
-                type(error).__name__,
             )
-            raise ViettelProviderError("GEMINI_RESPONSE_CONTRACT_INVALID") from None
-        logger.info(
-            "viettel_call_ok after=%.2fs content_len=%d completion_tokens=%s",
-            time.perf_counter() - started,
-            len(content),
-            usage.get("completion_tokens"),
-        )
-        return content
+            info.update(
+                state="FINISHED",
+                attempt=attempt,
+                http_status=response.status_code,
+                usage=usage,
+                reasoning_chars=reasoning_chars,
+                content_chars=len(content),
+                latency_seconds=round(time.perf_counter() - started, 3),
+                error_code=None,
+            )
+            if self.audit_content:
+                # Full audit parity with BudgetedGeminiCompletion: prompt payload
+                # plus the raw gateway response (content + reasoning + usage).
+                info["raw_response"] = body
+            return content
+        except ViettelProviderError as error:
+            info["error_code"] = error.code
+            raise
+        except TimeoutError:
+            info["error_code"] = "GEMINI_TIMEOUT"
+            raise
+        except Exception as error:  # pragma: no cover - defensive audit trail
+            info["error_code"] = type(error).__name__
+            raise
+        finally:
+            info["latency_seconds"] = round(time.perf_counter() - started, 3)
+            self._audit(info)
