@@ -147,10 +147,11 @@ def build_live_workflow(
     )
     key = SecretStr(env["GOOGLE_API_KEY"])
 
-    # Share pacing across agents and concurrent requests, including direct Judge.
-    from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
+    batch_pacer = None
+    if profile.judge_context_pack_enabled and profile.judge_context_mode == "batch":
+        from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
 
-    batch_pacer = SHARED_BATCH_PACER
+        batch_pacer = SHARED_BATCH_PACER
 
     def completion(stage, output=4096, inputs=8000):
         return BudgetedGeminiCompletion(
@@ -172,10 +173,20 @@ def build_live_workflow(
         as_of_date=as_of_date,
         allowed_usage_policies=("EXPERIMENTAL_ONLY",),
     )
-    if retrieval_service is None or profile.retrieval_mode == "hybrid":
+    if retrieval_service is None or (profile.retrieval_mode == "hybrid" and profile.dense_model_path):
         dense_path = Path(profile.dense_model_path) if profile.dense_model_path else None
-        if profile.retrieval_mode == "hybrid" and dense_path is None:
-            raise ValueError("ORCHESTRATOR_HYBRID_DENSE_MODEL_REQUIRED")
+        if profile.retrieval_mode == "hybrid" and (dense_path is None or not dense_path.is_dir()):
+            import logging
+
+            from src.framework.observability.events import log_event
+
+            log_event(
+                "hybrid_dense_model_missing_fallback_bm25",
+                component="retrieval.runtime_profile",
+                level=logging.WARNING,
+                dense_model_configured=dense_path is not None,
+            )
+            dense_path = None
         rerank_config = None
         if profile.rerank_enabled:
             from src.applications.tillegal.retrieval.reranking_models import RerankConfig

@@ -222,6 +222,7 @@ __marimo__/
 # Local secrets, model weights and execution evidence
 .env.*
 !.env.example
+models/
 *.safetensors
 *.bin
 *.pt

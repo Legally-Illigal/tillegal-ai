@@ -84,6 +84,22 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
                 )
             dsn = app_settings.supabase.database_url
             check_exact_database_identity(app_settings.supabase.url, dsn)
+            dense_kwargs: dict[str, object] = {}
+            if profile.dense_model_path:
+                from pathlib import Path
+
+                dense_path = Path(profile.dense_model_path)
+                if dense_path.is_dir():
+                    from src.integrations.database.repositories.supabase_vector_repository import (
+                        SupabaseVectorRepository,
+                    )
+                    from src.integrations.embeddings.e5_query_encoder import E5QueryEncoder
+
+                    dense_kwargs = {
+                        "dense_retriever": SupabaseVectorRepository(client),
+                        "dense_indexes": DenseIndexRepository(client),
+                        "query_embedder": E5QueryEncoder(dense_path),
+                    }
             retrieval_service = RetrievalService(
                 SparseRetrievalRepository(client),
                 ChunkRepository(client),
@@ -93,13 +109,17 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
                 exact_lookup=ExactLookup(ExactLookupRepository(dsn)) if dsn else None,
                 timeout_seconds=profile.retrieval_timeout_seconds,
                 candidate_prefilter_cap=True,
+                **dense_kwargs,
             )
         application.state.chat_service = ChatService(
             app_settings, factory=chat_factory, retrieval_service=retrieval_service
         )
         llm_warmup_task: asyncio.Task[None] | None = None
+        retrieval_warmup_task: asyncio.Task[None] | None = None
         if app_settings.orchestrator.live_enabled and chat_factory is None:
             llm_warmup_task = asyncio.create_task(_warm_llm_provider(), name="llm-warmup")
+            if retrieval_service is not None and hasattr(retrieval_service, "warmup"):
+                retrieval_warmup_task = asyncio.create_task(retrieval_service.warmup(), name="retrieval-warmup")
         if app_settings.supabase.auto_migrate:
             database_url = app_settings.supabase.database_url
             if database_url is None:
@@ -136,6 +156,8 @@ def create_app(settings: AppSettings | None = None, *, chat_factory=None) -> Fas
             await application.state.chat_service.close()
             if llm_warmup_task is not None:
                 llm_warmup_task.cancel()
+            if retrieval_warmup_task is not None:
+                retrieval_warmup_task.cancel()
             if worker_task is not None:
                 worker_task.cancel()
                 try:

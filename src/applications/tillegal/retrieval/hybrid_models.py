@@ -11,11 +11,12 @@ from src.applications.tillegal.retrieval.errors import RetrievalErrorDetail
 
 
 class HybridConfig(ContractModel):
-    """Fixed candidate budgets per branch, independent of final top-k. No fallback."""
+    """Fixed candidate budgets per branch, independent of final top-k."""
 
     rrf_k: StrictInt = Field(default=60, ge=1)
     bm25_candidates: StrictInt = Field(default=20, ge=1, le=50)
     dense_candidates: StrictInt = Field(default=20, ge=1, le=50)
+    fallback_to_bm25: bool = Field(default=True, exclude_if=lambda value: value is True)
 
 
 class RankContribution(ContractModel):
@@ -73,11 +74,12 @@ class BranchObservation(ContractModel):
 
 
 class FusionMetadata(ContractModel):
-    """No degraded mode: a failed backend never contributes a partial ranking."""
+    """Fusion provenance, including explicit fallback reason if Dense was unavailable."""
 
     algorithm: Literal["RRF"] = "RRF"
-    failure_policy: Literal["STRICT"] = "STRICT"
-    execution: Literal["SEQUENTIAL"] = "SEQUENTIAL"
+    failure_policy: Literal["STRICT", "FALLBACK_BM25"] = "FALLBACK_BM25"
+    execution: Literal["SEQUENTIAL", "PARALLEL"] = "PARALLEL"
+    fallback_reason: str | None = Field(default=None, exclude_if=lambda value: value is None)
     config: HybridConfig
     branches: tuple[BranchObservation, ...] = ()
     ranking: tuple[FusedRank, ...] = ()
@@ -90,25 +92,35 @@ class HybridRetrievalResponse(RetrievalResponse):
 
     @model_validator(mode="after")
     def validate_fusion(self) -> Self:
-        """Ensure successful fused evidence has an explanation from both completed branches."""
+        """Ensure successful fused evidence has an explanation from completed branches."""
         if self.mode != "hybrid" or self.index is not None:
             raise ValueError("Hybrid requires mode=hybrid and per-branch index identities")
         if self.status == "FAILED":
             if self.fusion.ranking:
                 raise ValueError("Failed hybrid requests must not expose a partial ranking")
             return self
-        if [branch.backend for branch in self.fusion.branches] != ["bm25", "dense"]:
-            raise ValueError("Both branches must complete before fusion")
-        if any(branch.status == "FAILED" or branch.index is None for branch in self.fusion.branches):
-            raise ValueError("Hybrid success requires valid branch observations")
+        budgets = {"bm25": self.fusion.config.bm25_candidates, "dense": self.fusion.config.dense_candidates}
+        if self.fusion.fallback_reason is not None:
+            bm25_branches = [b for b in self.fusion.branches if b.backend == "bm25"]
+            if len(bm25_branches) != 1 or bm25_branches[0].status == "FAILED" or bm25_branches[0].index is None:
+                raise ValueError("BM25 fallback requires a valid BM25 branch observation")
+            if bm25_branches[0].requested_candidates != budgets["bm25"]:
+                raise ValueError("Branch observations differ from configured candidate budgets")
+            counts = {"bm25": bm25_branches[0].returned_candidates, "dense": 0}
+            if self.status == "NO_MATCH" and counts["bm25"]:
+                raise ValueError("NO_MATCH requires empty BM25 candidates on fallback")
+        else:
+            if [branch.backend for branch in self.fusion.branches] != ["bm25", "dense"]:
+                raise ValueError("Both branches must complete before fusion")
+            if any(branch.status == "FAILED" or branch.index is None for branch in self.fusion.branches):
+                raise ValueError("Hybrid success requires valid branch observations")
+            counts = {branch.backend: branch.returned_candidates for branch in self.fusion.branches}
+            if any(branch.requested_candidates != budgets[branch.backend] for branch in self.fusion.branches):
+                raise ValueError("Branch observations differ from configured candidate budgets")
+            if self.status == "NO_MATCH" and any(counts.values()):
+                raise ValueError("NO_MATCH requires both branches to have no candidates")
         if [row.retrieval_chunk_id for row in self.fusion.ranking] != [e.retrieval_chunk_id for e in self.evidence]:
             raise ValueError("Fusion explanations must match final evidence order")
-        counts = {branch.backend: branch.returned_candidates for branch in self.fusion.branches}
-        budgets = {"bm25": self.fusion.config.bm25_candidates, "dense": self.fusion.config.dense_candidates}
-        if any(branch.requested_candidates != budgets[branch.backend] for branch in self.fusion.branches):
-            raise ValueError("Branch observations differ from configured candidate budgets")
-        if self.status == "NO_MATCH" and any(counts.values()):
-            raise ValueError("NO_MATCH requires both branches to have no candidates")
         for item, explanation in zip(self.evidence, self.fusion.ranking):
             if any(c.rank > counts[c.backend] for c in explanation.contributions):
                 raise ValueError("Contribution rank exceeds backend candidate count")

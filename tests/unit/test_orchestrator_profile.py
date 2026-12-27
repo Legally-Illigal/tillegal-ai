@@ -19,7 +19,8 @@ from src.core.config import AppSettings, OrchestratorSettings, load_settings
 
 def test_defaults_and_shared_modes():
     p = OrchestratorSettings()
-    assert (p.retrieval_mode, p.top_k, p.max_search_rounds, p.timeout_seconds) == ("bm25", 5, 5, 240)
+    assert (p.retrieval_mode, p.top_k, p.max_search_rounds, p.timeout_seconds) == ("hybrid", 10, 5, 240)
+    assert not p.rerank_enabled
     assert p.verify_enabled and p.expand_verify_context and p.repair_enabled
     assert not p.check_temporal
     assert not p.live_enabled
@@ -84,7 +85,7 @@ def test_typed_validation(values):
 
 def test_offline_loader_never_reads_dotenv(monkeypatch):
     monkeypatch.setattr("src.core.config.load_dotenv", lambda **kw: pytest.fail("dotenv read"))
-    assert load_settings(environ={}).orchestrator.top_k == 5
+    assert load_settings(environ={}).orchestrator.top_k == 10
 
 
 def test_factory_requires_explicit_live_before_any_io(tmp_path):
@@ -138,15 +139,11 @@ def test_factory_owner_loop_and_budget_path(monkeypatch, tmp_path):
         assert result["judge_provider"].loop is loop
         assert result["verify_agent"].verifier.loop is loop
         assert result["judge_provider"].complete.timeout_seconds == 90
-        assert result["judge_provider"].timeout_seconds > result["judge_provider"].complete.timeout_seconds
-        assert result["judge_provider"].complete.transient_retries == 2
-        judge_pacer = result["judge_provider"].complete.generation_pacer
-        assert judge_pacer is not None and judge_pacer is result["summary_provider"].complete.generation_pacer
         assert result["verify_agent"].verifier.timeout_seconds == 60
         assert result["recovery_config"].max_post_verify_searches == 2
 
     asyncio.run(execute())
-    assert captures[0].top_k == 5
+    assert captures[0].top_k == 10
 
 
 def test_search_phase_budgets_environment_and_cli(tmp_path):

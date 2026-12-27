@@ -7,6 +7,7 @@ from supabase import ClientOptions, create_client
 
 from src.application.services.retrieval_service import DEFAULT_SPARSE_INDEX, RetrievalService
 from src.application.services.vbpl_markdown_indexing_service import tokenize_sparse_text
+from src.applications.tillegal.retrieval.context_expansion import ContextExpansionConfig
 from src.applications.tillegal.retrieval.hybrid_models import HybridConfig
 from src.applications.tillegal.retrieval.ports import IndexReader, QueryEmbedder
 from src.applications.tillegal.retrieval.reranking_models import RerankConfig
@@ -26,6 +27,7 @@ def create_retrieval_service(
     dense_model_path: Path | None = None,
     hybrid_config: HybridConfig | None = None,
     rerank_config: RerankConfig | None = None,
+    context_expansion_config: ContextExpansionConfig | None = None,
     timeout_seconds: float = 50,
     connect_timeout_seconds: float = 5,
     read_timeout_seconds: float | None = None,
@@ -39,14 +41,15 @@ def create_retrieval_service(
         raise ValueError("Supabase retrieval configuration is required")
     if read_timeout_seconds is None:
         read_timeout_seconds = min(35, timeout_seconds - connect_timeout_seconds)
+    client_options = ClientOptions(
+        persist_session=False,
+        auto_refresh_token=False,
+        postgrest_client_timeout=httpx.Timeout(read_timeout_seconds, connect=connect_timeout_seconds),
+    )
     client = create_client(
         str(settings.url),
         settings.api_key.get_secret_value(),
-        options=ClientOptions(
-            persist_session=False,
-            auto_refresh_token=False,
-            postgrest_client_timeout=httpx.Timeout(read_timeout_seconds, connect=connect_timeout_seconds),
-        ),
+        options=client_options,
     )
     if not 0 < connect_timeout_seconds < read_timeout_seconds < timeout_seconds:
         raise ValueError("RETRIEVAL_TIMEOUT_HIERARCHY_INVALID")
@@ -56,8 +59,15 @@ def create_retrieval_service(
     if dense_model_path is not None:
         from src.integrations.embeddings.e5_query_encoder import E5QueryEncoder
 
-        dense_retriever = SupabaseVectorRepository(client)
-        dense_indexes = DenseIndexRepository(client)
+        # Dedicated HTTP client for Dense branch prevents httpcore._sync.http2 thread-safety
+        # KeyError when BM25 and Dense execute concurrently via asyncio.to_thread.
+        dense_client = create_client(
+            str(settings.url),
+            settings.api_key.get_secret_value(),
+            options=client_options,
+        )
+        dense_retriever = SupabaseVectorRepository(dense_client)
+        dense_indexes = DenseIndexRepository(dense_client)
         query_embedder = E5QueryEncoder(dense_model_path)
     scorer = None
     if rerank_config is not None and rerank_config.enabled:
@@ -89,5 +99,6 @@ def create_retrieval_service(
         hybrid_config=hybrid_config,
         rerank_config=rerank_config,
         pair_scorer=scorer,
+        context_expansion_config=context_expansion_config,
         timeout_seconds=timeout_seconds,
     )

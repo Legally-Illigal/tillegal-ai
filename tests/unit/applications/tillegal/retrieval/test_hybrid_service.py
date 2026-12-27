@@ -88,7 +88,8 @@ def test_real_service_branches_fuse_with_metadata_and_independent_candidate_limi
     assert encoder.calls == [request().query.strip()]
     assert len(sindexes.calls) == len(dindexes.calls) == 3
     assert [b.backend for b in result.fusion.branches] == ["bm25", "dense"]
-    assert result.fusion.failure_policy == "STRICT"
+    assert result.fusion.failure_policy == "FALLBACK_BM25"
+    assert result.fusion.execution == "PARALLEL"
     assert all(w.retrieval_chunk_id in {e.retrieval_chunk_id for e in result.evidence} for w in result.warnings)
     assert HybridRetrievalResponse.model_validate_json(result.model_dump_json()) == result
 
@@ -117,8 +118,6 @@ def test_backend_failure_never_becomes_degraded_success(backend):
     assert result.error.stage.startswith(backend + ".")
     assert result.evidence == result.fusion.ranking == ()
     assert "private" not in result.model_dump_json()
-    if backend == "bm25":
-        assert dense.calls == []
 
 
 def test_bad_embedding_stops_hybrid_before_vector_rpc():
@@ -128,13 +127,24 @@ def test_bad_embedding_stops_hybrid_before_vector_rpc():
     assert dense.calls == [] and result.evidence == ()
 
 
-def test_missing_local_checkpoint_is_not_no_match(tmp_path):
+def test_missing_local_checkpoint_falls_back_to_bm25_by_default_and_fails_when_strict(tmp_path):
     from src.integrations.embeddings.e5_query_encoder import E5QueryEncoder
 
     svc, _, dense, _, _, _, _ = hybrid_service(encoder=E5QueryEncoder(tmp_path / "missing"))
     result = asyncio.run(svc.search(request(mode="hybrid")))
-    assert result.error.code == "MODEL_NOT_PROVISIONED" and result.evidence == ()
+    assert result.status == "OK" and result.error is None
+    assert [e.retrieval_chunk_id.int for e in result.evidence] == [1, 2]
+    assert result.fusion.fallback_reason == "MODEL_NOT_PROVISIONED"
+    assert any(w.code == "HYBRID_FALLBACK_TO_BM25" for w in result.warnings)
     assert dense.calls == []
+
+    strict_svc, _, strict_dense, _, _, _, _ = hybrid_service(
+        encoder=E5QueryEncoder(tmp_path / "missing"),
+        config=HybridConfig(fallback_to_bm25=False),
+    )
+    strict_result = asyncio.run(strict_svc.search(request(mode="hybrid")))
+    assert strict_result.status == "FAILED" and strict_result.error.code == "MODEL_NOT_PROVISIONED"
+    assert strict_result.evidence == () and strict_dense.calls == []
 
 
 def test_integrity_failure_never_reaches_fusion():
@@ -142,7 +152,7 @@ def test_integrity_failure_never_reaches_fusion():
     chunks.rows[UUID(int=1)]["content_sha256"] = "0" * 64
     result = asyncio.run(svc.search(request(mode="hybrid")))
     assert result.error.code == "CONTENT_HASH_MISMATCH"
-    assert dense.calls == [] and result.evidence == ()
+    assert result.evidence == ()
 
 
 def test_same_chunk_conflicting_source_metadata_blocks_fusion():
@@ -167,10 +177,10 @@ def test_closing_index_check_covers_interval_between_branches():
     assert result.evidence == ()
 
 
-def test_hybrid_index_unavailable_stops_dense():
+def test_hybrid_index_unavailable_fails_closed():
     svc, _, dense, *_ = hybrid_service(sparse_indexes=FakeIndex(missing=True))
     result = asyncio.run(svc.search(request(mode="hybrid")))
-    assert result.error.category == "INDEX_UNAVAILABLE" and dense.calls == []
+    assert result.error.category == "INDEX_UNAVAILABLE" and result.evidence == ()
 
 
 def test_outer_timeout_does_not_return_first_branch_hits():
@@ -236,7 +246,6 @@ def test_source_filter_failure_is_not_hidden_by_other_backend():
     svc._sources.row["usage_policy"] = "NOT_ALLOWED"
     result = asyncio.run(svc.search(request(mode="hybrid")))
     assert result.error.code == "ELIGIBILITY_CHANGED" and result.evidence == ()
-    assert dense.calls == []
 
 
 @pytest.mark.parametrize("tamper", ["score", "rank", "budget", "no_match"])

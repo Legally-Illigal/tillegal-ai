@@ -90,7 +90,11 @@ async def search_reranked(
                     diagnostics = None
                     selected = select_candidates(candidates, None, request.top_k)
             # Extend existing index observations over model inference, including fallback.
-            for branch, reader in zip(response.fusion.branches, (sparse_indexes, dense_indexes)):
+            readers = {"bm25": sparse_indexes, "dense": dense_indexes}
+            for branch in response.fusion.branches:
+                if branch.status == "FAILED" and response.fusion.fallback_reason is not None:
+                    continue
+                reader = readers.get(branch.backend)
                 if reader is None or branch.index is None:
                     raise ValueError("Missing successful Hybrid index observation")
                 await _check_closing_index(reader, branch.index)

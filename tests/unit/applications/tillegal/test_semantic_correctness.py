@@ -141,7 +141,7 @@ def test_provided_reason_training_and_duration_are_not_requested_again():
     assert missing == []
 
 
-def test_each_objective_gets_grounded_shared_facts_and_evidence_links():
+def test_each_objective_keeps_clean_search_query_while_preserving_facts():
     question = "Tôi ký hợp đồng lao động 2 năm, mới làm được 6 tháng và muốn nghỉ việc."
     data = response(
         domain="labour",
@@ -155,7 +155,14 @@ def test_each_objective_gets_grounded_shared_facts_and_evidence_links():
         ],
     )
     plan = analyze(question, data)
-    assert all("2 năm" in item["text"] and "6 tháng" in item["text"] for item in plan["subqueries"])
+    # search_query must stay clean (no "; tình huống người dùng: ..." dilution)
+    assert [item["text"] for item in plan["subqueries"]] == ["nghĩa vụ báo trước", "nghĩa vụ bồi thường"]
+    assert all("tình huống người dùng" not in item["text"] for item in plan["subqueries"])
+    # stated_facts remain fully preserved in QueryPlan for Judge / Summary / Verify
+    assert plan["facts"] == [
+        {"text": "hợp đồng lao động 2 năm", "source_quote": "hợp đồng lao động 2 năm"},
+        {"text": "6 tháng", "source_quote": "6 tháng"},
+    ]
     assert plan["search_objectives"] == [
         {"query_index": 0, "issue_indices": [0]},
         {"query_index": 1, "issue_indices": [1]},
@@ -164,6 +171,42 @@ def test_each_objective_gets_grounded_shared_facts_and_evidence_links():
     result = asyncio.run(search(plan, service, options()))
     assert result["status"] == "COMPLETED"
     assert all([item.issue_indices for item in group.occurrences] == [(0,), (1,)] for group in result["evidence"])
+
+
+def test_legal_terminology_expansion_allowed_while_fabricated_citations_blocked():
+    question = "Tôi đăng ký tên thương hiệu xong nhưng bỏ xó nhiều năm không bán hàng thì có bị thu hồi không?"
+    expanded = response(
+        facts=[{"text": "bỏ xó nhiều năm không bán hàng", "source_quote": "bỏ xó nhiều năm không bán hàng"}],
+        issues=[
+            {
+                "issue": "Không sử dụng thương hiệu nhiều năm",
+                "search_query": "nhãn hiệu không sử dụng nhiều năm thu hồi",
+            },
+            {
+                "issue": "Chấm dứt hiệu lực văn bằng bảo hộ nhãn hiệu",
+                "search_query": "chấm dứt hiệu lực văn bằng bảo hộ nhãn hiệu không được sử dụng liên tục",
+            },
+        ],
+    )
+    plan = analyze(question, expanded)
+    assert len(plan["subqueries"]) == 2
+    assert all("tình huống người dùng" not in item["text"] for item in plan["subqueries"])
+    assert plan["facts"] == [
+        {"text": "bỏ xó nhiều năm không bán hàng", "source_quote": "bỏ xó nhiều năm không bán hàng"}
+    ]
+
+    # Fabricating an article number or unstated numeric threshold must still be rejected
+    fabricated_citation = response(
+        issues=[{"issue": "Tra cứu", "search_query": "chấm dứt hiệu lực nhãn hiệu theo Điều 95"}]
+    )
+    with pytest.raises(QueryAnalysisError, match="^QUERY_ANALYSIS_INVALID_RESPONSE$"):
+        analyze(question, fabricated_citation)
+
+    fabricated_number = response(
+        issues=[{"issue": "Tra cứu", "search_query": "chấm dứt hiệu lực nhãn hiệu không sử dụng 5 năm liên tục"}]
+    )
+    with pytest.raises(QueryAnalysisError, match="^QUERY_ANALYSIS_INVALID_RESPONSE$"):
+        analyze(question, fabricated_number)
 
 
 def test_related_issues_can_share_a_query_without_extra_calls():

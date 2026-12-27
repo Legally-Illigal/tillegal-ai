@@ -203,20 +203,9 @@ class SemanticQueryAgent:
                 }
                 for index, query in enumerate(queries)
             ]
-            # Shared context is copied only from verified source spans. Alleged
-            # legal provisions/questions are not promoted to scenario facts.
-            context = []
-            for fact in analysis.facts:
-                if not re.search(r"có phải|đúng không|\?", fact.text, re.I) and not parse_context(fact.text)[0]:
-                    if fact.text not in context and sum(map(len, context)) + len(fact.text) <= 600:
-                        context.append(fact.text)
-            for supplied in supplied_context(text).values():
-                if not any(supplied in item for item in context):
-                    context.append(supplied)
-            for index, query in enumerate(queries):
-                omitted_context = [item for item in context if item.casefold() not in query.casefold()]
-                if omitted_context:
-                    queries[index] += "; tình huống người dùng: " + "; ".join(omitted_context)
+            # User scenario facts remain strictly preserved in QueryPlan.facts for
+            # Judge/Summary/Verify without being appended into retrieval search_query
+            # strings (which previously diluted BM25 IDF and Dense query vectors).
             missing, consistency_warnings = reconcile_missing(text, analysis.missing_information)
             planning_warnings.extend(consistency_warnings)
             # One objective can safely retain all citation spans supplied in

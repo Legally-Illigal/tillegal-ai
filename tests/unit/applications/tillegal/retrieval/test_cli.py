@@ -293,18 +293,20 @@ def test_hybrid_cli_configuration_and_existing_read_adapters(monkeypatch, tmp_pa
     assert output["fusion"]["config"] == {"rrf_k": 10, "bm25_candidates": 3, "dense_candidates": 4}
     assert output["evidence"][0]["score_kind"] == "RRF"
     assert output["evidence"][0]["raw_score"] == pytest.approx(2 / 11)
-    assert [name for name, _ in calls] == [
-        "get_sparse_index",
-        "search_sparse_legal_chunks",
-        "get_retrieval_chunks",
-        "get_source_document",
-        "get_sparse_index",
-        "get_dense_index",
-        "search_legal_chunks",
-        "get_retrieval_chunks",
-        "get_dense_index",
-        "get_sparse_index",
-        "get_dense_index",
-    ]
+    assert sorted(name for name, _ in calls) == sorted(
+        [
+            "get_sparse_index",
+            "search_sparse_legal_chunks",
+            "get_retrieval_chunks",
+            "get_source_document",
+            "get_sparse_index",
+            "get_dense_index",
+            "search_legal_chunks",
+            "get_retrieval_chunks",
+            "get_dense_index",
+            "get_sparse_index",
+            "get_dense_index",
+        ]
+    )
     assert next(params for name, params in calls if name == "search_sparse_legal_chunks")["p_top_k"] == 3
     assert next(params for name, params in calls if name == "search_legal_chunks")["p_top_k"] == 4

@@ -16,6 +16,31 @@ class LocalCrossEncoder:
         self._tokenizer: Any = None
         self._lock = Lock()
 
+    @property
+    def is_loaded(self) -> bool:
+        return self._model is not None
+
+    async def warmup(self) -> bool:
+        """Best-effort pre-warm so cold Cross-Encoder loading stays off user requests."""
+        if self._model is not None:
+            return True
+        if self._config.model_path is None or not self._config.model_path.is_dir():
+            return False
+        try:
+            await asyncio.to_thread(self._warmup_sync)
+            return self._model is not None
+        except Exception:
+            return False
+
+    def _warmup_sync(self) -> None:
+        if not self._lock.acquire(blocking=False):
+            return
+        try:
+            if self._model is None:
+                self._load()
+        finally:
+            self._lock.release()
+
     async def score_pairs(self, query: str, passages: tuple[str, ...]) -> PairScores:
         return await asyncio.to_thread(self._score, query, passages)
 

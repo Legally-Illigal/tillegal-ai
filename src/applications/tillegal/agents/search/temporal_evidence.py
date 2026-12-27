@@ -32,11 +32,12 @@ def postdated_reason(evidence, as_of_date):
 
 
 def advice_evidence(request, response):
-    """Project usable chunks without rewriting the ranked retrieval audit record."""
+    """Project usable chunks (including expanded context) without rewriting ranked records."""
+    all_items = (*response.evidence, *getattr(response, "expanded_evidence", ()))
     if request.purpose == "document_lookup" or response.status != "OK":
-        return response.evidence, ()
+        return all_items, ()
     kept, warnings = [], []
-    for evidence in response.evidence:
+    for evidence in all_items:
         reason = postdated_reason(evidence, request.as_of_date)
         if reason is None:
             kept.append(evidence)

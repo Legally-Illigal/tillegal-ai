@@ -212,6 +212,7 @@ class RetrievalResponse(ContractModel):
     index: IndexIdentity | None
     status: Literal["OK", "NO_MATCH", "FAILED"]
     evidence: tuple[UnifiedEvidence, ...] = ()
+    expanded_evidence: tuple[UnifiedEvidence, ...] = Field(default=(), exclude_if=lambda value: not value)
     warnings: tuple[RetrievalWarning, ...] = ()
     error: RetrievalErrorDetail | None = None
     retrieved_at: datetime
@@ -241,6 +242,15 @@ class RetrievalResponse(ContractModel):
         for rank, item in enumerate(self.evidence, 1):
             if item.rank != rank or item.retrieval_method != self.mode:
                 raise ValueError("evidence rank/method mismatch")
+        if self.expanded_evidence:
+            if self.status != "OK":
+                raise ValueError("expanded_evidence is only allowed on OK responses")
+            expanded_ids = [item.retrieval_chunk_id for item in self.expanded_evidence]
+            if len(set(expanded_ids)) != len(expanded_ids) or set(expanded_ids) & set(ids):
+                raise ValueError("duplicate expanded_evidence identities")
+            for item in self.expanded_evidence:
+                if item.retrieval_method != self.mode:
+                    raise ValueError("expanded_evidence method mismatch")
         if self.retrieved_at.utcoffset() is None:
             raise ValueError("retrieved_at requires a timezone")
         return self

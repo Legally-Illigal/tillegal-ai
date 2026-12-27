@@ -288,12 +288,20 @@ async def search(
                 kept = tuple(
                     e for e in response.evidence if e.effect_status_reported not in {"Hết hiệu lực toàn bộ", "EXPIRED"}
                 )
-                if len(kept) != len(response.evidence):
+                kept_expanded = tuple(
+                    e
+                    for e in getattr(response, "expanded_evidence", ())
+                    if e.effect_status_reported not in {"Hết hiệu lực toàn bộ", "EXPIRED"}
+                )
+                if len(kept) != len(response.evidence) or len(kept_expanded) != len(
+                    getattr(response, "expanded_evidence", ())
+                ):
                     from src.applications.tillegal.retrieval.contracts import RetrievalWarning
 
                     response = response.model_copy(
                         update={
                             "evidence": kept,
+                            "expanded_evidence": kept_expanded if kept else (),
                             "status": "OK" if kept else "NO_MATCH",
                             "warnings": (
                                 *response.warnings,

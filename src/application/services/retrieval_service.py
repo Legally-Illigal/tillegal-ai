@@ -1,6 +1,7 @@
 """Read-only retrieval use case with explicit readiness and consistency guards."""
 
 import asyncio
+import contextvars
 import hashlib
 from collections.abc import Callable
 from datetime import date, datetime
@@ -13,6 +14,10 @@ from src.application.services.document_lookup import DocumentLookupError, select
 from src.application.services.exact_lookup import ExactLookupError
 from src.application.services.hybrid_retrieval import search_hybrid
 from src.application.services.reranking import search_reranked
+from src.applications.tillegal.retrieval.context_expansion import (
+    ContextExpansionConfig,
+    expand_retrieval_context,
+)
 from src.applications.tillegal.retrieval.contracts import (
     EXACT_LOOKUP_INDEX,
     DocumentBinding,
@@ -57,6 +62,7 @@ DEFAULT_SPARSE_INDEX = "vbpl-bm25-unicode-v1"
 DEFAULT_DENSE_INDEX = "vbpl-multilingual-e5-small-v1"
 _HITS = TypeAdapter(tuple[SparseSearchHit, ...])
 _DENSE_HITS = TypeAdapter(tuple[RetrievedEvidence, ...])
+_IN_HYBRID_BRANCH: contextvars.ContextVar[bool] = contextvars.ContextVar("_IN_HYBRID_BRANCH", default=False)
 
 
 class _ChunkRow(BaseModel):
@@ -181,6 +187,7 @@ class RetrievalService:
         exact_lookup=None,
         candidate_prefilter_cap=False,
         document_lookup=None,
+        context_expansion_config: ContextExpansionConfig | None = None,
     ) -> None:
         if not sparse_index_name.strip() or not 0 < timeout_seconds < float("inf"):
             raise ValueError("index name and finite positive timeout are required")
@@ -201,6 +208,28 @@ class RetrievalService:
         self._exact_lookup = exact_lookup
         self._candidate_prefilter_cap = candidate_prefilter_cap
         self._document_lookup = document_lookup
+        self._context_expansion_config = context_expansion_config or ContextExpansionConfig()
+
+    async def warmup(self) -> dict[str, bool]:
+        """Pre-warm configured local embedding/reranker models off the request path."""
+        status: dict[str, bool] = {}
+        embedder_warmup = getattr(self._query_embedder, "warmup", None)
+        if callable(embedder_warmup):
+            status["query_embedder"] = bool(await embedder_warmup())
+        scorer_warmup = getattr(self._pair_scorer, "warmup", None)
+        if callable(scorer_warmup):
+            status["pair_scorer"] = bool(await scorer_warmup())
+        return status
+
+    def _effective_timeout(self) -> float:
+        """Allow extra headroom on the first cold local-model load to prevent lock-busy cascades."""
+        if (
+            self._timeout >= 5.0
+            and self._query_embedder is not None
+            and getattr(self._query_embedder, "is_loaded", True) is False
+        ):
+            return max(self._timeout, 90.0)
+        return self._timeout
 
     async def search_document(self, request: RetrievalRequest, target) -> DocumentLookupResponse:
         request = RetrievalRequest.model_validate(request)
@@ -360,22 +389,38 @@ class RetrievalService:
 
     async def search(self, request: RetrievalRequest) -> RetrievalResponse | HybridRetrievalResponse:
         """Return a classified outcome; malformed requests never invoke dependencies."""
+        response = await self._search_core(request)
+        if not _IN_HYBRID_BRANCH.get() and response.status == "OK" and self._context_expansion_config.enabled:
+            expanded = await expand_retrieval_context(response, self._chunks, self._context_expansion_config)
+            if expanded:
+                response = response.model_copy(update={"expanded_evidence": expanded})
+        return response
+
+    async def _search_core(self, request: RetrievalRequest) -> RetrievalResponse | HybridRetrievalResponse:
         request = RetrievalRequest.model_validate(request)
         if request.purpose != "current_advice":
             raise ValueError("Use search_document with an explicit original document target")
+        effective_timeout = self._effective_timeout()
         if request.mode == RetrievalMode.HYBRID:
+
+            async def run_branch(sub_request: RetrievalRequest) -> RetrievalResponse:
+                token = _IN_HYBRID_BRANCH.set(True)
+                try:
+                    return await self.search(sub_request)
+                finally:
+                    _IN_HYBRID_BRANCH.reset(token)
 
             async def run_hybrid(branch_request: RetrievalRequest) -> HybridRetrievalResponse:
                 return await search_hybrid(
                     branch_request,
-                    run_branch=self.search,
+                    run_branch=run_branch,
                     sparse_indexes=self._indexes,
                     dense_indexes=self._dense_indexes,
                     sparse_index_name=self._index_name,
                     dense_index_name=self._dense_index_name,
                     dense_configured=self._dense is not None and self._query_embedder is not None,
                     config=self._hybrid_config,
-                    timeout_seconds=self._timeout,
+                    timeout_seconds=effective_timeout,
                 )
 
             if self._rerank_config.enabled:
@@ -404,7 +449,7 @@ class RetrievalService:
                     stage,
                     "Dense retrieval requires a local query encoder and read adapters.",
                 )
-            async with asyncio.timeout(self._timeout):
+            async with asyncio.timeout(effective_timeout):
                 if request.mode == RetrievalMode.BM25:
                     stage = "preprocessing"
                     terms = self._prepare_sparse_terms(request.query.strip())

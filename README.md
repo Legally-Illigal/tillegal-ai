@@ -72,9 +72,18 @@ Dense retrieval is opt-in: pass `--mode dense --dense-model-path <existing-local
 with the same query/date/policy arguments. The query encoder uses a local E5 checkpoint on CPU, forbids model
 downloads, and verifies returned evidence against stored chunk content and hashes.
 
-Hybrid retrieval uses `--mode hybrid` and the same local model path. It runs BM25 and Dense sequentially,
-then applies RRF. Defaults are `--rrf-k 60 --bm25-candidates 20 --dense-candidates 20`.
-Backend or integrity failures fail the entire attempt without partial-result fallback.
+Hybrid retrieval uses `--mode hybrid` (default in `configs/app.yaml`, `top_k: 10`) and runs BM25 and Dense in parallel before applying RRF (`--rrf-k 60 --bm25-candidates 20 --dense-candidates 20`), followed by deterministic same-article Sibling and same-document Cross-Reference context expansion.
+If the local Dense model weights are not yet provisioned, Hybrid retrieval logs a warning (`HYBRID_FALLBACK_TO_BM25`) and falls back safely to BM25 without crashing.
+
+### Local Embedding Weights for Hybrid Search
+
+To enable the Dense branch in Hybrid Search locally, download `intfloat/multilingual-e5-small` (~470 MB, excluding unused `.onnx`/`.h5`/OpenVINO artifacts) into `models/multilingual-e5-small`:
+
+```powershell
+uv run python -c "from huggingface_hub import snapshot_download; snapshot_download('intfloat/multilingual-e5-small', local_dir='models/multilingual-e5-small', ignore_patterns=['*.onnx', '*.onnx_data', '*.h5', '*.msgpack', 'onnx/*', 'openvino/*'])"
+```
+
+Then configure `ORCHESTRATOR_DENSE_MODEL_PATH=models/multilingual-e5-small` in `.env` (or set `orchestrator.dense_model_path` in `configs/app.yaml`). If you skip this step, the service still runs normally via automatic BM25 fallback.
 
 The [saved E2E evidence](.docs/development/retrieval-e2e-evidence.json) records six live service scenarios
 and CLI BM25/Dense runs under read-only GET instrumentation. It does not contain CLI Hybrid or live fault

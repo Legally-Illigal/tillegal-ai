@@ -1,6 +1,7 @@
-"""Sequential orchestration of existing retrieval branches; strict failure policy."""
+"""Parallel orchestration of retrieval branches with safe BM25 fallback when Dense is unavailable."""
 
 import asyncio
+import logging
 from collections.abc import Awaitable, Callable
 
 from pydantic import ValidationError
@@ -10,6 +11,7 @@ from src.applications.tillegal.retrieval.contracts import (
     RetrievalMode,
     RetrievalRequest,
     RetrievalResponse,
+    RetrievalWarning,
 )
 from src.applications.tillegal.retrieval.errors import ErrorCategory, RetrievalErrorDetail, RetrievalServiceError
 from src.applications.tillegal.retrieval.hybrid_models import (
@@ -22,7 +24,19 @@ from src.applications.tillegal.retrieval.ports import IndexReader
 from src.applications.tillegal.retrieval.rank_fusion import FusionResult, reciprocal_rank_fusion
 from src.core.clock import utc_now
 from src.core.identifiers import new_id
+from src.framework.observability.events import log_event
 from src.integrations.database.repositories.rpc import DatabaseRepositoryError
+
+# Operational Dense unavailability codes eligible for graceful BM25 fallback.
+# Integrity / policy / database / malformed-embedding errors still fail closed.
+DENSE_FALLBACK_ERROR_CODES = frozenset(
+    {
+        "MODE_NOT_CONFIGURED",
+        "MODEL_NOT_PROVISIONED",
+        "MODEL_LOAD_FAILED",
+        "MODEL_BUSY",
+    }
+)
 
 
 def _invalid_context() -> RetrievalServiceError:
@@ -94,67 +108,145 @@ async def search_hybrid(
     config: HybridConfig,
     timeout_seconds: float,
 ) -> HybridRetrievalResponse:
-    """Reuse full branch pipelines sequentially; errors never become empty votes or fallback."""
+    """Run BM25 and Dense branches in parallel; fall back cleanly to BM25 when Dense is unavailable."""
     if request.mode != RetrievalMode.HYBRID:
         raise ValueError("Hybrid orchestration requires a hybrid request")
     branches: list[BranchObservation] = []
     responses: list[RetrievalResponse] = []
     fused = FusionResult((), ())
     error: RetrievalErrorDetail | None = None
+    fallback_reason: str | None = None
     stage = "configuration"
+    failure_policy = "FALLBACK_BM25" if config.fallback_to_bm25 else "STRICT"
     try:
-        if not dense_configured or dense_indexes is None:
-            raise RetrievalServiceError(
-                RetrievalErrorDetail(
-                    category=ErrorCategory.CONFIGURATION_ERROR,
-                    code="MODE_NOT_CONFIGURED",
-                    stage=stage,
-                    message="Hybrid requires both existing branches and a local Dense query encoder.",
-                )
-            )
+        bm25_request = RetrievalRequest.model_validate(
+            {
+                **request.model_dump(),
+                "mode": RetrievalMode.BM25,
+                "top_k": config.bm25_candidates,
+            }
+        )
         async with asyncio.timeout(timeout_seconds):
-            for backend, limit, name in (
-                (RetrievalMode.BM25, config.bm25_candidates, sparse_index_name),
-                (RetrievalMode.DENSE, config.dense_candidates, dense_index_name),
-            ):
-                stage = backend.value
-                branch_request = RetrievalRequest.model_validate(
-                    {
-                        **request.model_dump(),
-                        "mode": backend,
-                        "top_k": limit,
-                    }
-                )
-                response = await run_branch(branch_request)
-                _validate_context(response, branch_request, name)
-                branches.append(
-                    BranchObservation(
-                        backend=backend.value,
-                        status=response.status,
-                        requested_candidates=limit,
-                        returned_candidates=len(response.evidence),
-                        index=response.index,
-                        error=response.error,
-                    )
-                )
-                responses.append(response)
-                if response.error is not None:
+            if not dense_configured or dense_indexes is None:
+                if not config.fallback_to_bm25:
                     raise RetrievalServiceError(
-                        response.error.model_copy(
-                            update={
-                                "stage": f"{backend.value}.{response.error.stage}",
-                            }
+                        RetrievalErrorDetail(
+                            category=ErrorCategory.CONFIGURATION_ERROR,
+                            code="MODE_NOT_CONFIGURED",
+                            stage=stage,
+                            message="Hybrid requires both existing branches and a local Dense query encoder.",
                         )
                     )
-            stage = "index_postflight"
-            for reader, response in ((sparse_indexes, responses[0]), (dense_indexes, responses[1])):
-                if response.index is None:
+                fallback_reason = "DENSE_NOT_CONFIGURED"
+                log_event(
+                    "hybrid_dense_fallback_to_bm25",
+                    component="retrieval.hybrid",
+                    level=logging.WARNING,
+                    reason=fallback_reason,
+                )
+                stage = "bm25"
+                bm25_response = await run_branch(bm25_request)
+                _validate_context(bm25_response, bm25_request, sparse_index_name)
+                branches.append(
+                    BranchObservation(
+                        backend="bm25",
+                        status=bm25_response.status,
+                        requested_candidates=config.bm25_candidates,
+                        returned_candidates=len(bm25_response.evidence),
+                        index=bm25_response.index,
+                        error=bm25_response.error,
+                    )
+                )
+                responses.append(bm25_response)
+                if bm25_response.error is not None:
+                    raise RetrievalServiceError(
+                        bm25_response.error.model_copy(update={"stage": f"bm25.{bm25_response.error.stage}"})
+                    )
+                stage = "index_postflight"
+                if bm25_response.index is None:
                     raise _invalid_context()
-                await _check_closing_index(reader, response.index)
-            stage = "fusion"
-            fused = reciprocal_rank_fusion(
-                responses[0].evidence, responses[1].evidence, k=config.rrf_k, top_k=request.top_k
-            )
+                await _check_closing_index(sparse_indexes, bm25_response.index)
+                stage = "fusion"
+                fused = reciprocal_rank_fusion(
+                    bm25_response.evidence, (), k=config.rrf_k, top_k=request.top_k
+                )
+            else:
+                dense_request = RetrievalRequest.model_validate(
+                    {
+                        **request.model_dump(),
+                        "mode": RetrievalMode.DENSE,
+                        "top_k": config.dense_candidates,
+                    }
+                )
+                stage = "parallel"
+                bm25_response, dense_response = await asyncio.gather(
+                    run_branch(bm25_request),
+                    run_branch(dense_request),
+                )
+                stage = "bm25"
+                _validate_context(bm25_response, bm25_request, sparse_index_name)
+                branches.append(
+                    BranchObservation(
+                        backend="bm25",
+                        status=bm25_response.status,
+                        requested_candidates=config.bm25_candidates,
+                        returned_candidates=len(bm25_response.evidence),
+                        index=bm25_response.index,
+                        error=bm25_response.error,
+                    )
+                )
+                responses.append(bm25_response)
+                if bm25_response.error is not None:
+                    raise RetrievalServiceError(
+                        bm25_response.error.model_copy(update={"stage": f"bm25.{bm25_response.error.stage}"})
+                    )
+
+                stage = "dense"
+                _validate_context(dense_response, dense_request, dense_index_name)
+                branches.append(
+                    BranchObservation(
+                        backend="dense",
+                        status=dense_response.status,
+                        requested_candidates=config.dense_candidates,
+                        returned_candidates=len(dense_response.evidence),
+                        index=dense_response.index,
+                        error=dense_response.error,
+                    )
+                )
+                responses.append(dense_response)
+                if dense_response.error is not None:
+                    if config.fallback_to_bm25 and dense_response.error.code in DENSE_FALLBACK_ERROR_CODES:
+                        fallback_reason = dense_response.error.code
+                        log_event(
+                            "hybrid_dense_fallback_to_bm25",
+                            component="retrieval.hybrid",
+                            level=logging.WARNING,
+                            reason=fallback_reason,
+                        )
+                        stage = "index_postflight"
+                        if bm25_response.index is None:
+                            raise _invalid_context()
+                        await _check_closing_index(sparse_indexes, bm25_response.index)
+                        stage = "fusion"
+                        fused = reciprocal_rank_fusion(
+                            bm25_response.evidence, (), k=config.rrf_k, top_k=request.top_k
+                        )
+                    else:
+                        raise RetrievalServiceError(
+                            dense_response.error.model_copy(update={"stage": f"dense.{dense_response.error.stage}"})
+                        )
+                else:
+                    stage = "index_postflight"
+                    if bm25_response.index is None or dense_response.index is None:
+                        raise _invalid_context()
+                    await asyncio.gather(
+                        _check_closing_index(sparse_indexes, bm25_response.index),
+                        _check_closing_index(dense_indexes, dense_response.index),
+                    )
+                    stage = "fusion"
+                    fused = reciprocal_rank_fusion(
+                        bm25_response.evidence, dense_response.evidence, k=config.rrf_k, top_k=request.top_k
+                    )
     except RetrievalServiceError as failure:
         error = failure.detail
     except TimeoutError:
@@ -176,11 +268,20 @@ async def search_hybrid(
     if error is None:
         returned_ids = {item.retrieval_chunk_id for item in fused.evidence}
         for response in responses:
+            if response.status == "FAILED":
+                continue
             for warning in response.warnings:
                 if warning.retrieval_chunk_id is not None and warning.retrieval_chunk_id not in returned_ids:
                     continue
                 if warning not in warnings:
                     warnings.append(warning)
+        if fallback_reason is not None:
+            warnings.append(
+                RetrievalWarning(
+                    code="HYBRID_FALLBACK_TO_BM25",
+                    message=f"Dense retrieval unavailable ({fallback_reason}); fell back to BM25 results.",
+                )
+            )
     return HybridRetrievalResponse(
         **request.model_dump(),
         request_id=new_id(),
@@ -192,5 +293,12 @@ async def search_hybrid(
         warnings=tuple(warnings),
         error=error,
         retrieved_at=utc_now(),
-        fusion=FusionMetadata(config=config, branches=tuple(branches), ranking=() if error else fused.ranking),
+        fusion=FusionMetadata(
+            failure_policy=failure_policy,
+            execution="PARALLEL",
+            fallback_reason=fallback_reason if error is None else None,
+            config=config,
+            branches=tuple(branches),
+            ranking=() if error else fused.ranking,
+        ),
     )

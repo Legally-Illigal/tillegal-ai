@@ -37,6 +37,30 @@ class E5QueryEncoder:
         self._model: Any | None = None
         self._lock = Lock()
 
+    @property
+    def is_loaded(self) -> bool:
+        return self._model is not None
+
+    async def warmup(self) -> bool:
+        """Best-effort pre-warm so cold model loading stays off the first user request."""
+        if self._model is not None:
+            return True
+        if not self._path.is_dir():
+            return False
+        try:
+            await asyncio.to_thread(self._warmup_sync)
+            return self._model is not None
+        except Exception:
+            return False
+
+    def _warmup_sync(self) -> None:
+        if not self._lock.acquire(blocking=False):
+            return
+        try:
+            self._get_model()
+        finally:
+            self._lock.release()
+
     async def encode_query(self, query: str) -> tuple[float, ...]:
         """Offload loading/tokenization/inference; preserve query case and accents."""
         if not query.strip():

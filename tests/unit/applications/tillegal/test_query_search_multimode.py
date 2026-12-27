@@ -176,7 +176,8 @@ def test_offline_real_dispatch_direct_parity_and_all_metadata(mode):
         assert isinstance(response, HybridRetrievalResponse)
         assert [b.backend for b in response.fusion.branches] == ["bm25", "dense"]
         assert sparse.requests[0].top_k == dense.calls[0].top_k == 20
-        assert response.fusion.failure_policy == "STRICT"
+        assert response.fusion.failure_policy == "FALLBACK_BM25"
+        assert response.fusion.execution == "PARALLEL"
         assert all(item.score_kind == "RRF" for item in response.evidence)
         if mode == "rerank":
             assert isinstance(response, RerankedHybridRetrievalResponse)
@@ -208,8 +209,6 @@ def test_offline_hybrid_failure_is_not_partial_success(backend):
     assert response.error.category == "DATABASE_FAILURE"
     assert response.evidence == response.fusion.ranking == ()
     assert "private" not in response.model_dump_json()
-    if backend == "bm25":
-        assert dense.calls == []
     assert sparse.requests
 
 

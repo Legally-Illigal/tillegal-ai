@@ -1,6 +1,7 @@
 """Read operations for parsed retrieval chunks."""
 
 import asyncio
+import re
 from uuid import UUID
 
 import httpx
@@ -11,6 +12,7 @@ from supabase import Client
 from src.integrations.database.repositories.rpc import DatabaseRepositoryError, SupabaseRpcRepository
 
 _CHUNK_LIST_ADAPTER = TypeAdapter(list[dict[str, object]])
+_SAFE_NODE_LIKE_RE = re.compile(r"^[a-z0-9\-_%]+$")
 
 
 class ChunkRepository(SupabaseRpcRepository):
@@ -31,6 +33,38 @@ class ChunkRepository(SupabaseRpcRepository):
             return tuple(_CHUNK_LIST_ADAPTER.validate_python(result))
         except ValidationError as error:
             raise DatabaseRepositoryError("get_retrieval_chunks returned an invalid response") from error
+
+    async def find_by_node_patterns(
+        self,
+        source_document_id: UUID,
+        node_like_patterns: tuple[str, ...],
+        *,
+        limit: int = 80,
+    ) -> tuple[dict[str, object], ...]:
+        """Fetch bounded chunks within one document matching safe node_id LIKE patterns."""
+        clean = tuple(p.lower() for p in dict.fromkeys(node_like_patterns) if _SAFE_NODE_LIKE_RE.fullmatch(p.lower()))
+        if not clean or limit < 1:
+            return ()
+        or_filter = ",".join(f"node_id.like.{pattern.replace('%', '*')}" for pattern in clean)
+        bounded_limit = min(limit, 200)
+        try:
+            response = await asyncio.to_thread(
+                lambda: (
+                    self._client.table("retrieval_chunks")
+                    .select("*")
+                    .eq("source_document_id", str(source_document_id))
+                    .or_(or_filter)
+                    .order("ordinal")
+                    .order("id")
+                    .limit(bounded_limit)
+                    .execute()
+                )
+            )
+            if not isinstance(getattr(response, "data", None), list):
+                raise ValueError("Invalid chunk query response")
+            return tuple(_CHUNK_LIST_ADAPTER.validate_python(response.data))
+        except (ValueError, APIError, httpx.HTTPError) as error:
+            raise DatabaseRepositoryError("Chunk node pattern lookup failed") from error
 
     async def list_for_document(self, source_document_id: UUID) -> tuple[dict[str, object], ...]:
         """Read bounded table pages; RPC SETOF JSONB does not expose order columns."""
