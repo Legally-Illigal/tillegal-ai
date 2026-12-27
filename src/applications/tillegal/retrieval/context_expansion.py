@@ -320,6 +320,19 @@ def _build_expanded_evidence(
         return None
 
 
+def _is_seed_eligible(seed: UnifiedEvidence, response: RetrievalResponse) -> bool:
+    """Defense-in-depth eligibility check on policy and effective dates before expanding."""
+    if seed.usage_policy not in response.allowed_usage_policies:
+        return False
+    if seed.effective_from is not None and seed.effective_from > response.as_of_date:
+        return False
+    if seed.effective_to is not None and seed.effective_to <= response.as_of_date:
+        return False
+    if seed.issued_on is not None and seed.issued_on > response.as_of_date:
+        return False
+    return True
+
+
 async def expand_retrieval_context(
     response: RetrievalResponse,
     chunk_reader: object,
@@ -333,6 +346,9 @@ async def expand_retrieval_context(
         return ()
 
     primary = response.evidence
+    eligible_primary = tuple(item for item in primary if _is_seed_eligible(item, response))
+    if not eligible_primary:
+        return ()
     seen_ids: set[UUID] = {item.retrieval_chunk_id for item in primary}
 
     # 1. Plan sibling & cross-reference lookups grouped by source_document_id
@@ -340,7 +356,7 @@ async def expand_retrieval_context(
     sibling_plans: list[tuple[UnifiedEvidence, str]] = []
     seen_article_keys: set[tuple[UUID, str]] = set()
 
-    for seed in primary[: config.sibling_seed_top_n]:
+    for seed in eligible_primary[: config.sibling_seed_top_n]:
         extracted = extract_article_prefix(seed.node_id)
         if extracted is None:
             continue
@@ -356,7 +372,7 @@ async def expand_retrieval_context(
     seen_ref_keys: set[tuple[UUID, InternalReference]] = set()
 
     # Extract internal references from top chunks' body (excluding breadcrumb prefix)
-    for seed in primary[: config.cross_ref_seed_top_n]:
+    for seed in eligible_primary[: config.cross_ref_seed_top_n]:
         extracted = extract_article_prefix(seed.node_id)
         current_art = extracted[1] if extracted else None
         body = seed.content.split(" > ")[-1]
@@ -377,7 +393,7 @@ async def expand_retrieval_context(
     if query_refs:
         anchor_seeds: list[UnifiedEvidence] = []
         seen_anchor_docs: set[UUID] = set()
-        for item in primary[: config.cross_ref_seed_top_n]:
+        for item in eligible_primary[: config.cross_ref_seed_top_n]:
             if item.source_document_id not in seen_anchor_docs:
                 seen_anchor_docs.add(item.source_document_id)
                 anchor_seeds.append(item)

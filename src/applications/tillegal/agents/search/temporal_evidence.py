@@ -13,6 +13,10 @@ from src.applications.tillegal.retrieval.contracts import RetrievalWarning
 def postdated_reason(evidence, as_of_date):
     if evidence.issued_on is not None and evidence.issued_on > as_of_date:
         return "SOURCE_ISSUED_AFTER_AS_OF_DATE"
+    if evidence.effective_from is not None and evidence.effective_from > as_of_date:
+        return "SOURCE_NOT_YET_EFFECTIVE_AT_AS_OF_DATE"
+    if evidence.effective_to is not None and evidence.effective_to <= as_of_date:
+        return "SOURCE_EXPIRED_AT_AS_OF_DATE"
     # Explicit legal-version dates only. Crawler/DB updated_at/created_at and
     # storage snapshots do not establish a legal version's date or lineage.
     version = evidence.source_metadata.get("legal_version")

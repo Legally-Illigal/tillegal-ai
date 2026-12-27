@@ -134,3 +134,47 @@ def test_exclusion_before_a_valid_hit_keeps_raw_ranks_and_rehydrates_cleanly():
     adapted = adapt_rounds(aggregate)
     assert [e["chunk_id"] for e in adapted.judge_input["evidence"]] == [str(original.retrieval_chunk_id)]
     assert next(iter(aggregate.evidence_store.values())).occurrences[0].rank == 2
+
+
+def test_expanded_evidence_respects_effective_dates_and_expiry_filters():
+    from src.applications.tillegal.retrieval.context_expansion import (
+        ContextExpansionConfig,
+        expand_retrieval_context,
+    )
+
+    valid_primary = source(1, rank=1).model_copy(
+        update={"issued_on": date(2010, 1, 1), "effective_from": date(2010, 1, 1), "effective_to": None}
+    )
+    expired_expanded = source(2, rank=2).model_copy(
+        update={
+            "issued_on": date(2008, 1, 1),
+            "effective_from": date(2008, 1, 1),
+            "effective_to": date(2014, 1, 1),
+        }
+    )
+    future_expanded = source(3, rank=3).model_copy(
+        update={
+            "issued_on": date(2015, 1, 1),
+            "effective_from": date(2016, 1, 1),
+            "effective_to": None,
+        }
+    )
+    resp = response([valid_primary]).model_copy(update={"expanded_evidence": (expired_expanded, future_expanded)})
+    kept, warnings = advice_evidence(request(), resp)
+    assert [e.retrieval_chunk_id for e in kept] == [valid_primary.retrieval_chunk_id]
+    codes = {w.code for w in warnings}
+    assert "SOURCE_EXPIRED_AT_AS_OF_DATE" in codes
+    assert "SOURCE_NOT_YET_EFFECTIVE_AT_AS_OF_DATE" in codes
+
+    # Defense-in-depth: expand_retrieval_context never expands an expired seed
+    class DummyFinder:
+        called = False
+
+        async def find_by_node_patterns(self, *args, **kwargs):
+            self.called = True
+            return ()
+
+    finder = DummyFinder()
+    expired_resp = response([expired_expanded.model_copy(update={"rank": 1})])
+    expanded = asyncio.run(expand_retrieval_context(expired_resp, finder, ContextExpansionConfig(enabled=True)))
+    assert expanded == () and finder.called is False

@@ -6,6 +6,27 @@ from urllib.parse import urlsplit
 
 from .schemas import empty_result, validate_public_output
 
+_INTERNAL_ID_RE = re.compile(
+    r"(?:\(\s*)?(?:(?:issue_id|evidence_id|chunk_id)\s*[:=]\s*)?\b[IE]:[0-9a-f]{4,}\b(?:\s*[:–—-])?(?:\s*\))?",
+    re.I,
+)
+_BARE_ISSUE_LABEL_RE = re.compile(r"\bissue_id\s*[:=]?\s*", re.I)
+
+
+def sanitize_user_text(text: str) -> str:
+    """Strip leaked internal issue/evidence IDs without altering legal citations or quotes."""
+    if not isinstance(text, str) or not text:
+        return text
+    if not (_INTERNAL_ID_RE.search(text) or _BARE_ISSUE_LABEL_RE.search(text)):
+        return text
+    cleaned = _INTERNAL_ID_RE.sub("", text)
+    cleaned = _BARE_ISSUE_LABEL_RE.sub("", cleaned)
+    cleaned = re.sub(r"\(\s*\)", "", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"\s+([,.;:?!])", r"\1", cleaned)
+    cleaned = re.sub(r"^\s*[:–—-]+\s*", "", cleaned)
+    return cleaned.strip()
+
 
 def render_draft(value, model_output, limitations, context_gaps=None):
     evidence = value["carrier"]["adapted"]["evidence_map"]
@@ -63,10 +84,11 @@ def render_draft(value, model_output, limitations, context_gaps=None):
                     }
                 )
             ids.append(refs[eid])
+        clean_text = sanitize_user_text(unit["text"]) or unit["text"]
         result["claims"].append(
             {
                 "claim_id": "C" + prefix + str(len(result["claims"]) + 1),
-                "text": unit["text"],
+                "text": clean_text,
                 "issue_ids": deepcopy(unit["issue_ids"]),
                 "citation_ids": ids,
                 "origin": "draft",
@@ -213,7 +235,8 @@ def render_display_response(result):
     """Human-readable answer and source list; raw audit fields remain untouched."""
     if result.get("status") == "ERROR":
         return "Chưa thể tạo câu trả lời do lỗi xử lý. Vui lòng thử lại sau."
-    lines = [result.get("answer_draft") or "Chưa có đủ căn cứ để tạo câu trả lời."]
+    draft = sanitize_user_text(result.get("answer_draft") or "")
+    lines = [draft or "Chưa có đủ căn cứ để tạo câu trả lời."]
     citations = result.get("citations", [])
     if citations:
         lines += ["", "Nguồn tham khảo"]
@@ -244,6 +267,7 @@ def readable_limitations(result):
         text = raw[match.end() :].strip() if match else raw.strip()
         if re.fullmatch(r"[A-Z0-9_:.-]+", text) or re.match(r"^E:[0-9a-f]+:", text):
             continue
+        text = sanitize_user_text(text)
         if not text:
             continue
         duplicate = False

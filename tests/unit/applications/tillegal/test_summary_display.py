@@ -113,3 +113,34 @@ def test_distinct_issues_and_gaps_are_preserved():
     }
     assert "Thiếu căn cứ về ngoại lệ." in readable_limitations(value)
     assert all("I:" not in s for s in readable_limitations(value))
+
+
+def test_sanitize_strips_mid_sentence_issue_and_evidence_ids_without_touching_citations():
+    from src.applications.tillegal.agents.response.presentation import answer_text
+    from src.applications.tillegal.agents.response.prompts import SYSTEM_PROMPT
+    from src.applications.tillegal.agents.response.renderer import sanitize_user_text
+
+    assert "TUYỆT ĐỐI KHÔNG" in SYSTEM_PROMPT and "KẾT LUẬN TRỰC DIỆN" in SYSTEM_PROMPT
+
+    raw_draft = (
+        "Đối với issue_id: I:9a8b7c6d, công ty không được xóa tên tác giả (I:9a8b7c6d) "
+        "theo Điều 19 và Điều 20 [R1]. Tham khảo E:11223344: quyền nhân thân."
+    )
+    cleaned = sanitize_user_text(raw_draft)
+    assert "issue_id" not in cleaned and "I:9a8b7c6d" not in cleaned and "E:11223344" not in cleaned
+    assert "Điều 19 và Điều 20 [R1]" in cleaned
+
+    value = {
+        "status": "DRAFT_UNVERIFIED",
+        "answer_draft": raw_draft,
+        "citations": [],
+        "limitations": [
+            "Chưa có evidence đầy đủ cho I:9a8b7c6d về mức phí luật sư.",
+            "Chưa xác minh được tình tiết liên quan đến issue_id: I:deadbeef trong hồ sơ.",
+        ],
+    }
+    display = render_display_response(value)
+    assert "I:9a8b7c6d" not in display and "I:deadbeef" not in display and "issue_id" not in display
+    assert "E:11223344" not in display
+    assert "Điều 19 và Điều 20 [R1]" in display
+    assert "I:9a8b7c6d" not in answer_text(value)

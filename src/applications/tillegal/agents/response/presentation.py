@@ -3,12 +3,12 @@
 import re
 from copy import deepcopy
 
-from .renderer import readable_limitations, safe_source_url, source_location, source_scope
+from .renderer import readable_limitations, safe_source_url, sanitize_user_text, source_location, source_scope
 
 
 def answer_text(summary):
     """Factor a known repeated condition lead-in only in the unbound display."""
-    draft = summary.get("answer_draft")
+    draft = sanitize_user_text(summary.get("answer_draft") or "") if summary.get("answer_draft") else None
     claims = summary.get("claims", [])
     if len(claims) < 2 or any(
         c.get("source_metadata", {}).get("document_lookup_scope") for c in summary.get("citations", [])

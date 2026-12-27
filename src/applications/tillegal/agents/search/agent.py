@@ -282,7 +282,7 @@ async def search(
             if (
                 parsed.intent != "quote_lookup"
                 and request.purpose != "document_lookup"
-                and options.as_of_date == utc_now().date()
+                and options.as_of_date >= utc_now().date()
                 and not re.search(r"hiệu lực", parsed.original, re.I)
             ):
                 kept = tuple(
