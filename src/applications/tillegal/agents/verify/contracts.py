@@ -88,10 +88,10 @@ class SemanticAssessment(StrictModel):
 
 @dataclass(frozen=True)
 class VerifyLimits:
-    max_claims: int = 10
+    max_claims: int = 16
     max_citations: int = 4
     max_context_chars: int = 12000
-    max_calls: int = 10
+    max_calls: int = 16
     draft_timeout_seconds: float = 180
 
     def __post_init__(self):
@@ -99,7 +99,7 @@ class VerifyLimits:
             1 <= self.max_claims <= 64
             and 1 <= self.max_citations <= 4
             and 128 <= self.max_context_chars <= 12000
-            and 0 <= self.max_calls <= 10
+            and 0 <= self.max_calls <= 16
             and 0 < self.draft_timeout_seconds <= 600
         ):
             raise VerifyError("VERIFY_INVALID_LIMITS")

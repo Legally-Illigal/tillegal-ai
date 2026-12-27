@@ -201,7 +201,7 @@ class MultiRoundOutput(SinglePassOutput):
             bound = check_report(self.summary_output, self.judge_carrier, self.verification_report)
             if self.verify_binding != bound or self.verification_status != self.verification_report["run_status"]:
                 raise ValueError("Verify binding/status differs")
-            if self.verification_status in {"ERROR", "PARTIAL"} and self.workflow_status != "ERROR":
+            if self.verification_status == "ERROR" and self.workflow_status != "ERROR":
                 raise ValueError("Technical Verify failure cannot complete")
         elif self.verification_status != "NOT_RUN" or self.verify_binding is not None:
             raise ValueError("No Verify status/binding without report")
