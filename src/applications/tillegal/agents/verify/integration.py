@@ -20,6 +20,9 @@ SOFT_VERIFY_CODES = frozenset(
         "VERIFY_EXPANSION_CALL_BUDGET",
         "VERIFY_DRAFT_DEADLINE",
         "VERIFY_EXPANSION_DEADLINE",
+        # The context scan cap bounds a claim to its first max_citations citations;
+        # the claim completes UNVERIFIED with a caveat instead of failing the run.
+        "VERIFY_CITATION_SCAN_CAP",
     }
 )
 

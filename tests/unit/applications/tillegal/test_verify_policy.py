@@ -1,5 +1,6 @@
 """Decision policy/context tests with explicit synthetic premises, never live proof."""
 
+import json
 from copy import deepcopy
 
 import pytest
@@ -192,3 +193,111 @@ def test_reconstruction_row_cap_is_known_omission_not_complete():
 def test_uncertain_original_attribution_cannot_be_erased_by_supported_joint():
     assert decide(dims(), semantic("SUPPORTED"), attribution_uncertain=True) == "UNVERIFIED"
     assert decide(dims(), semantic("SUPPORTED"), attribution_uncertain=False) == "VERIFIED"
+
+
+def _capped_scan_report(summary, *, evaluate):
+    """Mirror VerifyAgent emission for a claim whose citations exceed the scan cap."""
+    from src.applications.tillegal.agents.verify.context import initial_dimensions
+    from src.applications.tillegal.agents.verify.decision import combine_dimensions
+    from src.applications.tillegal.agents.verify.report_validation import CITATION_FIELDS
+
+    claim = summary["claims"][0]
+    rids = list(claim["citation_ids"])
+    citations = {c["citation_id"]: c for c in summary["citations"]}
+    evaluated = rids[:evaluate] if evaluate else rids
+    initial = initial_dimensions(claim)
+    pairs = {}
+    for rid in evaluated:
+        report_dims = {k: deepcopy(v) for k, v in initial.items()}
+        if evaluate:
+            report_dims["execution"] = check("ERROR", "EXECUTION_ERROR")
+        pairs[rid] = {
+            "original_citation": {k: v for k, v in citations[rid].items() if k in CITATION_FIELDS},
+            "dimensions": report_dims,
+            "semantic": None,
+            "attribution_quality": "UNKNOWN",
+            "verification_status": decide(report_dims, None, execution_error=bool(evaluate)),
+        }
+    claim_dims = combine_dimensions(pairs)
+    claim_status = decide(claim_dims, None, execution_error=bool(evaluate))
+    errors = ({"code": "VERIFY_CITATION_SCAN_CAP", "stage": "context"},) if evaluate else ()
+    return {
+        "binding": {},
+        "run_status": "PARTIAL" if errors else "COMPLETE",
+        "overall_status": aggregate([claim_status]),
+        "claim_reports": [
+            {
+                "claim_id": claim["claim_id"],
+                "original_text": claim["text"],
+                "original_citation_ids": tuple(rids),
+                "pairs": {
+                    rid: {
+                        **pair,
+                        "dimensions": {k: v.model_dump(mode="json") for k, v in pair["dimensions"].items()},
+                    }
+                    for rid, pair in pairs.items()
+                },
+                "joint": None,
+                "joint_derived_from_citation_id": None,
+                "content_supported": None,
+                "dimensions": {k: v.model_dump(mode="json") for k, v in claim_dims.items()},
+                "verification_status": claim_status,
+                "execution": {"mode": "test"},
+                "errors": errors,
+            }
+        ],
+        "context_manifest": [],
+        "errors": errors,
+        "execution": {"mode": "test"},
+    }
+
+
+def _five_citation_summary():
+    s, _ = bundle()
+    base = deepcopy(s["citations"][0])
+    claim = s["claims"][0]
+    rids = []
+    summary_citations = []
+    for i in range(5):
+        citation = deepcopy(base)
+        citation["citation_id"] = f"R{i + 1}"
+        citation["evidence_id"] = f"ev-cap-{i}"
+        citation["chunk_id"] = f"{citation['chunk_id']}-{i}"
+        summary_citations.append(citation)
+        rids.append(citation["citation_id"])
+    s["citations"] = summary_citations
+    claim["citation_ids"] = rids
+    return s
+
+
+def _parsed(report_dict):
+    from src.applications.tillegal.agents.verify.contracts import VerificationReport
+
+    return VerificationReport.model_validate_json(json.dumps(report_dict))
+
+
+def test_scan_cap_leaves_capped_prefix_pairs_valid():
+    """A claim citing more than max_citations keeps only the capped prefix; the
+    report validator must accept that subset instead of failing the whole run."""
+    from src.applications.tillegal.agents.verify.report_validation import validate_report_content
+
+    summary = _five_citation_summary()
+    validate_report_content(summary, _parsed(_capped_scan_report(summary, evaluate=4)))
+
+
+def test_pairs_outside_capped_prefix_still_rejected():
+    from src.applications.tillegal.agents.verify.report_validation import validate_report_content
+
+    summary = _five_citation_summary()
+    report_dict = _capped_scan_report(summary, evaluate=4)
+    # A non-prefix pair set (middle citation dropped) is still a shape defect.
+    claim_report = report_dict["claim_reports"][0]
+    claim_report["pairs"] = {rid: claim_report["pairs"][rid] for rid in ("R1", "R3", "R4")}
+    with pytest.raises(ValueError, match="VERIFY_REPORT_PAIR_COVERAGE"):
+        validate_report_content(summary, _parsed(report_dict))
+
+
+def test_citation_scan_cap_is_soft_partial():
+    from src.applications.tillegal.agents.verify.integration import SOFT_VERIFY_CODES
+
+    assert "VERIFY_CITATION_SCAN_CAP" in SOFT_VERIFY_CODES
