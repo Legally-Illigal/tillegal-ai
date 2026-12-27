@@ -14,7 +14,7 @@ from src.applications.tillegal.agents.response.adapter import adapt_judge
 from src.applications.tillegal.agents.response.renderer import render_draft
 from src.applications.tillegal.agents.response.revision import revise, units
 from src.applications.tillegal.agents.response.schemas import SummaryError, validate_llm_output
-from src.applications.tillegal.agents.verify.integration import check_report
+from src.applications.tillegal.agents.verify.integration import SOFT_VERIFY_CODES, check_report
 from src.applications.tillegal.agents.verify.recovery_policy import RecoveryAction, propose_recovery
 from src.applications.tillegal.graphs.multi_round import MultiRoundNodes, remaining_time
 from src.framework.observability.events import log_event
@@ -168,7 +168,15 @@ class RecoveryNodes(MultiRoundNodes):
         }
         values.update(updates)
         current_report = values.get("verification_report", state.get("verification_report"))
-        if current_report is not None and current_report["run_status"] in {"PARTIAL", "ERROR"}:
+        # A bounded-scope PARTIAL verify (budget/deadline/scan-cap soft codes) still
+        # leaves a usable draft: complete the run instead of failing it as ERROR.
+        if current_report is not None and (
+            current_report["run_status"] == "ERROR"
+            or (
+                current_report["run_status"] == "PARTIAL"
+                and {e.get("code") for e in current_report.get("errors", [])} - SOFT_VERIFY_CODES
+            )
+        ):
             values["status"] = "ERROR"
         if technical:
             values.update(status="ERROR", errors=[reason])
