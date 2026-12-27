@@ -40,7 +40,7 @@ def test_unknown_source_fields_never_invent_locations_or_link():
     }
     before = deepcopy(item)
     text = "\n".join(citation_basis([item]))
-    assert "chưa xác định điều/khoản/điểm" in text
+    assert "Chưa rõ vị trí trong văn bản gốc" in text
     assert "URL nguồn chưa có" in text
     assert item["content"] not in text
     assert "javascript:" not in text and item == before

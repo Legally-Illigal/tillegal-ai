@@ -200,7 +200,8 @@ def render_sources(citations):
             suffix = (
                 "; ".join(location)
                 if location
-                else (("; ".join(scope) + " — " if scope else "") + "chưa xác định điều/khoản/điểm từ dữ liệu nguồn")
+                else "; ".join(scope)
+                or "Chưa rõ vị trí trong văn bản gốc"
             )
             prefix = "   " if len(items) > 1 else ""
             label = "" if len(items) > 1 else title + " — "
