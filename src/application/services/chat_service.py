@@ -9,6 +9,8 @@ from pathlib import Path
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from typing import Any
+
 from src.application.dto.chat import ConsultationResponse
 from src.application.services.consultation_errors import (
     BUSY,
@@ -22,6 +24,7 @@ from src.application.services.consultation_errors import (
 from src.applications.tillegal.agents.response.renderer import safe_source_url, source_location
 from src.applications.tillegal.agents.verify.temporal import citation_reported_validity, citation_validity
 from src.applications.tillegal.conversation import ContextResolutionError
+from src.application.services.stage_details import build_stage_detail
 from src.applications.tillegal.graphs.display import render_workflow_display
 from src.applications.tillegal.runtime_profile import build_live_workflow, profile_for_mode
 from src.framework.observability.events import log_event
@@ -295,7 +298,7 @@ class ChatService:
                 node=node_name,
                 elapsed_ms=elapsed_ms,
             )
-            queue.put_nowait(node_name)
+            queue.put_nowait((node_name, delta))
 
         exec_task = None
         try:
@@ -314,16 +317,26 @@ class ChatService:
                 self._execute_consultation(request, request_id, profile, progress=progress, day=day, run_id=run_id)
             )
             self.tasks.add(exec_task)
+            detail_plan: Any = None
             while True:
                 getter = asyncio.create_task(queue.get())
                 done, _ = await asyncio.wait({getter, exec_task}, return_when=asyncio.FIRST_COMPLETED)
                 if getter in done:
-                    node_name = getter.result()
+                    node_name, node_delta = getter.result()
                     stage, label = STAGE_LABELS.get(node_name, (node_name, node_name))
-                    yield (
-                        "status",
-                        {"stage": stage, "label": label, "at": datetime.now(UTC).isoformat()},
-                    )
+                    status_payload: dict[str, object] = {
+                        "stage": stage,
+                        "label": label,
+                        "at": datetime.now(UTC).isoformat(),
+                    }
+                    if isinstance(node_delta, dict):
+                        latest_plan = node_delta.get("plan") or node_delta.get("canonical_plan")
+                        if latest_plan is not None:
+                            detail_plan = latest_plan
+                    detail = build_stage_detail(node_name, node_delta, plan=detail_plan)
+                    if detail is not None:
+                        status_payload["detail"] = detail
+                    yield ("status", status_payload)
                 if exec_task in done:
                     getter.cancel()
                     break
