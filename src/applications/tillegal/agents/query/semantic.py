@@ -70,7 +70,6 @@ def restore_fact_case(value, question):
     """Restore only unique case-insensitive source spans; validators stay authoritative."""
     if not isinstance(value, dict) or not isinstance(value.get("facts"), list):
         return value
-    normalized_question = normalize_fact_text(question)
     folded = question.casefold()
     boundaries = {0: 0}
     offset = 0

@@ -92,7 +92,10 @@ def test_judge_insufficient():
 
 
 def test_refine_new_query_and_no_new_query():
-    detail = build_stage_detail("refine", {"decision": "search", "plan": {"subqueries": [{"text": "Điều 27 sửa đổi 2022"}]}})
+    detail = build_stage_detail(
+        "refine",
+        {"decision": "search", "plan": {"subqueries": [{"text": "Điều 27 sửa đổi 2022"}]}},
+    )
     assert detail is not None
     assert any("Truy vấn mới" in line for line in detail["lines"])
 
@@ -338,7 +341,11 @@ def test_items_full_no_cap():
     report = {
         "run_status": "COMPLETE",
         "claim_reports": [
-            {"content_supported": True, "original_text": f"đoạn {i}", "joint": {"label": "SUPPORTED", "explanation": big}}
+            {
+                "content_supported": True,
+                "original_text": f"đoạn {i}",
+                "joint": {"label": "SUPPORTED", "explanation": big},
+            }
             for i in range(12)
         ],
     }
@@ -484,7 +491,12 @@ def test_recovery_stop_from_action_nodes_is_surfaced():
         {
             "recovery_stop": "NO_NEW_ELIGIBLE_VERIFY_CONTEXT",
             "recovery_decision": "finalize",
-            "plan": {"subqueries": [{"text": "thẩm định nội dung đơn nhãn hiệu Điều 114"}, {"text": "phạm vi bảo hộ nhãn hiệu"}]},
+            "plan": {
+                "subqueries": [
+                    {"text": "thẩm định nội dung đơn nhãn hiệu Điều 114"},
+                    {"text": "phạm vi bảo hộ nhãn hiệu"},
+                ]
+            },
         },
     )
     assert searched is not None

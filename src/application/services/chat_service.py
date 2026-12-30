@@ -6,10 +6,9 @@ import logging
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 from zoneinfo import ZoneInfo
-
-from typing import Any
 
 from src.application.dto.chat import ConsultationResponse
 from src.application.services.consultation_errors import (
@@ -21,11 +20,11 @@ from src.application.services.consultation_errors import (
     failure_for_codes,
     workflow_failure,
 )
+from src.application.services.stage_details import build_stage_detail
 from src.applications.tillegal.agents.response.renderer import safe_source_url, source_location
 from src.applications.tillegal.agents.verify.integration import SOFT_VERIFY_CODES
 from src.applications.tillegal.agents.verify.temporal import citation_reported_validity, citation_validity
 from src.applications.tillegal.conversation import ContextResolutionError
-from src.application.services.stage_details import build_stage_detail
 from src.applications.tillegal.graphs.display import render_workflow_display
 from src.applications.tillegal.runtime_profile import build_live_workflow, profile_for_mode
 from src.framework.observability.events import log_event

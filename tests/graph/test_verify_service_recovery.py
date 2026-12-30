@@ -104,7 +104,6 @@ def test_claim_scoped_internal_error_completes_instead_of_error():
     claim to UNVERIFIED with the execution gate disclosed; the completed draft must
     not be voided as QA_INTERNAL_ERROR (run 2026-12-30: 1/11 claims hiccuped and the
     whole answer was lost)."""
-    import json
 
     class OneClaimFails(FixtureVerifier):
         def __init__(self):
