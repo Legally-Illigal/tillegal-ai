@@ -23,6 +23,10 @@ SOFT_VERIFY_CODES = frozenset(
         # The context scan cap bounds a claim to its first max_citations citations;
         # the claim completes UNVERIFIED with a caveat instead of failing the run.
         "VERIFY_CITATION_SCAN_CAP",
+        # Claim-scoped transient internal failures (agent.py, always carries claim_id):
+        # the claim itself degrades to UNVERIFIED with the execution gate disclosed, so
+        # a single provider hiccup must not void the whole completed draft.
+        "VERIFY_INTERNAL_ERROR",
     }
 )
 

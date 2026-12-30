@@ -22,6 +22,7 @@ from src.application.services.consultation_errors import (
     workflow_failure,
 )
 from src.applications.tillegal.agents.response.renderer import safe_source_url, source_location
+from src.applications.tillegal.agents.verify.integration import SOFT_VERIFY_CODES
 from src.applications.tillegal.agents.verify.temporal import citation_reported_validity, citation_validity
 from src.applications.tillegal.conversation import ContextResolutionError
 from src.application.services.stage_details import build_stage_detail
@@ -225,6 +226,7 @@ class ChatService:
                 citation_count=len(citations),
                 verification_status=output.verification_status if output else "NOT_RUN",
             )
+            verify_report = output.verification_report if output else None
             return ConsultationResponse(
                 content=(
                     render_workflow_display(output, temporal_enabled=profile.check_temporal, web_compatible=True)
@@ -240,7 +242,13 @@ class ChatService:
                 used_history_turns=result.resolution.used_history_turns,
                 verification_status=output.verification_status if output else "NOT_RUN",
                 verification_overall_status=(
-                    output.verification_report["overall_status"] if output and output.verification_report else None
+                    verify_report["overall_status"] if output and verify_report else None
+                ),
+                verification_soft_partial=(
+                    output is not None
+                    and output.verification_status == "PARTIAL"
+                    and verify_report is not None
+                    and not ({e.get("code") for e in verify_report.get("errors", [])} - SOFT_VERIFY_CODES)
                 ),
                 stop_reason=stop_reason,
             )

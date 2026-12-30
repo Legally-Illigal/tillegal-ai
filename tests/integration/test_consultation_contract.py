@@ -418,6 +418,27 @@ def test_success_dto_rejects_technical_verify_errors():
         ConsultationResponse.model_validate(example)
 
 
+def test_success_dto_accepts_soft_partial_verify():
+    """Soft-partial verify (budget/deadline/scan-cap) completes with a usable draft."""
+    example = {
+        "content": "draft",
+        "request_id": "r",
+        "run_id": "run",
+        "as_of_date": "2026-11-30",
+        "workflow_status": "COMPLETED",
+        "history_used": False,
+        "used_history_turns": [],
+        "verification_status": "PARTIAL",
+        "verification_soft_partial": True,
+        "stop_reason": "search_budget_exhausted",
+    }
+    response = ConsultationResponse.model_validate(example)
+    assert response.verification_soft_partial is True
+    # ERROR (kỹ thuật thật) vẫn bị chặn dù gắn cờ soft-partial
+    with pytest.raises(ValidationError):
+        ConsultationResponse.model_validate({**example, "verification_status": "ERROR"})
+
+
 @pytest.mark.parametrize("code", ["GEMINI_HTTP_408", "GEMINI_HTTP_504"])
 def test_upstream_timeout_statuses_are_504(code):
     assert failure_for_codes([code]).status == 504
