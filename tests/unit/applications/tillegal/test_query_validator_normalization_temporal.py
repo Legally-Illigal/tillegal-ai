@@ -200,7 +200,9 @@ def test_fabricated_fact_absent_from_question_is_dropped():
     # grounding without a 502), not silently accepted.
     plan = run_semantic(
         "Tôi đã ghi tên tác giả và nguồn sách.",
-        facts=[{"text": "Tôi đã xin phép tác giả bằng văn bản", "source_quote": "Tôi đã xin phép tác giả bằng văn bản"}],
+        facts=[
+            {"text": "Tôi đã xin phép tác giả bằng văn bản", "source_quote": "Tôi đã xin phép tác giả bằng văn bản"}
+        ],
     )
     assert plan["facts"] == []
 

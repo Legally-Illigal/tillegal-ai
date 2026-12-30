@@ -14,7 +14,7 @@ Payload shape:
 from __future__ import annotations
 
 import re
-from dataclasses import is_dataclass, asdict
+from dataclasses import asdict, is_dataclass
 from typing import Any
 
 MAX_LINES = 6
@@ -308,7 +308,7 @@ def _search_detail(delta: dict) -> tuple[list[str], list[dict]]:
     items: list[dict] = []
     seen_chunks: set[str] = set()
     # Round-robin across responses so each subquery keeps its best ranks visible.
-    evidence_rows = [(r.get("evidence") or [], i) for i, r in enumerate((_as_mapping(x) or {} for x in responses))]
+    evidence_rows = [(r.get("evidence") or [], i) for i, r in enumerate(_as_mapping(x) or {} for x in responses)]
     multi_response = len(evidence_rows) > 1
     max_len = max((len(rows) for rows, _ in evidence_rows), default=0)
     for rank in range(max_len):
@@ -486,7 +486,7 @@ def _unrecovered_note(claim_map: dict) -> str | None:
     dimensions = _as_mapping(claim_map.get("dimensions")) or {}
 
     def gate_codes(key: str) -> set[str]:
-        check = _as_mapping((dimensions.get(key) or {})) or {}
+        check = _as_mapping(dimensions.get(key) or {}) or {}
         return {str(code) for code in (check.get("reason_codes") or [])}
 
     if status == "UNAVAILABLE" or "VERIFY_SOURCE_UNAVAILABLE" in error_codes:
@@ -577,8 +577,8 @@ def _verify_detail(delta: dict) -> tuple[list[str], list[dict]]:
         "Thiếu ngữ cảnh",
         "Chưa kiểm chứng",
     ]
-    ordered = [l for l in count_order if label_counts.get(l)]
-    ordered += [l for l in label_counts if l not in count_order]
+    ordered = [label for label in count_order if label_counts.get(label)]
+    ordered += [label for label in label_counts if label not in count_order]
     supported = label_counts.get("Khớp nguồn", 0)
     if run_status == "COMPLETE" and len(ordered) == 1 and ordered[0] == "Khớp nguồn":
         lines = [f"Kiểm chứng: {supported}/{len(claims)} đoạn khớp nguồn"]
@@ -586,7 +586,7 @@ def _verify_detail(delta: dict) -> tuple[list[str], list[dict]]:
         phrase = {"Khớp nguồn": "khớp nguồn", "Khớp một phần": "khớp một phần",
                   "Không có căn cứ": "không có căn cứ", "Thiếu ngữ cảnh": "thiếu ngữ cảnh",
                   "Chưa kiểm chứng": "chưa kiểm chứng"}
-        segments = [f"{label_counts[l]} đoạn {phrase.get(l, l.lower())}" for l in ordered]
+        segments = [f"{label_counts[label]} đoạn {phrase.get(label, label.lower())}" for label in ordered]
         lines = ["Kiểm chứng: " + ", ".join(segments)]
     for claim in claims:
         claim_map = _as_mapping(claim) or {}
