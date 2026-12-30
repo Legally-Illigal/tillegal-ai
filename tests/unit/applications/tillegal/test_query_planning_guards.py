@@ -138,21 +138,26 @@ def test_multiple_objectives_do_not_receive_unrelated_citations():
 
 
 @pytest.mark.parametrize(
-    "facts",
+    "facts,expected",
     [
-        [{"text": "chuyển tiền", "source_quote": "chuyển tiền."}],
-        [{"text": "đã chuyển khoản", "source_quote": "đã chuyển khoản"}],
+        # Quote verbatim in the question: heal_fact_drift rewrites text to the
+        # exact span, so even inner-punctuation drift between text and quote is
+        # grounded instead of failing the run.
+        (
+            [{"text": "chuyển, tiền", "source_quote": "chuyển tiền"}],
+            [{"text": "chuyển tiền", "source_quote": "chuyển tiền"}],
+        ),
+        # Quote absent from the question: the fact is dropped; losing one
+        # context item beats a 502 for the whole consultation.
+        ([{"text": "đã chuyển khoản", "source_quote": "đã chuyển khoản"}], []),
     ],
 )
-def test_unquotable_facts_are_dropped_instead_of_failing_the_run(facts):
-    # Strict grounding still holds: only verbatim question spans may enter the
-    # plan. A fact quoting nothing recoverable is dropped; losing one context
-    # item beats a 502 for the whole consultation.
+def test_facts_ground_to_the_question_or_are_dropped_never_fatal(facts, expected):
     completion = AsyncMock(return_value=json.dumps(model_output(facts=facts)))
     plan = asyncio.run(
         SemanticQueryAgent(completion, "fixture/model").understand("Tôi đã chuyển tiền nhưng không nhận hàng.")
     )
-    assert plan["facts"] == []
+    assert plan["facts"] == expected
 
 
 def test_trimmed_or_padded_fact_spans_are_healed_to_the_exact_quote():

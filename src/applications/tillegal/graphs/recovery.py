@@ -393,6 +393,24 @@ class RecoveryNodes(MultiRoundNodes):
                 return self.stop(updated, "RECOVERY_JUDGE_ERROR", technical=True, recovery_counts=counts, events=events)
             version = state["summary_result"]["draft_version"]
             selected_units = units(state["summary_result"])
+            # A new verdict may withdraw a source cited by the bound old draft.
+            # Keep that draft/report pair intact; never rebind it to ineligible sources.
+            allowed = set(carrier.judge_result["usable_evidence_ids"])
+            issue_sources = {
+                check["issue_id"]: set(check["evidence_ids"]) & allowed
+                for check in carrier.judge_result["issue_checks"]
+            }
+            if any(
+                not set(unit["evidence_ids"]) <= allowed
+                or any(
+                    not set(unit["evidence_ids"]) & issue_sources.get(iid, set())
+                    for iid in unit["issue_ids"]
+                )
+                for unit in selected_units
+            ):
+                return self.stop(
+                    updated, "RECOVERY_DRAFT_SOURCES_CHANGED", recovery_counts=counts, events=events
+                )
             value = adapt_judge(carrier, stop_reason=state["summary_result"]["stop_reason"], draft_version=version)
             llm = {
                 "units": selected_units,

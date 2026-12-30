@@ -1,9 +1,25 @@
 """Strict semantic analysis contract; model claims are never retrieved evidence."""
 
+import re
+import unicodedata
 from datetime import date
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator, model_validator
+
+_QUOTE_TRANSLATION = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"})
+_EDGE_PUNCTUATION = ".,;:?!\"'"
+
+
+def normalize_fact_text(value: str) -> str:
+    """Normalize Unicode, curly quotes, and whitespace without altering inner punctuation or meaning."""
+    normalized = unicodedata.normalize("NFC", value).translate(_QUOTE_TRANSLATION)
+    return re.sub(r"\s+", " ", normalized).strip()
+
+
+def normalize_fact_surface(value: str) -> str:
+    """Strip only harmless outer punctuation/whitespace for extractive fact matching."""
+    return normalize_fact_text(value).strip(_EDGE_PUNCTUATION + " ")
 
 
 class SemanticModel(BaseModel):
@@ -16,7 +32,9 @@ class StatedFact(SemanticModel):
 
     @model_validator(mode="after")
     def extractive_only(self) -> Self:
-        if self.text != self.source_quote:
+        normalized_text = normalize_fact_surface(self.text)
+        normalized_quote = normalize_fact_surface(self.source_quote)
+        if not normalized_text or normalized_text != normalized_quote:
             raise ValueError("Facts must be exact source spans, not inferred paraphrases")
         return self
 

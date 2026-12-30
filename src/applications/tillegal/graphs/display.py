@@ -136,6 +136,10 @@ def render_workflow_display(output, *, temporal_enabled=None, web_compatible=Fal
     info = output.recovery_info
     if info:
         reasons = {
+            "RECOVERY_DRAFT_SOURCES_CHANGED": (
+                "Đánh giá nguồn sau tìm kiếm bổ sung đã thay đổi; chưa thể cập nhật bản nháp. "
+                "Giữ nguyên kết quả kiểm chứng trước đó và các giới hạn chưa giải quyết."
+            ),
             "NO_NEW_ELIGIBLE_VERIFY_CONTEXT": "Không có ngữ cảnh bổ sung mới đủ điều kiện để kiểm chứng lại.",
             "EXPANDED_SUPPORT_CITATION_ATTRIBUTION_UNRESOLVED": (
                 "Ngữ cảnh bổ sung hỗ trợ nội dung; trích dẫn gốc vẫn chưa hỗ trợ đầy đủ."

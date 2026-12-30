@@ -59,18 +59,46 @@ def test_ambiguous_case_match_is_dropped_not_fatal(text, quote):
     "text,quote",
     [
         ("Cong ty", "Cong ty"),
-        ("Công  ty", "Công  ty"),
-        ("Công ty!", "Công ty!"),
+        ("Công. ty", "Công. ty"),
         ("Công ty đã nộp đơn", "Công ty đã nộp đơn"),
     ],
 )
 def test_changes_beyond_case_are_dropped(text, quote):
+    # The quote never occurs in the question even after safe surface
+    # normalization (no-diacritics text, inner punctuation, different words),
+    # so heal_fact_drift drops the fact instead of failing the analysis.
     assert analyze("Công ty chưa nộp đơn nhãn hiệu.", [{"text": text, "source_quote": quote}])["facts"] == []
+
+
+@pytest.mark.parametrize(
+    "text,quote",
+    [
+        ("Công  ty", "Công  ty"),
+        ("Công ty!", "Công ty!"),
+    ],
+)
+def test_safe_surface_variants_ground_to_the_question_span(text, quote):
+    # Whitespace and edge-punctuation drift is safe surface normalization: the
+    # quote is located in the question and the fact grounds to the exact span.
+    assert analyze("Công ty chưa nộp đơn nhãn hiệu.", [{"text": text, "source_quote": quote}])["facts"] == [
+        {"text": "Công ty", "source_quote": "Công ty"}
+    ]
 
 
 def test_paraphrased_text_with_verbatim_quote_is_normalised_to_the_quote():
     result = analyze("Công ty chưa nộp đơn nhãn hiệu.", [{"text": "Doanh nghiệp", "source_quote": "Công ty"}])
     assert result["facts"] == [{"text": "Công ty", "source_quote": "Công ty"}]
+
+
+def test_inner_punctuation_drift_between_text_and_quote_is_healed_to_the_quote():
+    # heal_fact_drift runs before the extractive-only validator: when the quote
+    # occurs verbatim in the question, text is rewritten to it, so inner
+    # punctuation drift between text and quote still grounds the fact.
+    result = analyze(
+        "Công ty chưa nộp đơn nhãn hiệu.",
+        [{"text": "Công ty, chưa nộp đơn", "source_quote": "Công ty chưa nộp đơn"}],
+    )
+    assert result["facts"] == [{"text": "Công ty chưa nộp đơn", "source_quote": "Công ty chưa nộp đơn"}]
 
 
 def test_exact_facts_stay_unchanged_even_when_repeated():
