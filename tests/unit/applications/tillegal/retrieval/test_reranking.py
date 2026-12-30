@@ -1,4 +1,5 @@
 import asyncio
+import time
 from copy import deepcopy
 
 import pytest
@@ -280,7 +281,12 @@ def test_adapter_busy_and_cancellation_keep_worker_lock():
 
     def load():
         started.set()
-        release.wait(5)
+        # Block until the test releases: the worker thread must keep the lock
+        # for as long as the test needs it. A bounded wait here races with the
+        # second call's own 5s lock timeout (the first deadline is always the
+        # earlier one, so the lock is released before MODEL_BUSY can trigger
+        # and the second call starts a fresh load instead).
+        release.wait()
         raise RerankingOperationalError("MODEL_LOAD_FAILED")
 
     adapter._load = load
@@ -299,4 +305,7 @@ def test_adapter_busy_and_cancellation_keep_worker_lock():
             release.set()
 
     asyncio.run(scenario())
+    deadline = time.monotonic() + 5.0
+    while adapter._lock.locked() and time.monotonic() < deadline:
+        time.sleep(0.01)
     assert not adapter._lock.locked()
