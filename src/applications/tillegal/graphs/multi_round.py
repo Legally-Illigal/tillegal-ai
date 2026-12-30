@@ -1,6 +1,7 @@
 """Bounded QA graph with explicit supplemental search, technical retry and shared deadline."""
 
 import asyncio
+import logging
 import math
 from copy import deepcopy
 from dataclasses import asdict
@@ -21,7 +22,7 @@ from src.applications.tillegal.agents.evidence.accumulator import (
 )
 from src.applications.tillegal.agents.judge.adapter import NativeJudgeResult, restore_judge_carrier
 from src.applications.tillegal.agents.judge.context_pack import PackingError
-from src.applications.tillegal.agents.judge.multiround import adapt_rounds
+from src.applications.tillegal.agents.judge.multiround import adapt_rounds, judge_input_keep_ids
 from src.applications.tillegal.agents.query.agent import QueryInputError
 from src.applications.tillegal.agents.query.refine import QueryRefineError, normalize_query
 from src.applications.tillegal.agents.query.semantic import QueryAnalysisError
@@ -31,6 +32,7 @@ from src.applications.tillegal.agents.search.agent import search
 from src.applications.tillegal.graphs.single_pass import SinglePassNodes, SinglePassOutput, SinglePassState
 from src.framework.graphs.compiler import compile_graph
 from src.framework.graphs.factory import create_state_graph
+from src.framework.observability.events import log_event
 from src.framework.runtime.execution_context import ExecutionContext, current_execution_context
 from src.framework.runtime.executor import GraphExecutor
 
@@ -44,6 +46,7 @@ RETRYABLE_JUDGE_CODES = frozenset(
 )
 StopReason = Literal[
     "judge_sufficient",
+    "no_relevant_evidence",
     "search_budget_exhausted",
     "no_new_query",
     "no_progress",
@@ -56,6 +59,25 @@ StopReason = Literal[
     "query_error",
     "accumulation_error",
 ]
+
+
+def _uncertain_scope_without_relevant_evidence(state: dict, judge_result: dict) -> bool:
+    """True only for scope-deferred questions whose first round found nothing.
+
+    Judge already validates coverage=none <=> empty evidence_ids, so this is a
+    pure projection, no extra provider call.
+    """
+    plan = state.get("canonical_plan")
+    if isinstance(plan, dict):
+        warnings = plan.get("planning_warnings", [])
+    else:
+        warnings = plan.planning_warnings if plan is not None else []
+    if "SCOPE_UNCERTAIN_PROCEED" not in warnings:
+        return False
+    checks = judge_result.get("issue_checks")
+    return judge_result["status"] == "INSUFFICIENT" and bool(checks) and all(
+        check["coverage"] == "none" for check in checks
+    )
 
 
 class MultiRoundConfig(BaseModel):
@@ -179,7 +201,7 @@ class MultiRoundOutput(SinglePassOutput):
             bound = check_report(self.summary_output, self.judge_carrier, self.verification_report)
             if self.verify_binding != bound or self.verification_status != self.verification_report["run_status"]:
                 raise ValueError("Verify binding/status differs")
-            if self.verification_status in {"ERROR", "PARTIAL"} and self.workflow_status != "ERROR":
+            if self.verification_status == "ERROR" and self.workflow_status != "ERROR":
                 raise ValueError("Technical Verify failure cannot complete")
         elif self.verification_status != "NOT_RUN" or self.verify_binding is not None:
             raise ValueError("No Verify status/binding without report")
@@ -448,7 +470,20 @@ class MultiRoundNodes:
     async def judge(self, state):
         remaining_time(state)
         try:
-            adapted = adapt_rounds(state["aggregate"], for_packing=self.config.judge_context_pack_enabled)
+            keep_ids = judge_input_keep_ids(state.get("last_assessed_carrier"), state["aggregate"])
+            adapted = adapt_rounds(
+                state["aggregate"],
+                for_packing=self.config.judge_context_pack_enabled,
+                keep_evidence_ids=keep_ids,
+            )
+            prune = adapted.native_context.get("prune") if isinstance(adapted.native_context, dict) else None
+            if prune:
+                log_event(
+                    "judge_input_pruned",
+                    component="graph.multi_round",
+                    run_id=state.get("run_id"),
+                    **prune,
+                )
             prepared_request = None
             if self.config.judge_context_pack_enabled:
                 if self.judge_agent.context_packer is None:
@@ -495,7 +530,7 @@ class MultiRoundNodes:
                     and state.get("judge_carrier") is not None
                     and state["judge_carrier"].telemetry.get("stage") == "output"
                     and state["judge_carrier"].telemetry.get("contract_validation_error")
-                    in {"INVALID_OUTPUT_CONSISTENCY", "INVALID_OUTPUT_REFERENCE"}
+                    in {"INVALID_OUTPUT_CONSISTENCY", "INVALID_OUTPUT_REFERENCE", "JUDGE_INCREMENTAL_UNREAD_REFERENCE"}
                     else {}
                 ),
                 **(
@@ -577,7 +612,11 @@ class MultiRoundNodes:
                     (code in RETRYABLE_JUDGE_CODES and carrier.telemetry.get("stage") == "provider")
                     or (
                         not self.config.judge_context_pack_enabled
-                        and code in {"INVALID_OUTPUT_CONSISTENCY", "INVALID_OUTPUT_REFERENCE"}
+                        and code in {
+                            "INVALID_OUTPUT_CONSISTENCY",
+                            "INVALID_OUTPUT_REFERENCE",
+                            "JUDGE_INCREMENTAL_UNREAD_REFERENCE",
+                        }
                         and carrier.telemetry.get("stage") == "output"
                         and carrier.telemetry.get("contract_validation_error") == code
                     )
@@ -602,6 +641,13 @@ class MultiRoundNodes:
         values.update(progress_snapshot=snapshot, no_progress_streak=streak)
         if result["status"] == "SUFFICIENT":
             reason, decision = "judge_sufficient", "summary"
+        elif _uncertain_scope_without_relevant_evidence(state, result):
+            # The query stage only defers scope to retrieval for genuinely
+            # ambiguous questions (SCOPE_UNCERTAIN_PROCEED). A first round with
+            # zero relevant coverage then means the corpus holds nothing for
+            # this need: refine queries would rephrase blindly, so summarise
+            # the honest "not found" immediately instead of burning rounds.
+            reason, decision = "no_relevant_evidence", "summary"
         elif state["search_rounds_completed"] >= min(self.config.max_search_rounds, 1 + self.config.max_judge_searches):
             reason, decision = "search_budget_exhausted", "summary"
         elif streak >= self.config.no_progress_patience:
@@ -677,6 +723,14 @@ class MultiRoundNodes:
         try:
             value = adapt_judge(deepcopy(state["judge_carrier"]), stop_reason=state["stop_reason"], draft_version=1)
         except SummaryError as exc:
+            log_event(
+                "summary_input_failed",
+                component="consultation.multi_round",
+                level=logging.ERROR,
+                run_id=state["run_id"],
+                error_code=exc.code,
+                diagnostic=getattr(exc, "diagnostic", None),
+            )
             return self.update(
                 state,
                 "summary",
@@ -731,6 +785,18 @@ class MultiRoundNodes:
             return None
 
         kind = retry_kind(data["telemetry"])
+        if failed:
+            telemetry = data["telemetry"]
+            log_event(
+                "summary_failed",
+                component="consultation.multi_round",
+                level=logging.ERROR,
+                run_id=state["run_id"],
+                error_code=telemetry.get("error_code"),
+                stage=telemetry.get("stage"),
+                scope_diagnostic=telemetry.get("scope_diagnostic"),
+                reference_diagnostics=telemetry.get("reference_diagnostics"),
+            )
         history = data["telemetry"].get("prior_attempt_diagnostics", [])
         retry = (
             failed

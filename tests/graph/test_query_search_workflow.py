@@ -448,8 +448,10 @@ def test_phase_a_existing_deterministic_guards_make_zero_model_calls(monkeypatch
         assert len(service.requests) == 1 and state["handoff"].plan.intent == "quote_lookup"
 
 
-@pytest.mark.parametrize("failure", ["timeout", "provider", "invalid_json", "invalid_schema", "grounding"])
+@pytest.mark.parametrize("failure", ["timeout", "provider", "invalid_json", "invalid_schema"])
 def test_phase_a_query_errors_never_fallback_or_execute_search(monkeypatch, failure):
+    # Grounding violations are healed (facts dropped/normalised) and no longer
+    # abort the query stage; unit tests cover that behaviour directly.
     data = analysis(facts=[{"text": "hợp đồng lao động 3 năm", "source_quote": "hợp đồng lao động 3 năm"}])
     provider = AsyncMock(return_value=reply(json.dumps(data)))
     code = "QUERY_ANALYSIS_INVALID_RESPONSE"

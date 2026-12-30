@@ -14,8 +14,49 @@ from src.applications.tillegal.agents.judge.schemas import validate_input
 from src.applications.tillegal.agents.judge.support import canonical_json
 
 
-def adapt_rounds(aggregate: EvidenceAggregate | dict, *, limits: AccumulationLimits | None = None,
-                 for_packing: bool = False) -> AdaptedJudgeInput:
+def judge_input_keep_ids(previous, aggregate) -> set[str] | None:
+    """Evidence the next judge call must still see: cited last round or new since.
+
+    Pruning keeps the projection under max_judge_input_bytes for long multi-round
+    conversations. Returns None when the previous assessment is unusable; callers
+    then adapt the full archive and the byte limit applies unchanged.
+    """
+    try:
+        if previous is None:
+            return None
+        if hasattr(previous, "judge_result"):
+            result, adapted_input = previous.judge_result, previous.adapted.judge_input
+        else:
+            result, adapted_input = previous["judge_result"], previous["adapted"]["judge_input"]
+        cited = {eid for check in result.get("issue_checks", []) for eid in check.get("evidence_ids", [])}
+        seen_rounds = adapted_input["search_rounds_completed"]
+        fresh = {
+            eid
+            for eid, entry in aggregate.evidence_store.items()
+            if any(o.round_index >= seen_rounds for o in entry.occurrences)
+        }
+        return cited | fresh
+    except (AttributeError, KeyError, TypeError):
+        return None
+
+
+def _prune_projection(base, keep_evidence_ids) -> int:
+    """Drop uncited evidence content/links from the projection; metadata stays in the archive."""
+    keep = set(keep_evidence_ids)
+    before = len(base["evidence"])
+    base["evidence"] = [e for e in base["evidence"] if e["evidence_id"] in keep]
+    links = base["context"]["native_search"]["links"]
+    base["context"]["native_search"]["links"] = [link for link in links if link["evidence_id"] in keep]
+    return before - len(base["evidence"])
+
+
+def adapt_rounds(
+    aggregate: EvidenceAggregate | dict,
+    *,
+    limits: AccumulationLimits | None = None,
+    for_packing: bool = False,
+    keep_evidence_ids: set[str] | None = None,
+) -> AdaptedJudgeInput:
     limits = limits or AccumulationLimits()
     aggregate = validate_aggregate(aggregate, limits=limits)
     if any(
@@ -73,8 +114,45 @@ def adapt_rounds(aggregate: EvidenceAggregate | dict, *, limits: AccumulationLim
         "skipped_subqueries": [],
     }
     # Packing defers only the projection byte check; archive/schema limits stay intact.
-    if not for_packing and len(canonical_json(base)) > limits.max_judge_input_bytes:
-        raise AccumulationError("MULTI_ROUND_JUDGE_INPUT_LIMIT")
+    if not for_packing:
+        judge_input_bytes = len(canonical_json(base))
+        if judge_input_bytes > limits.max_judge_input_bytes and keep_evidence_ids:
+            # Prune evidence the previous assessment never cited (and that predates
+            # the newest rounds) instead of failing the whole run. The archive and
+            # evidence_map stay complete for citation mapping and audit.
+            dropped = _prune_projection(base, keep_evidence_ids)
+            judge_input_bytes = len(canonical_json(base))
+            if judge_input_bytes > limits.max_judge_input_bytes:
+                error = AccumulationError("MULTI_ROUND_JUDGE_INPUT_LIMIT")
+                error.diagnostic = {
+                    "judge_input_bytes": judge_input_bytes,
+                    "max_judge_input_bytes": limits.max_judge_input_bytes,
+                    "pruned_evidence_count": dropped,
+                }
+                raise error
+            prune_stats = {
+                "pruned_evidence_count": dropped,
+                "kept_evidence_count": len(base["evidence"]),
+                "judge_input_bytes": judge_input_bytes,
+                "kept_evidence_ids": sorted(keep_evidence_ids),
+            }
+            return AdaptedJudgeInput(
+                base,
+                aggregate.issue_map,
+                evidence_map,
+                {
+                    "schema_version": SCHEMA_VERSION,
+                    "aggregate": aggregate.model_dump(mode="json"),
+                    "prune": prune_stats,
+                },
+            )
+        if judge_input_bytes > limits.max_judge_input_bytes:
+            error = AccumulationError("MULTI_ROUND_JUDGE_INPUT_LIMIT")
+            error.diagnostic = {
+                "judge_input_bytes": judge_input_bytes,
+                "max_judge_input_bytes": limits.max_judge_input_bytes,
+            }
+            raise error
     try:
         value = validate_input(base)
     except ValueError:

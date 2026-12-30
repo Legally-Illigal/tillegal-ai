@@ -166,3 +166,54 @@ def test_removed_action_and_module_are_unavailable():
     assert importlib.util.find_spec("src.applications.tillegal.agents.verify.faith_search") is None
     with pytest.raises(ValueError):
         RecoveryAction(action="REPAIR_SOURCE", reason="legacy action")
+
+
+def test_scan_cap_partial_verify_completes_instead_of_error():
+    """A verify run stopped by the citation scan cap (soft code) must complete the
+    workflow with a PARTIAL report, not fail it as a technical ERROR."""
+    import json
+
+    from examples.orchestrator_multiround_offline import FixtureJudge, FixtureSummary
+    from examples.orchestrator_recovery_offline import fixture_recovery_workflow
+    from examples.orchestrator_verify_offline import FixtureVerifier
+    from src.applications.tillegal.agents.verify.agent import VerifyAgent
+    from src.applications.tillegal.agents.verify.contracts import VerifyLimits
+
+    class MergedEvidenceSummary(FixtureSummary):
+        """One claim citing both evidences, so citation_ids exceed the scan cap."""
+
+        def generate(self, messages):
+            value = json.loads(messages[-1]["content"])
+            return json.dumps(
+                {
+                    "units": [
+                        {
+                            "text": "Ý minh họa gộp hai nguồn fixture.",
+                            "issue_ids": [x["issue_id"] for x in value["query_plan"]["issues"]],
+                            "evidence_ids": [e["evidence_id"] for e in value["evidence"]][:2],
+                            "statement_type": "source_statement",
+                        }
+                    ],
+                    "limitations": [],
+                    "abstain": False,
+                }
+            )
+
+    class ContextOnlyVerifier(FixtureVerifier):
+        """The semantic provider only sees built contexts (the capped prefix)."""
+
+        def assess(self, claim, citations, contexts):
+            capped = [c for c in citations if any(c["citation_id"] in ctx.original_citation_ids for ctx in contexts)]
+            return super().assess(claim, capped, contexts)
+
+    output = run(
+        fixture_recovery_workflow(
+            judge=FixtureJudge(2),
+            summary_provider=MergedEvidenceSummary(),
+            verify_agent=VerifyAgent(ContextOnlyVerifier(), mode="fixture", limits=VerifyLimits(max_citations=1)),
+        )
+    )
+    report = output.verification_report
+    assert output.workflow_status == "COMPLETED"
+    assert report["run_status"] == "PARTIAL"
+    assert any(e["code"] == "VERIFY_CITATION_SCAN_CAP" for e in report["errors"])

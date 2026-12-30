@@ -200,7 +200,8 @@ def render_sources(citations):
             suffix = (
                 "; ".join(location)
                 if location
-                else (("; ".join(scope) + " — " if scope else "") + "chưa xác định điều/khoản/điểm từ dữ liệu nguồn")
+                else "; ".join(scope)
+                or "Chưa rõ vị trí trong văn bản gốc"
             )
             prefix = "   " if len(items) > 1 else ""
             label = "" if len(items) > 1 else title + " — "
@@ -213,7 +214,16 @@ def render_display_response(result):
     """Human-readable answer and source list; raw audit fields remain untouched."""
     if result.get("status") == "ERROR":
         return "Chưa thể tạo câu trả lời do lỗi xử lý. Vui lòng thử lại sau."
-    lines = [result.get("answer_draft") or "Chưa có đủ căn cứ để tạo câu trả lời."]
+    answer_draft = result.get("answer_draft")
+    if answer_draft:
+        lines = [answer_draft]
+    else:
+        # Abstain: invite missing context instead of a bare refusal.
+        lines = [
+            "Chưa tìm thấy căn cứ trực tiếp trong kho văn bản để trả lời câu hỏi này. "
+            "Bạn bổ sung thêm chi tiết về tình huống (đối tượng liên quan, quyền đang quan tâm, "
+            "bối cảnh áp dụng hoặc thời điểm) thì tôi sẽ tra cứu và tư vấn chính xác hơn."
+        ]
     citations = result.get("citations", [])
     if citations:
         lines += ["", "Nguồn tham khảo"]

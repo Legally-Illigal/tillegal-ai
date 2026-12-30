@@ -12,7 +12,7 @@ from src.application.services.exact_lookup import ExactLookupError, select_provi
 from src.application.services.retrieval_service import RetrievalService
 from src.applications.tillegal.agents.evidence.accumulator import accumulate_rounds, make_search_round
 from src.applications.tillegal.agents.query.agent import understand
-from src.applications.tillegal.agents.query.exact import exact_target
+from src.applications.tillegal.agents.query.exact import ExactTarget, exact_target
 from src.applications.tillegal.agents.response.renderer import render_display_response, safe_source_url
 from src.applications.tillegal.agents.search.agent import SearchOptions, search
 from src.integrations.database.repositories.rpc import (
@@ -188,6 +188,94 @@ def test_hierarchy_and_budget():
         select(chunks, 1)
     with pytest.raises(ExactLookupError, match="INCOMPLETE_EVIDENCE"):
         select(chunks[1:], 2)
+
+
+def test_merged_clause_chunk_binds_point_and_clause_targets():
+    """A clause-anchored merged group must satisfy exact lookup for its points."""
+    nodes = [
+        dict(node_id=i, parent_node_id=p, kind=k, label=label)
+        for i, p, k, label in [
+            ("a", None, "article", "Điều 4: Mục tiêu"),
+            ("c", "a", "clause", "Khoản 1"),
+            ("p1", "c", "point", "Điểm a"),
+            ("p2", "c", "point", "Điểm b"),
+            ("s", "a", "clause", "Khoản 2"),
+        ]
+    ]
+    blocks = [dict(block_id=i, node_id=n, block_type="paragraph", content=text) for i, n, text in [
+        ("lead", "c", "1. Các hệ số:"),
+        ("b1", "p1", "a) Hệ số gốc."),
+        ("b2", "p2", "b) Hệ số khác."),
+        ("bx", "s", "2. Khoản khác."),
+    ]]
+    source = {
+        "id": "s",
+        "title": "Nguồn",
+        "document_number": "103/2026/QĐ-UBND",
+        "document_type": "quyết định",
+        "issuing_authority": None,
+    }
+    breadcrumb = "Nguồn > Điều 4: Mục tiêu > Khoản 1"
+    span_blocks = ["lead", "b1", "b2"]
+    body = "\n\n".join(next(b["content"] for b in blocks if b["block_id"] == bid) for bid in span_blocks)
+    for i, block in enumerate(blocks):
+        block.update(ordinal=i, start_offset=i * 100, end_offset=i * 100 + len(block["content"]))
+    last = blocks[-2]  # b2, the last block the merged group spans
+    merged = dict(
+        id="m1",
+        ordinal=0,
+        node_id="c",
+        block_id="lead",
+        chunk_type="text",
+        source_document_id="s",
+        document_structure_id="x",
+        content=f"{breadcrumb} > {body}",
+        content_sha256=hashlib.sha256(f"{breadcrumb} > {body}".encode()).hexdigest(),
+        start_offset=blocks[0]["start_offset"],
+        end_offset=last["end_offset"],
+        metadata={
+            "breadcrumb": breadcrumb,
+            "block_ids": span_blocks,
+            "context_block_ids": [],
+            "block_spans": [dict(block_id=bid, content_start=0, content_end=len(
+                next(b["content"] for b in blocks if b["block_id"] == bid))) for bid in span_blocks],
+        },
+    )
+    foreign = dict(
+        id="f1",
+        ordinal=1,
+        node_id="s",
+        block_id="bx",
+        chunk_type="paragraph",
+        source_document_id="s",
+        document_structure_id="x",
+        content="Nguồn > Điều 4: Mục tiêu > Khoản 2 > 2. Khoản khác.",
+        content_sha256=hashlib.sha256("Nguồn > Điều 4: Mục tiêu > Khoản 2 > 2. Khoản khác.".encode()).hexdigest(),
+        start_offset=200,
+        end_offset=300,
+        metadata={
+            "breadcrumb": "Nguồn > Điều 4: Mục tiêu > Khoản 2",
+            "block_ids": ["bx"],
+            "context_block_ids": [],
+            "block_spans": [dict(block_id="bx", content_start=0, content_end=13)],
+        },
+    )
+
+    def select(point):
+        target = ExactTarget("103/2026/QĐ-UBND", "4", "1", point, "quyết định", None)
+        return select_provision(nodes, blocks, [merged, foreign], target, 5, source=source, structure_id="x")
+
+    # Point-level citation resolves through the merged clause-anchored chunk.
+    selected, binding = select("a")
+    assert [chunk["id"] for chunk in selected] == ["m1"]
+    assert binding["point"] == "a" and binding["provision_node_id"] == "p1"
+    # Clause-level citation binds the same merged chunk.
+    selected, _ = select(None)
+    assert [chunk["id"] for chunk in selected] == ["m1"]
+    # The foreign sibling clause still raises when it touches target blocks.
+    foreign["metadata"]["block_spans"][0]["block_id"] = "b1"
+    with pytest.raises(ExactLookupError, match="OWNERSHIP_MISMATCH"):
+        select(None)
 
 
 def test_citation_url_and_rpc(caplog):

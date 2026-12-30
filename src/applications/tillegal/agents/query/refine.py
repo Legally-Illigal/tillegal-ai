@@ -145,7 +145,7 @@ class RefineResult(SemanticModel):
 
 class RefineLimits(SemanticModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
-    max_input_bytes: int = Field(default=2000000, ge=1024, le=8000000, strict=True)
+    max_input_bytes: int = Field(default=8000000, ge=1024, le=8000000, strict=True)
     max_prompt_bytes: int = Field(default=100000, ge=1024, le=240000, strict=True)
     max_output_chars: int = Field(default=32000, ge=128, le=64000, strict=True)
     max_history_queries: int = Field(default=128, ge=1, le=512, strict=True)

@@ -97,6 +97,33 @@ def test_bad_output(change, code):
     assert JudgeAgent(FixtureJudgeProvider(r)).evaluate(a.judge_input)["error_code"] == code
 
 
+def test_sufficient_omitted_cited_evidence_is_safe():
+    # The model cites an evidence in issue_checks but omits it from
+    # usable_evidence_ids (observed repeatedly in production); a SUFFICIENT
+    # verdict with full coverage keeps usable ⊆ cited instead of demanding
+    # exact duplication — the omitted evidence is simply not summarised.
+    a = adapt_search(state(), **args())
+    r = response(a)
+    omitted = r["issue_checks"][0]["evidence_ids"][-1]
+    r["usable_evidence_ids"] = [e for e in r["usable_evidence_ids"] if e != omitted]
+    out = JudgeAgent(FixtureJudgeProvider(r)).evaluate(a.judge_input)
+    assert out["status"] == "SUFFICIENT"
+    assert omitted not in out["usable_evidence_ids"]
+
+
+def test_uncited_usable_evidence_still_fails():
+    # An evidence never cited in any issue_check must stay rejected.
+    a = adapt_search(state(), **args())
+    r = response(a)
+    uncited = r["issue_checks"][0]["evidence_ids"][-1]
+    for check in r["issue_checks"]:
+        check["evidence_ids"] = [e for e in check["evidence_ids"] if e != uncited]
+    r["usable_evidence_ids"] = list(a.evidence_map)
+    out = JudgeAgent(FixtureJudgeProvider(r)).evaluate(a.judge_input)
+    assert out["status"] == "ERROR" and out["error_code"] == "INVALID_OUTPUT_CONSISTENCY"
+    assert uncited in a.evidence_map
+
+
 def test_empty_no_model():
     s = state(True)
     a = adapt_search(s, **args())

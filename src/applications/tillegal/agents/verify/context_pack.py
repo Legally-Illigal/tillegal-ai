@@ -18,8 +18,8 @@ class ExpansionConfig(BaseModel):
     max_context_chars: int = Field(default=12000, ge=128, le=12000, strict=True)
     max_candidates_per_citation: int = Field(default=128, ge=1, le=256, strict=True)
     max_expansions_per_citation: int = Field(default=2, ge=0, le=4, strict=True)
-    max_semantic_calls: int = Field(default=10, ge=1, le=10, strict=True)
-    max_claims: int = Field(default=10, ge=1, le=64, strict=True)
+    max_semantic_calls: int = Field(default=16, ge=1, le=16, strict=True)
+    max_claims: int = Field(default=16, ge=1, le=64, strict=True)
     max_citations: int = Field(default=4, ge=1, le=4, strict=True)
     max_pack_bytes: int = Field(default=2000000, ge=1024, le=4000000, strict=True)
 

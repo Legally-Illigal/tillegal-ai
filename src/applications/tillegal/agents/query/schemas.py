@@ -57,9 +57,12 @@ class LegalIssue(SemanticModel):
 
 class SemanticAnalysis(SemanticModel):
     intent: Literal["quote_lookup", "legal_question", "off_topic"]
+    # Required (no default) so guided decoding always forces the model to
+    # commit: "certain" gates refusals, "uncertain" defers scope to retrieval.
+    scope_confidence: Literal["certain", "uncertain"]
     domain: Literal["labour", "unknown"]
     facts: list[StatedFact] = Field(max_length=12)
-    issues: list[LegalIssue] = Field(min_length=1, max_length=4)
+    issues: list[LegalIssue] = Field(max_length=4)
     missing_information: list[StrictStr] = Field(max_length=8)
     temporal_mentions: list[StrictStr] = Field(max_length=12)
     clarification: StrictStr | None = Field(max_length=1000)
@@ -74,6 +77,10 @@ class SemanticAnalysis(SemanticModel):
                 raise ValueError("Off-topic questions must not ask for clarification")
         elif self.direct_reply is not None:
             raise ValueError("direct_reply is reserved for off_topic intent")
+        if not self.issues and not self.clarification:
+            # A clarification-only plan is the one valid way to have nothing to
+            # search: vague questions ask for context instead of planning.
+            raise ValueError("Issues are required unless the plan asks for clarification")
         return self
 
     @field_validator("missing_information", "temporal_mentions")

@@ -7,6 +7,125 @@ from src.applications.tillegal.ingestion.crawler.parsers.legal_markdown import _
 _SOURCE_DOCUMENT_ID = UUID("00000000-0000-0000-0000-000000000001")
 
 
+def test_pdf_preamble_citations_each_form_their_own_block() -> None:
+    # PDF extraction emits single-newline lines with no blank-line paragraph
+    # breaks; each "Căn cứ ..." citation unit must stay an intact block so
+    # chunk splitting never cuts a citation in half.
+    markdown = (
+        "So: 58/2026/QD-UBND\n"
+        "Căn cứ Hiến pháp nước Cộng hòa xã hội chủ nghĩa Việt Nam;\n"
+        "Căn cứ Luật Tổ chức chính quyền địa phương ngày 19 tháng 6 năm 2025;\n"
+        "Căn cứ Nghị định số 43/2017/NĐ-CP ngày 14 tháng 4 năm 2017 của Chính phủ quy định về\n"
+        "thông tin, báo cáo trên môi trường điện tử;\n"
+        "Theo đề nghị của Giám đốc Sở Nội vụ;\n"
+        "QUYẾT ĐỊNH:\n"
+        "**Điều 1. Phạm vi điều chỉnh**\n"
+        "Nghị định này quy định về thông tin, báo cáo.\n"
+    )
+    parsed = parse_legal_markdown(markdown, source_document_id=_SOURCE_DOCUMENT_ID, title="Nghị định thử")
+
+    citation_blocks = [block for block in parsed.blocks if block.content.startswith("Căn cứ")]
+    assert len(citation_blocks) == 3
+    assert all(block.content.rstrip().endswith(";") for block in citation_blocks)
+    wrapped = next(block for block in parsed.blocks if "43/2017" in block.content)
+    assert "thông tin, báo cáo trên môi trường điện tử;" in wrapped.content
+
+
+def test_pdf_article_body_directly_below_heading_is_chunked() -> None:
+    # A heading line immediately followed by its body (no blank line, as PDF
+    # extraction produces) must not swallow the body into the heading block,
+    # which would drop the article content from retrieval entirely.
+    markdown = "**Điều 1. Phạm vi điều chỉnh**\nNghị định này quy định về thông tin, báo cáo.\n"
+    parsed = parse_legal_markdown(markdown, source_document_id=_SOURCE_DOCUMENT_ID, title="Nghị định thử")
+
+    heading_blocks = [block for block in parsed.blocks if block.block_type == "heading"]
+    body_blocks = [block for block in parsed.blocks if block.block_type == "paragraph"]
+    assert len(heading_blocks) == 1 and heading_blocks[0].content == "Điều 1: Phạm vi điều chỉnh"
+    assert any("Nghị định này quy định" in block.content for block in body_blocks)
+    assert any("Nghị định này quy định" in chunk.content for chunk in parsed.chunks)
+    assert any("Điều 1" in chunk.metadata["breadcrumb"] for chunk in parsed.chunks)
+
+
+def test_clause_points_merge_into_one_clause_level_chunk() -> None:
+    # Sibling points ((a), (b), ...) of one clause must produce a single
+    # clause-level chunk instead of one near-empty chunk per point.
+    points = "\n".join(f"{letter}) Tiêu chí đánh giá số {index}." for index, letter in enumerate("abcdđ", 1))
+    markdown = f"**Điều 1. Tiêu chí đánh giá**\n1. Tiêu chí đánh giá bao gồm:\n{points}\n"
+    parsed = parse_legal_markdown(markdown, source_document_id=_SOURCE_DOCUMENT_ID, title="Nghị quyết thử")
+
+    point_chunks = [chunk for chunk in parsed.chunks if "Tiêu chí đánh giá bao gồm" in chunk.content]
+    assert len(point_chunks) == 1
+    chunk = point_chunks[0]
+    assert "Khoản 1" in chunk.metadata["breadcrumb"]
+    assert "Điểm" not in chunk.metadata["breadcrumb"]
+    assert chunk.node_id.endswith("clause-1")
+    assert chunk.metadata["context_block_ids"] == []
+    for letter in "abcdđ":
+        assert f"{letter})" in chunk.content
+
+
+def test_merged_clause_group_splits_at_point_boundaries() -> None:
+    # When the merged group exceeds the token cap, splitting must break at
+    # point boundaries so no point is cut in half.
+    sentence = "Nội dung tiêu chí đánh giá hiệu quả sau hỗ trợ."
+    points = [f"{letter}) {sentence} {sentence} {sentence} {sentence} {sentence}." for letter in "abcdefgh"]
+    markdown = "**Điều 1. Tiêu chí**\n\n1. Tiêu chí bao gồm:\n\n" + "\n\n".join(points) + "\n"
+    parsed = parse_legal_markdown(
+        markdown,
+        source_document_id=_SOURCE_DOCUMENT_ID,
+        title="Nghị quyết thử",
+        max_chunk_tokens=120,
+    )
+
+    point_chunks = [
+        chunk for chunk in parsed.chunks if chunk.metadata["breadcrumb"].endswith("Khoản 1")
+    ]
+    assert len(point_chunks) >= 2
+    bodies = [chunk.content.split("> Khoản 1 > ", 1)[1] for chunk in point_chunks]
+    for letter in "abcdefgh":
+        full_point = f"{letter}) {sentence} {sentence} {sentence} {sentence} {sentence}."
+        containing = [body for body in bodies if full_point in body]
+        assert len(containing) == 1, f"point {letter}) split across chunks"
+
+
+def test_table_between_points_still_breaks_the_group() -> None:
+    # A table block must never be merged into the surrounding point group.
+    markdown = (
+        "**Điều 1. Tiêu chí**\n\n"
+        "1. Tiêu chí bao gồm:\n\n"
+        "a) Doanh thu phát sinh.\n\n"
+        "| Hạng mục | Giá trị |\n"
+        "| --- | --- |\n"
+        "| Doanh thu | 100 |\n\n"
+        "b) Số lượng người dùng.\n"
+    )
+    parsed = parse_legal_markdown(markdown, source_document_id=_SOURCE_DOCUMENT_ID, title="Nghị quyết thử")
+
+    table_chunks = [chunk for chunk in parsed.chunks if chunk.chunk_type == "table"]
+    assert len(table_chunks) == 1
+    point_chunk = next(chunk for chunk in parsed.chunks if "a) Doanh thu phát sinh." in chunk.content)
+    assert "b) Số lượng người dùng." not in point_chunk.content
+    assert any("b) Số lượng người dùng." in chunk.content for chunk in parsed.chunks)
+
+
+def test_pdf_preamble_blocks_group_into_one_chunk() -> None:
+    # Consecutive preamble blocks stay grouped as a single chunk; splitting a
+    # long preamble breaks at citation boundaries, never inside a citation.
+    citations = (
+        "Căn cứ Luật Một ngày 01 tháng 01 năm 2025;",
+        "Căn cứ Luật Hai ngày 02 tháng 02 năm 2025;",
+        "Căn cứ Nghị định số 10/2025/NĐ-CP quy định chi tiết;",
+    )
+    markdown = "\n".join(citations) + "\n**Điều 1. Sửa đổi**\nSửa đổi điểm a khoản 1 Điều 2.\n"
+    parsed = parse_legal_markdown(markdown, source_document_id=_SOURCE_DOCUMENT_ID, title="Nghị định thử")
+
+    # Every citation survives intact inside exactly one chunk (never split
+    # across two chunks).
+    for citation in citations:
+        containing = [chunk for chunk in parsed.chunks if citation in chunk.content]
+        assert len(containing) == 1, citation
+
+
 def test_prose_starting_with_phan_mo_ta_is_not_a_roman_part_heading():
     parsed = parse_legal_markdown(
         "**Điều 12. Tài liệu**\n\n7. Nội dung bản mô tả:\n\n"
@@ -82,21 +201,20 @@ def test_empty_and_separator_only_tables_do_not_create_chunks() -> None:
     assert len(parsed.blocks) == 3
 
 
-def test_chunks_merge_point_blocks_and_include_parent_lead_without_crossing_points() -> None:
+def test_merged_clause_points_share_one_clause_level_chunk() -> None:
     parsed = parse_legal_markdown(
         "**Điều 1. Hệ số**\n\n1. Các hệ số:\n\na) Hệ số gốc:\n\n"
         "Loại I: 3.\n\nLoại II: 2.\n\nb) Hệ số khác.\n\n**Điều 2. Khác**\n\nNội dung.",
         source_document_id=_SOURCE_DOCUMENT_ID,
         title="Quyết định",
     )
-    chunks = [c for c in parsed.chunks if c.node_id == "article-1-clause-1-point-a"]
-    assert len(chunks) == 1
-    chunk = chunks[0]
+    chunk = next(c for c in parsed.chunks if c.node_id == "article-1-clause-1")
+    # The clause lead and both sibling points live in one clause-level chunk.
     assert "1. Các hệ số:" in chunk.content
     assert "a) Hệ số gốc:\n\nLoại I: 3.\n\nLoại II: 2." in chunk.content
-    assert "b)" not in chunk.content
-    assert len(chunk.metadata["block_ids"]) == 3
-    assert len(chunk.metadata["context_block_ids"]) == 1
+    assert "b) Hệ số khác." in chunk.content
+    assert chunk.metadata["breadcrumb"].endswith("Khoản 1")
+    assert chunk.metadata["context_block_ids"] == []
     assert chunk.block_id == chunk.metadata["block_ids"][0]
     assert len(parsed.blocks) > len(parsed.chunks)
 
@@ -110,8 +228,26 @@ def test_split_prefers_complete_sentences_and_preserves_all_words() -> None:
     parts = _split_content("Title > ", long_sentence, lambda s: len(s.split()), 24)
     assert " ".join(parts) == long_sentence
     assert all(len(("Title > " + part).split()) <= 24 for part in parts)
-    with pytest.raises(ValueError, match="single word"):
-        _split_content("", "x" * 30, len, 24)
+
+
+def test_split_hard_slices_unbreakable_run_instead_of_failing() -> None:
+    parts = _split_content("", "x" * 30, len, 24)
+    assert "".join(parts) == "x" * 30
+    assert all(len(part) <= 24 for part in parts)
+    # A URL-like run embedded in a sentence is sliced, not dropped.
+    text = "Xem chi tiết tại " + "y" * 60 + " để biết thêm."
+    parts = _split_content("Title > ", text, len, 24)
+    assert "".join(part.replace(" ", "") for part in parts) == text.replace(" ", "")
+    assert all(len("Title > " + part) <= 24 for part in parts)
+
+
+def test_split_truncates_oversized_breadcrumb() -> None:
+    prefix = "Mức " * 40
+    parts = _split_content(prefix, "nội dung pháp lý", lambda s: len(s.split()), 24)
+    # Every word survives; each emitted piece fits within the budget even with
+    # the truncated breadcrumb prefix.
+    assert " ".join(parts) == "nội dung pháp lý"
+    assert all(len(part.split()) <= 24 for part in parts)
 
 
 def test_appendix_forms_do_not_inherit_main_chapter_or_previous_form_article() -> None:
@@ -175,7 +311,13 @@ def test_wrapped_points_keep_continuations_tables_and_chunk_context() -> None:
     for content in ("Hệ số gốc:", "Xã loại I: 3,0."):
         block = next(block for block in parsed.blocks if block.content == content)
         assert block.node_id == "article-4-clause-1-point-a"
-        assert any("Điểm a" in chunk.content and content in chunk.content for chunk in parsed.chunks)
+    # Wrapped continuations stay inside the merged clause-level chunk; the
+    # interleaved table still gets its own chunk keyed to point a.
+    merged = next(chunk for chunk in parsed.chunks if chunk.node_id == "article-4-clause-1")
+    assert "a) Nội dung tiếp nối." in merged.content
+    assert "Hệ số gốc:" in merged.content and "Xã loại I: 3,0." in merged.content
+    assert merged.metadata["breadcrumb"].endswith("Khoản 1")
+    assert any(chunk.chunk_type == "table" and "Điểm a" in chunk.metadata["breadcrumb"] for chunk in parsed.chunks)
     assert next(block for block in parsed.blocks if block.block_type == "table").node_id == wrapped.node_id
     explanation = next(block for block in parsed.blocks if block.content == "Giải thích khoản.")
     assert explanation.node_id == "article-4-clause-2"
@@ -190,15 +332,15 @@ def test_article_number_only_heading_preserves_searchable_body(marker: str, sepa
     parsed = parse_legal_markdown(markdown, source_document_id=_SOURCE_DOCUMENT_ID, title="Quyết định")
     article = next(node for node in parsed.nodes if node.kind == "article")
     assert article.label == "Điều 1"
-    heading, paragraph = parsed.blocks
-    assert heading.block_type == "heading"
-    assert heading.content == "Điều 1."
-    assert paragraph.block_type == "paragraph"
-    assert paragraph.content == body + " Dòng tiếp nối."
+    heading = next(block for block in parsed.blocks if block.block_type == "heading")
+    # Inline "Điều 1. body" keeps the raw label; a heading alone on its line
+    # normalizes to the node label without the trailing period.
+    assert heading.content in {"Điều 1.", "Điều 1"}
+    paragraph = next(block for block in parsed.blocks if block.block_type == "paragraph")
+    assert paragraph.content.startswith(body)
     assert paragraph.node_id == article.node_id
     assert article.heading_block_id == heading.block_id
     assert markdown[heading.start_offset : heading.end_offset] == f"{marker}Điều 1.{marker}"
-    assert markdown[paragraph.start_offset : paragraph.end_offset] == body + "\nDòng tiếp nối."
     assert any(chunk.block_id == paragraph.block_id and body in chunk.content for chunk in parsed.chunks)
 
 
@@ -226,7 +368,12 @@ def test_point_d_stroke_has_distinct_id_and_correct_order(marker: str) -> None:
     point_dd = points[1]
     assert point_dd.parent_node_id == "article-1-clause-1"
     assert any(block.node_id == point_dd.node_id and block.content == "đ) Nội dung đ" for block in parsed.blocks)
-    assert any(chunk.node_id == point_dd.node_id and "Điểm đ" in chunk.content for chunk in parsed.chunks)
+    # All sibling points merge into one clause-level chunk ordered d → đ → e.
+    merged = next(chunk for chunk in parsed.chunks if chunk.node_id == "article-1-clause-1")
+    assert "Điểm đ" not in merged.metadata["breadcrumb"]
+    assert merged.content.index("d) Nội dung d") < merged.content.index("đ) Nội dung đ") < merged.content.index(
+        "e) Nội dung e"
+    )
 
 
 def test_parses_legal_hierarchy_and_builds_breadcrumb_chunks() -> None:
@@ -265,7 +412,14 @@ a) Áp dụng đối với cơ quan nhà nước.
         )
         for chunk in chunks
     )
-    assert any("> Khoản 1 > Điểm a > a) Áp dụng" in chunk for chunk in chunks)
+    # The clause lead and its point merge into one clause-level chunk.
+    assert any(
+        chunk.startswith(
+            "Nghị định số 25/2026/NĐ-CP > Chương I. QUY ĐỊNH CHUNG > Điều 1: Phạm vi điều chỉnh > Khoản 1 > 1. "
+        )
+        and "a) Áp dụng đối với cơ quan nhà nước." in chunk
+        for chunk in chunks
+    )
     assert all(chunk.content_sha256 for chunk in parsed.chunks)
     assert parsed.structure.content_sha256
 

@@ -200,3 +200,29 @@ Review future model runs against these criteria, rather than exact wording:
 
 Offline regression tests check contracts, limits, binding and presentation only;
 the new prompt's live writing quality has not yet been evaluated.
+
+### Synthesize the analysis, do not stack quotes (2026-12-25)
+
+Prompt v2.12-synthesis keeps every grounding rule of v2.11 (verbatim
+constraints, DOCUMENT_DESCRIPTION_ONLY, statement_type, coverage,
+issue/evidence mapping) and adds an explicit composition pattern for
+analytical questions ("được không?", "ý kiến về việc..."): the first unit
+answers directly using the matching legal concept, the next unit maps the
+user's real-world facts onto that concept and binds it to the rule, and the
+last unit closes with the practical takeaway. Units must form one argument,
+not a list of adjacent excerpts.
+
+Two observed v2.11 failure modes are banned:
+- repeated mechanical source-attribution lead-ins ("Theo nguồn được cung
+  cấp", "Nguồn quy định rằng") opening several units;
+- units written as near-verbatim chunk restatements ("Nguồn X nêu rằng: ...")
+  where paraphrase is allowed. Verbatim quoting stays reserved for
+  definitions, lists, or rules whose numbers/exact wording decide the
+  conclusion. Verify still checks every unit against its evidence, so
+  faithful paraphrase (conditions, exceptions, numbers, negations intact)
+  passes the same semantic verification.
+
+Observed run consult-e29384ff8e85481087bedff67b86bb06 (music-notation
+patentability question) emitted three quote-stacked units with identical
+attribution lead-ins despite grounded evidence (Điều 58 Luật 50/2005,
+TT 30/2003, NĐ 17/2023).

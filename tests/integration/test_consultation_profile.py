@@ -175,7 +175,9 @@ def test_lifespan_reuses_and_closes_retrieval_transport(monkeypatch):
         events.append("retrieval_built")
         return SimpleNamespace()
 
-    monkeypatch.setattr("src.application.services.retrieval_service.RetrievalService", retrieval)
+    # bootstrap builds the service via src.retrieval_bootstrap, which binds the
+    # name at import time — patch where it is actually looked up.
+    monkeypatch.setattr("src.retrieval_bootstrap.RetrievalService", retrieval)
     settings = AppSettings(
         orchestrator={"live_enabled": True},
         supabase={"url": "https://fixture.example", "service_role_key": "fixture-key"},

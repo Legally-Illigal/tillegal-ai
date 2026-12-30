@@ -50,9 +50,7 @@ def citation_basis(citations):
         location = source_location(item)
         scope = source_scope(item)
         lines.append(
-            "; ".join(location)
-            if location
-            else (("; ".join(scope) + " — " if scope else "") + "chưa xác định điều/khoản/điểm từ dữ liệu nguồn")
+            "; ".join(location) if location else "; ".join(scope) or "Chưa rõ vị trí trong văn bản gốc"
         )
         # Keep full source text in the bound citation/API citedText, not the chat body.
         url = safe_source_url(item.get("source_url"))

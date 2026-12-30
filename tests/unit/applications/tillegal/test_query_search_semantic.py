@@ -24,6 +24,7 @@ QUESTION = (
 def analysis(**changes):
     return {
         "intent": "legal_question",
+        "scope_confidence": "certain",
         "domain": "labour",
         "facts": [{"text": "hợp đồng lao động 2 năm", "source_quote": "hợp đồng lao động 2 năm"}],
         "issues": [
@@ -105,8 +106,6 @@ def test_invalid_model_response_is_explicit_failure(raw):
 @pytest.mark.parametrize(
     "change",
     [
-        {"facts": [{"text": "bị ép nghỉ việc", "source_quote": "bị ép nghỉ việc"}]},
-        {"facts": [{"text": "hợp đồng không xác định thời hạn", "source_quote": "hợp đồng lao động 2 năm"}]},
         {"temporal_mentions": ["2025"]},
         {"intent": "quote_lookup"},
         {"issues": [{"issue": "Điều 999", "search_query": "Điều 999 quy định gì"}]},
@@ -121,6 +120,20 @@ def test_reject_unsupported_or_invalid_semantics(change):
     agent, _ = analyzer(analysis(**change))
     with pytest.raises(QueryAnalysisError, match="^QUERY_ANALYSIS_INVALID_RESPONSE$"):
         asyncio.run(agent.understand(QUESTION))
+
+
+def test_fact_quoting_nothing_in_the_question_is_dropped():
+    agent, _ = analyzer(analysis(facts=[{"text": "bị ép nghỉ việc", "source_quote": "bị ép nghỉ việc"}]))
+    assert asyncio.run(agent.understand(QUESTION))["facts"] == []
+
+
+def test_fact_text_drifting_from_a_verbatim_quote_is_normalised_to_the_quote():
+    agent, _ = analyzer(
+        analysis(facts=[{"text": "hợp đồng không xác định thời hạn", "source_quote": "hợp đồng lao động 2 năm"}])
+    )
+    assert asyncio.run(agent.understand(QUESTION))["facts"] == [
+        {"text": "hợp đồng lao động 2 năm", "source_quote": "hợp đồng lao động 2 năm"}
+    ]
 
 
 def test_ordinary_legal_terminology_is_not_a_citation():

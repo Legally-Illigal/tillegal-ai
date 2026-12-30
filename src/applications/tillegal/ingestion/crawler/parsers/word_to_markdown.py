@@ -27,6 +27,12 @@ def convert_word_to_markdown(content: bytes, file_name: str, timeout_seconds: fl
     return markdown
 
 
+def convert_doc_text_to_markdown(source_text: str) -> str:
+    """Normalize already-extracted legacy-DOC text into Markdown."""
+    markdown = _normalize_legacy_layout(source_text)
+    return _clean_word_markdown(markdown)
+
+
 def convert_word_with_source_text(content: bytes, file_name: str, timeout_seconds: float = 60) -> tuple[str, str]:
     """Return Markdown and extracted text before removing administrative headers."""
     extension = Path(file_name).suffix.lower()
@@ -37,14 +43,18 @@ def convert_word_with_source_text(content: bytes, file_name: str, timeout_second
         markdown = _normalize_legacy_layout(source_text)
     else:
         raise ValueError(f"Unsupported VBPL Word attachment format: {extension or '(no extension)'}")
+    return f"{_clean_word_markdown(markdown)}\n", source_text
+
+
+def _clean_word_markdown(markdown: str) -> str:
     markdown = re.sub(
         r"\n{3,}",
         "\n\n",
         markdown.replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n\n"),
     ).strip()
     if not markdown:
-        raise ValueError(f"VBPL Word attachment produced empty Markdown: {file_name}")
-    return f"{markdown}\n", source_text
+        raise ValueError("VBPL Word attachment produced empty Markdown")
+    return markdown
 
 
 def _convert_docx(content: bytes) -> str:
@@ -219,6 +229,17 @@ def _convert_legacy_doc(content: bytes, file_name: str, timeout_seconds: float) 
                 capture_output=True,
                 timeout=timeout_seconds,
             )
+            if result.returncode != 0 and b"UTF-8" not in result.stderr:
+                # Retry with the UTF-8 mapping so legacy Vietnamese codepages
+                # (TCVN3, VNI) are transcoded instead of passed through raw.
+                retry = subprocess.run(
+                    ["antiword", "-m", "UTF-8.txt", "-t", str(document_path)],
+                    check=False,
+                    capture_output=True,
+                    timeout=timeout_seconds,
+                )
+                if retry.returncode == 0:
+                    result = retry
     except FileNotFoundError as error:
         raise LegacyDocConverterUnavailableError(
             "Legacy VBPL .doc conversion requires antiword to be installed on the worker"
@@ -231,5 +252,7 @@ def _convert_legacy_doc(content: bytes, file_name: str, timeout_seconds: float) 
         raise RuntimeError(f"Legacy VBPL .doc conversion failed for {file_name}: {detail or result.returncode}")
     try:
         return result.stdout.decode("utf-8-sig")
-    except UnicodeDecodeError as error:
-        raise ValueError(f"Legacy VBPL .doc conversion returned invalid UTF-8: {file_name}") from error
+    except UnicodeDecodeError:
+        # Legacy Vietnamese documents predate UTF-8; antiword without a UTF-8
+        # mapping passes through the Windows Vietnamese codepage bytes.
+        return result.stdout.decode("cp1258")

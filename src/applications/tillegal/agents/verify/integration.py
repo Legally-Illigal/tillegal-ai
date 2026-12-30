@@ -12,6 +12,24 @@ from .contracts import VerificationReport
 from .failure_display import failure_message
 from .report_validation import validate_report_content
 
+# Verify stops that mean "scope bounded", not "service broken": the draft stays
+# usable and is completed with a partial-verification caveat.
+SOFT_VERIFY_CODES = frozenset(
+    {
+        "VERIFY_BUDGET_EXHAUSTED",
+        "VERIFY_EXPANSION_CALL_BUDGET",
+        "VERIFY_DRAFT_DEADLINE",
+        "VERIFY_EXPANSION_DEADLINE",
+        # The context scan cap bounds a claim to its first max_citations citations;
+        # the claim completes UNVERIFIED with a caveat instead of failing the run.
+        "VERIFY_CITATION_SCAN_CAP",
+        # Claim-scoped transient internal failures (agent.py, always carries claim_id):
+        # the claim itself degrades to UNVERIFIED with the execution gate disclosed, so
+        # a single provider hiccup must not void the whole completed draft.
+        "VERIFY_INTERNAL_ERROR",
+    }
+)
+
 
 def check_report(summary, carrier, report, *, context_pack=None, temporal_resolver=None, temporal_now=None):
     if report.get("schema_version") == "verify-temporal-v1":
@@ -97,7 +115,13 @@ async def verify_state(nodes, state):
         interrupted.set()
         raise
     report = result["report"]
-    technical = report["run_status"] in {"ERROR", "PARTIAL"}
+    # Bounded-scope stops (budget/deadline) still leave a usable draft: complete the
+    # run with verification_status=PARTIAL instead of failing it; per-claim caveats
+    # already tell the user what was not checked. Anything else stays technical.
+    soft_partial = report["run_status"] == "PARTIAL" and not (
+        {e.get("code") for e in report.get("errors", [])} - SOFT_VERIFY_CODES
+    )
+    technical = report["run_status"] == "ERROR" or (report["run_status"] == "PARTIAL" and not soft_partial)
     return nodes.update(
         state,
         "verify",

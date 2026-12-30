@@ -5,11 +5,11 @@ import json
 from copy import deepcopy
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 from src.applications.tillegal.agents.judge.support import strict_json
 from src.applications.tillegal.agents.query.agent import QueryPlan
-from src.applications.tillegal.agents.query.refine import RefineProposal, normalize_query
+from src.applications.tillegal.agents.query.refine import RefineCandidate, RefineProposal, normalize_query
 
 from .integration import check_report
 
@@ -52,6 +52,34 @@ def validate_plan_context(proposal, summary, carrier, action, history):
     return proposal.model_copy(update={"plan": new})
 
 
+PROPOSAL_REASON_CODES = {"GAP_SEARCH", "NO_SEARCHABLE_GAP", "MISSING_USER_FACTS"}
+
+
+def parse_proposal(raw):
+    """Leniently parse a RefineProposal from model output.
+
+    The model sometimes over-generates candidates or emits an invalid one;
+    validate each candidate individually and keep at most the schema's cap
+    instead of rejecting the whole proposal.
+    """
+    parsed = strict_json(raw)
+    keep = parsed.get("candidates") if isinstance(parsed, dict) else None
+    if not isinstance(keep, list):
+        raise ValueError("VERIFY_SEARCH_INVALID_PROPOSAL")
+    valid = []
+    for item in keep:
+        try:
+            valid.append(RefineCandidate.model_validate(item))
+        except ValidationError:
+            continue
+        if len(valid) == 4:
+            break
+    reason = parsed.get("reason_code")
+    if reason not in PROPOSAL_REASON_CODES:
+        reason = "GAP_SEARCH" if valid else "NO_SEARCHABLE_GAP"
+    return RefineProposal.model_validate({"candidates": valid, "reason_code": reason})
+
+
 class VerifySearchPlanner:
     def __init__(self, complete, model, *, timeout_seconds=30):
         self.complete, self.model, self.timeout_seconds = complete, model, timeout_seconds
@@ -91,12 +119,21 @@ class VerifySearchPlanner:
             )
         if not isinstance(raw, str) or len(raw) > 32000:
             raise ValueError("VERIFY_SEARCH_OUTPUT_LIMIT")
-        proposed = RefineProposal.model_validate(strict_json(raw))
+        proposed = parse_proposal(raw)
         seen = {normalize_query(q) for q in history}
+        # Issues of the claims verify asked to repair: querying anything else
+        # fails validate_plan_context (VERIFY_SEARCH_TARGET_SCOPE_CHANGED) and
+        # used to kill the whole run. Skip such candidates instead.
+        allowed_issue_ids = {
+            i for c in summary["claims"] if c["claim_id"] in action.claim_ids for i in c["issue_ids"]
+        }
         queries, objectives = [], []
         for candidate in proposed.candidates:
             if not set(candidate.issue_ids) <= set(issue_map):
-                raise ValueError("VERIFY_SEARCH_UNKNOWN_ISSUE")
+                # Unknown issue id: skip the candidate, same policy as repeated queries.
+                continue
+            if not set(candidate.issue_ids) <= allowed_issue_ids:
+                continue
             if normalize_query(candidate.text) in seen:
                 continue
             seen.add(normalize_query(candidate.text))

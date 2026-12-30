@@ -33,7 +33,37 @@ class StructuredCompletion(Protocol):
         ...
 
 
+def heal_fact_drift(value, question):
+    """Normalise GLM's trimmed/padded fact spans to the exact question span.
+
+    GLM sometimes writes text="xác định thiết kế..." against
+    source_quote="thiết kế..." (a leading word trimmed from one side). The
+    quote stays the extractive owner: when it occurs verbatim in the question,
+    text is normalised to it; a fact whose quote is absent from the question is
+    dropped instead of failing the whole analysis.
+    """
+    if not isinstance(value, dict) or not isinstance(value.get("facts"), list):
+        return value
+    healed = []
+    for fact in value["facts"]:
+        if not isinstance(fact, dict):
+            continue
+        text, quote = fact.get("text"), fact.get("source_quote")
+        if not isinstance(text, str) or not isinstance(quote, str) or not quote:
+            continue
+        if quote in question:
+            healed.append({**fact, "text": quote})
+    value["facts"] = healed
+    return value
+
+
 _CITATION = re.compile(r"(?:điều|khoản)\s+\d+[\w.-]*|điểm\s+[a-zđ]\b|\b\d+/(?:19|20)\d{2}/[\wĐđ-]+", re.I)
+
+
+def _has_vietnamese_diacritics(value: str) -> bool:
+    # Precomposed Vietnamese letters (ã, ệ, ơ...) have combining class 0, so
+    # decompose to NFD first and look for actual combining marks.
+    return any(unicodedata.category(char) == "Mn" or char in "đĐ" for char in unicodedata.normalize("NFD", value))
 
 
 def restore_fact_case(value, question):
@@ -57,7 +87,10 @@ def restore_fact_case(value, question):
         norm_quote = normalize_fact_surface(quote)
         if not norm_quote:
             continue
-        if norm_text == norm_quote and norm_quote in normalized_question:
+        # Fast path only for facts already verbatim in the question; normalized
+        # equality alone is not enough because heal_fact_drift (next stage) keeps
+        # facts by raw presence, so un-restored variants would be dropped.
+        if text == quote and quote in question:
             continue
         needle = norm_quote.casefold()
         if norm_text.casefold() != needle:
@@ -139,7 +172,7 @@ class SemanticQueryAgent:
         try:
             if not isinstance(raw, str) or len(raw) > 32000:
                 raise ValueError("Response size/type")
-            restored = restore_fact_case(json.loads(raw), text)
+            restored = heal_fact_drift(restore_fact_case(json.loads(raw), text), text)
             analysis = SemanticAnalysis.model_validate_json(json.dumps(restored, ensure_ascii=False))
             normalized_text = normalize_fact_text(text)
             if any(
@@ -159,6 +192,43 @@ class SemanticQueryAgent:
                 else:
                     model_times.append(mention)
             if analysis.intent == "off_topic":
+                # The model cannot know what a cited instrument contains (recent
+                # local resolutions are beyond its knowledge), so its scope
+                # judgment must not gate explicit document citations: the
+                # retrieval corpus decides. The judge abstains honestly when the
+                # corpus lacks the cited document.
+                if any(ref.kind == "document" for ref in references):
+                    # Accumulation requires at least one issue per round; the
+                    # deterministic base searches the original question verbatim
+                    # and maps issues 1:1, mirroring the semantic-plan shape.
+                    issues = [item["text"] for item in base["subqueries"]] or [text]
+                    return {
+                        **base,
+                        "issues": issues,
+                        "search_objectives": [
+                            {"query_index": index, "issue_indices": [index]} for index in range(len(issues))
+                        ],
+                        "planning_warnings": list(
+                            dict.fromkeys([*base.get("planning_warnings", []), "DOCUMENT_CITATION_OVERRIDES_SCOPE"])
+                        ),
+                    }
+                if analysis.scope_confidence == "uncertain":
+                    # Uncertain scope must not gate retrieval either: the model's
+                    # domain guess stays a guess. Proceed with the original
+                    # question; the judge abstains honestly when the corpus has
+                    # nothing relevant, and the workflow stops early on zero
+                    # relevant coverage instead of burning refine rounds.
+                    issues = [item["text"] for item in base["subqueries"]] or [text]
+                    return {
+                        **base,
+                        "issues": issues,
+                        "search_objectives": [
+                            {"query_index": index, "issue_indices": [index]} for index in range(len(issues))
+                        ],
+                        "planning_warnings": list(
+                            dict.fromkeys([*base.get("planning_warnings", []), "SCOPE_UNCERTAIN_PROCEED"])
+                        ),
+                    }
                 # Out-of-scope or conversational input: stop after this single
                 # provider call with a friendly reply instead of burning the
                 # retrieval/judge/summary stages on an unanswerable run.
@@ -192,6 +262,39 @@ class SemanticQueryAgent:
             if set(re.findall(r"\d+", generated)) - set(re.findall(r"\d+", text)):
                 raise ValueError("Unsupported numeric fact or provision")
             queries = list(dict.fromkeys(item.search_query.strip() for item in analysis.issues))
+            if analysis.clarification and not queries:
+                # Clarification-only plan: keep the deterministic base subqueries
+                # (QueryPlan requires at least one), but empty issues/objectives.
+                # route_query short-circuits on clarification before any search.
+                missing, consistency_warnings = reconcile_missing(text, analysis.missing_information)
+                return QueryPlan(
+                    **{
+                        **base,
+                        "domain": analysis.domain,
+                        "clarification": analysis.clarification,
+                        "issues": [],
+                        "search_objectives": [],
+                        "analysis_method": "llm",
+                        "analysis_model": self.model,
+                        "facts": [fact.model_dump() for fact in analysis.facts],
+                        "missing_information": missing,
+                        "planning_warnings": list(
+                            dict.fromkeys([*base.get("planning_warnings", []), *consistency_warnings])
+                        ),
+                        "temporal_scope": list(dict.fromkeys(base["temporal_scope"] + model_times)),
+                    }
+                ).model_dump()
+            # GLM behind vLLM batching occasionally returns ASCII-folded Vietnamese
+            # search queries. BM25 recall depends on diacritics matching the indexed
+            # corpus, so a fully unaccented rewrite of an accented question falls
+            # back to the deterministic plan (which searches the original question).
+            if _has_vietnamese_diacritics(text) and not any(_has_vietnamese_diacritics(query) for query in queries):
+                return {
+                    **base,
+                    "planning_warnings": list(
+                        dict.fromkeys([*base.get("planning_warnings", []), "SEMANTIC_QUERY_FOLDED_FALLBACK"])
+                    ),
+                }
             links = [
                 {
                     "query_index": index,
@@ -229,6 +332,8 @@ class SemanticQueryAgent:
                     queries[0] += " " + " ".join(omitted)
             if any(not query for query in queries):
                 raise ValueError("Blank search objective")
+            if analysis.scope_confidence == "uncertain":
+                planning_warnings.append("SCOPE_UNCERTAIN_PROCEED")
             return QueryPlan(
                 **{
                     **base,

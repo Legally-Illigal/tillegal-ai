@@ -14,12 +14,22 @@ from storage3.exceptions import StorageApiError
 from src.application.dto.source_document import SourceDocumentWrite
 from src.application.interfaces.object_storage import ObjectStorage
 from src.application.interfaces.source_document_store import SourceDocumentStore
+from src.applications.tillegal.ingestion.crawler.parsers.docker_parser import (
+    convert_doc_via_docker,
+    ocr_pdf_via_docker,
+)
 from src.applications.tillegal.ingestion.crawler.parsers.html_to_markdown import (
     clean_legal_markdown,
     convert_html_to_markdown,
 )
+from src.applications.tillegal.ingestion.crawler.parsers.pdf_to_markdown import (
+    PdfNoTextLayerError,
+    convert_pdf_to_markdown,
+    markdown_from_plain_text,
+)
 from src.applications.tillegal.ingestion.crawler.parsers.word_to_markdown import (
     LegacyDocConverterUnavailableError,
+    convert_doc_text_to_markdown,
     convert_word_to_markdown,
 )
 from src.applications.tillegal.ingestion.crawler.vbpl_document import (
@@ -212,7 +222,7 @@ class VbplDocumentIngestionService:
                     )
                     downloaded_count += 1
 
-                progress["stage"] = "convert_html" if source_attachment == html_attachment else "convert_word"
+                progress["stage"] = _conversion_stage(source_attachment, html_attachment)
                 try:
                     if self._settings is None:
                         markdown = await asyncio.to_thread(
@@ -229,9 +239,11 @@ class VbplDocumentIngestionService:
                         )
                 except LegacyDocConverterUnavailableError:
                     markdown_skipped_reason = "antiword_unavailable"
+                except PdfNoTextLayerError:
+                    markdown_skipped_reason = "pdf_no_text_layer"
                 else:
                     if not markdown.strip():
-                        raise EmptyMarkdownError("HTML/Word conversion produced empty Markdown")
+                        raise EmptyMarkdownError("Source conversion produced empty Markdown")
                     progress["stage"] = "storage"
                     markdown_content = markdown.encode("utf-8")
                     markdown_digest = hashlib.sha256(markdown_content).hexdigest()
@@ -422,6 +434,14 @@ def _body_html_attachment(attachments: tuple[VbplAttachment, ...]) -> VbplAttach
     )
 
 
+def _conversion_stage(source_attachment: VbplAttachment, html_attachment: VbplAttachment | None) -> str:
+    if source_attachment == html_attachment:
+        return "convert_html"
+    if source_attachment.file_name.lower().endswith(".pdf"):
+        return "convert_pdf"
+    return "convert_word"
+
+
 def _markdown_source_attachment(
     attachments: tuple[VbplAttachment, ...],
     html_attachment: VbplAttachment | None,
@@ -429,10 +449,15 @@ def _markdown_source_attachment(
     if html_attachment is not None:
         return html_attachment
     word_attachments = [item for item in attachments if item.file_name.lower().endswith((".docx", ".doc"))]
-    return next((item for item in word_attachments if item.file_name.lower().endswith(".docx")), None) or next(
+    word_source = next((item for item in word_attachments if item.file_name.lower().endswith(".docx")), None) or next(
         iter(word_attachments),
         None,
     )
+    if word_source is not None:
+        return word_source
+    # Documents that ship only a PDF still get a Markdown source via text extraction.
+    pdf_attachments = [item for item in attachments if item.file_name.lower().endswith(".pdf")]
+    return next(iter(pdf_attachments), None)
 
 
 def _convert_markdown_source(
@@ -442,11 +467,51 @@ def _convert_markdown_source(
 ) -> str:
     if attachment.file_name.lower().endswith((".html", ".htm")):
         markdown = convert_html_to_markdown(content)
+    elif attachment.file_name.lower().endswith(".pdf"):
+        markdown = _convert_pdf_with_fallback(content, settings)
     elif settings is not None:
-        markdown = convert_word_to_markdown(content, attachment.file_name, settings.doc_conversion_timeout_seconds)
+        markdown = _convert_word_with_fallback(attachment, content, settings)
     else:
         markdown = convert_word_to_markdown(content, attachment.file_name)
     return clean_legal_markdown(markdown)
+
+
+def _convert_pdf_with_fallback(content: bytes, settings: VbplCrawlSettings | None) -> str:
+    try:
+        return convert_pdf_to_markdown(content)
+    except PdfNoTextLayerError:
+        if settings is None or not settings.docker_parser_enabled:
+            raise
+        # Scanned PDF: OCR inside the vbpl-parser container, then shape the
+        # recognized text into the same heading-marked Markdown as text PDFs.
+        text = ocr_pdf_via_docker(
+            content,
+            settings.docker_parser_image,
+            settings.docker_parser_timeout_seconds,
+        )
+        return markdown_from_plain_text(text)
+
+
+def _convert_word_with_fallback(
+    attachment: VbplAttachment,
+    content: bytes,
+    settings: VbplCrawlSettings,
+) -> str:
+    try:
+        return convert_word_to_markdown(
+            content,
+            attachment.file_name,
+            settings.doc_conversion_timeout_seconds,
+        )
+    except LegacyDocConverterUnavailableError:
+        if not settings.docker_parser_enabled:
+            raise
+        source_text = convert_doc_via_docker(
+            content,
+            settings.docker_parser_image,
+            settings.docker_parser_timeout_seconds,
+        )
+        return convert_doc_text_to_markdown(source_text)
 
 
 def _has_markdown(files: list[dict[str, object]]) -> bool:

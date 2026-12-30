@@ -610,6 +610,95 @@ def test_missing_antiword_skips_doc_markdown_without_failing_ingestion(monkeypat
     assert not any(item[1].endswith("/origin.md") for item in storage.uploads)
 
 
+def test_pdf_only_document_converts_and_indexes_markdown(monkeypatch) -> None:
+    page = VbplDocumentPage(
+        document_id="175384",
+        title="Nghị quyết",
+        metadata={},
+        attachments=(VbplAttachment("origin.pdf", "175384/origin.pdf", "application/pdf", 12),),
+    )
+    documents = FakeDocuments()
+    storage = FakeStorage()
+    monkeypatch.setattr(
+        "src.application.services.vbpl_document_ingestion_service.fetch_vbpl_document_page",
+        lambda url: page,
+    )
+    monkeypatch.setattr(
+        "src.application.services.vbpl_document_ingestion_service.download_vbpl_attachment",
+        lambda document_id, attachment: b"%PDF-1.7 fake",
+    )
+    monkeypatch.setattr(
+        "src.application.services.vbpl_document_ingestion_service.convert_pdf_to_markdown",
+        lambda content: "Document extracted from PDF.\n",
+    )
+
+    result = asyncio.run(VbplDocumentIngestionService(documents, storage).ingest(_document_url()))
+
+    assert result["markdown_created"] is True
+    assert result["markdown_source_file"] == "origin.pdf"
+    markdown_file = next(
+        item for item in documents.saved.raw_metadata["stored_files"] if item.get("role") == "normalized_markdown"
+    )
+    assert markdown_file["source_file_name"] == "origin.pdf"
+    markdown_upload = next(item for item in storage.uploads if item[1].endswith("/origin.md"))
+    assert markdown_upload[2] == b"Document extracted from PDF.\n"
+
+
+def test_pdf_without_text_layer_skips_markdown_without_failing_ingestion(monkeypatch) -> None:
+    from src.application.services.vbpl_document_ingestion_service import PdfNoTextLayerError
+
+    page = VbplDocumentPage(
+        document_id="175384",
+        title="Nghị quyết",
+        metadata={},
+        attachments=(VbplAttachment("origin.pdf", "175384/origin.pdf", "application/pdf", 12),),
+    )
+    documents = FakeDocuments()
+    storage = FakeStorage()
+    monkeypatch.setattr(
+        "src.application.services.vbpl_document_ingestion_service.fetch_vbpl_document_page",
+        lambda url: page,
+    )
+    monkeypatch.setattr(
+        "src.application.services.vbpl_document_ingestion_service.download_vbpl_attachment",
+        lambda document_id, attachment: b"%PDF-1.7 scanned image",
+    )
+
+    def no_text_layer(attachment, content):
+        raise PdfNoTextLayerError("no extractable text")
+
+    monkeypatch.setattr(
+        "src.application.services.vbpl_document_ingestion_service._convert_markdown_source",
+        no_text_layer,
+    )
+
+    result = asyncio.run(VbplDocumentIngestionService(documents, storage).ingest(_document_url()))
+
+    assert result["markdown_created"] is False
+    assert result["markdown_skipped_reason"] == "pdf_no_text_layer"
+    assert documents.saved is not None
+    assert documents.saved.raw_metadata["markdown_skipped_reason"] == "pdf_no_text_layer"
+    assert not any(item[1].endswith("/origin.md") for item in storage.uploads)
+
+
+def test_markdown_source_attachment_prefers_word_over_pdf(monkeypatch) -> None:
+    from src.application.services.vbpl_document_ingestion_service import _markdown_source_attachment
+
+    attachments = (
+        VbplAttachment("origin.pdf", "doc/origin.pdf", "application/pdf", 5),
+        VbplAttachment("source.docx", "doc/source.docx", "application/vnd.openxmlformats-officedocument", 5),
+    )
+    assert _markdown_source_attachment(attachments, None).file_name == "source.docx"
+
+
+def test_markdown_source_attachment_falls_back_to_pdf(monkeypatch) -> None:
+    from src.application.services.vbpl_document_ingestion_service import _markdown_source_attachment
+
+    attachments = (VbplAttachment("origin.pdf", "doc/origin.pdf", "application/pdf", 5),)
+    assert _markdown_source_attachment(attachments, None).file_name == "origin.pdf"
+    assert _markdown_source_attachment((), None) is None
+
+
 def test_storage_key_uses_ascii_name_for_unicode_vbpl_file_names() -> None:
     key = _storage_key(
         "659e0ef0-dc14-11f1-853e-e5ac88a55ccb",

@@ -15,6 +15,7 @@ from src.applications.tillegal.agents.query.semantic import QueryAnalysisError, 
 def run_semantic(question: str, *, facts=None, temporal_mentions=None, issues=None):
     payload = {
         "intent": "legal_question",
+        "scope_confidence": "certain",
         "domain": "unknown",
         "facts": facts or [],
         "issues": issues
@@ -39,7 +40,11 @@ def test_real_case_trailing_period_difference_in_fact_is_accepted():
         "source_quote": "Tôi đã ghi tên tác giả và nguồn sách.",
     }
     plan = run_semantic(question, facts=[fact])
-    assert plan["facts"] == [fact]
+    # restore_fact_case matches on the surface-normalized span (edge punctuation
+    # stripped), so the fact grounds to the question span without the period.
+    assert plan["facts"] == [
+        {"text": "Tôi đã ghi tên tác giả và nguồn sách", "source_quote": "Tôi đã ghi tên tác giả và nguồn sách"}
+    ]
 
 
 @pytest.mark.parametrize(
@@ -180,23 +185,32 @@ def test_temporal_mention_case_insensitive_match_is_accepted(mention):
             "Theo Điều 351 hợp đồng đã ký",
             "Theo Điều 35.1 hợp đồng đã ký.",
         ),
-        # Fabricated fact not in question
-        (
-            "Tôi đã ghi tên tác giả và nguồn sách.",
-            "Tôi đã xin phép tác giả bằng văn bản",
-            "Tôi đã xin phép tác giả bằng văn bản",
-        ),
-        # Punctuation-only fact
-        (
-            "Tôi đã ghi tên tác giả và nguồn sách.",
-            "...",
-            "!!!",
-        ),
     ],
 )
-def test_hallucinated_or_altered_facts_are_rejected(question, text, quote):
-    with pytest.raises(QueryAnalysisError, match="QUERY_ANALYSIS_INVALID_RESPONSE"):
-        run_semantic(question, facts=[{"text": text, "source_quote": quote}])
+def test_altered_text_with_verbatim_quote_is_healed_to_the_quote(question, text, quote):
+    # heal_fact_drift runs before validation: whenever the quote occurs verbatim
+    # in the question, text is rewritten to it, so no altered content survives —
+    # the fact grounds to the exact question span instead of failing the run.
+    plan = run_semantic(question, facts=[{"text": text, "source_quote": quote}])
+    assert plan["facts"] == [{"text": quote, "source_quote": quote}]
+
+
+def test_fabricated_fact_absent_from_question_is_dropped():
+    # Neither text nor quote occurs in the question: the fact is dropped (strict
+    # grounding without a 502), not silently accepted.
+    plan = run_semantic(
+        "Tôi đã ghi tên tác giả và nguồn sách.",
+        facts=[{"text": "Tôi đã xin phép tác giả bằng văn bản", "source_quote": "Tôi đã xin phép tác giả bằng văn bản"}],
+    )
+    assert plan["facts"] == []
+
+
+def test_punctuation_only_fact_is_dropped():
+    # heal_fact_drift removes facts whose quote is absent from the question
+    # before validation, so punctuation-only noise disappears instead of
+    # failing the run; direct StatedFact construction still rejects it.
+    plan = run_semantic("Tôi đã ghi tên tác giả và nguồn sách.", facts=[{"text": "...", "source_quote": "!!!"}])
+    assert plan["facts"] == []
 
 
 def test_stated_fact_rejects_punctuation_only_strings():

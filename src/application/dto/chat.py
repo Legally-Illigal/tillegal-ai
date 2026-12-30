@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import AliasChoices, Field, model_validator
 
 from src.applications.tillegal.conversation import Contract
 
@@ -39,11 +39,22 @@ class ConsultationResponse(Contract):
     used_history_turns: list[int]
     verification_status: VerifyRunStatus
     verification_overall_status: VerifyVerdict | None = None
+    verification_soft_partial: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("verificationSoftPartial", "verification_soft_partial"),
+        serialization_alias="verificationSoftPartial",
+        description=(
+            "True when the PARTIAL run status comes only from bounded-scope soft codes "
+            "(budget/deadline/scan-cap) and the draft remains usable."
+        ),
+    )
     stop_reason: str | None = None
 
     @model_validator(mode="after")
     def consistent_execution(self):
-        if self.verification_status in {"PARTIAL", "ERROR"}:
+        if self.verification_status == "ERROR" or (
+            self.verification_status == "PARTIAL" and not self.verification_soft_partial
+        ):
             raise ValueError("Technical Verify failure requires the error envelope")
         if self.verification_status in {"NOT_RUN", "SKIPPED"} and self.verification_overall_status is not None:
             raise ValueError("No legal verdict without completed verification")

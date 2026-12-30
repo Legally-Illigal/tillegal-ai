@@ -18,7 +18,7 @@ from src.integrations.database.repositories.parsed_document_repository import (
 )
 
 SCHEMA_VERSION = "legal-structure-v1"
-PARSER_VERSION = "vbpl-markdown-v8"
+PARSER_VERSION = "vbpl-markdown-v10"
 DEFAULT_MAX_CHUNK_TOKENS = 480
 _SECTION_HEADING = re.compile(
     r"^(?:#{1,6}\s*)?(Chương|Phần|Mục|Tiểu mục)\s+"
@@ -30,6 +30,10 @@ _ARTICLE_INLINE_BODY = re.compile(
     r"^\s*(?P<marker>\*\*|__)(?P<label>Điều\s+\d+[a-zA-Z]?[.:])(?P=marker)\s+(?P<body>\S.*)$",
     re.IGNORECASE | re.DOTALL,
 )
+# A citation opener always starts a new paragraph: legal preambles enumerate
+# "Căn cứ <văn bản>;" units one per line, and PDF extraction yields them as
+# consecutive single-newline lines that must not be soft-wrapped together.
+_CITATION_OPENING = re.compile(r"^Căn cứ\s+\S")
 _CLAUSE = re.compile(r"^(\d+)\.\s+(.+)$")
 _POINT = re.compile(r"^([a-zđ])\)\s*(.*)$", re.IGNORECASE)
 _APPENDIX = re.compile(r"^PHỤ LỤC(?:\s+(?:[IVXLCDM]+|\d+[a-z]?))?(?:\s*[.:–—-]\s*\S.*)?$", re.IGNORECASE)
@@ -356,6 +360,7 @@ def _paragraphs(markdown: str) -> list[list[_SourceLine]]:
                 current = []
             continue
         cleaned = _clean_line(content)
+        previous_text = current[-1].text if current else ""
         if current and (
             _APPENDIX.fullmatch(cleaned)
             or _FORM.fullmatch(cleaned)
@@ -364,6 +369,15 @@ def _paragraphs(markdown: str) -> list[list[_SourceLine]]:
             or _SECTION_HEADING.match(cleaned)
             or _CLAUSE.match(cleaned)
             or _POINT.match(cleaned)
+            # PDF extraction emits single-newline lines; without blank-line
+            # paragraph breaks these rules keep citation units and lines
+            # following a heading as separate blocks instead of one merged
+            # blob that gets cut mid-citation or swallows article body into
+            # its heading block.
+            or _CITATION_OPENING.match(cleaned)
+            or previous_text.rstrip().endswith(";")
+            or _ARTICLE_HEADING.match(_clean_line(previous_text))
+            or _SECTION_HEADING.match(_clean_line(previous_text))
         ):
             paragraphs.append(current)
             current = []
@@ -464,6 +478,47 @@ def _nearest_context(
     return article or (sections[-1] if sections else root)
 
 
+def _joins_clause_group(
+    group: list[DocumentBlockWrite] | None,
+    block: DocumentBlockWrite,
+    nodes: dict[str, DocumentNodeWrite],
+) -> bool:
+    """Sibling points ((a), (b), ...) extend the open clause group.
+
+    A clause with many short points otherwise yields one near-empty chunk per
+    point; merging keeps the whole enumeration in one clause-level chunk (the
+    splitter still breaks at point boundaries when the group overflows).
+    """
+    if not group or block.block_type == "table" or group[-1].block_type == "table":
+        return False
+    block_node = nodes.get(block.node_id)
+    if block_node is None or block_node.kind != "point":
+        return False
+    previous_node = nodes.get(group[-1].node_id)
+    if previous_node is None:
+        return False
+    if previous_node.kind == "clause":
+        return previous_node.node_id == block_node.parent_node_id
+    if previous_node.kind == "point":
+        return previous_node.parent_node_id == block_node.parent_node_id
+    return False
+
+
+def _group_node_id(
+    group: list[DocumentBlockWrite],
+    nodes: dict[str, DocumentNodeWrite],
+) -> str | None:
+    """Attribute a merged group of a clause and its sibling points to the clause."""
+    first_node = nodes.get(group[0].node_id)
+    if first_node is None or first_node.kind == "clause":
+        return group[0].node_id
+    if len({item.node_id for item in group}) > 1:
+        last_node = nodes.get(group[-1].node_id)
+        if last_node is not None and last_node.kind == "point":
+            return last_node.parent_node_id
+    return group[0].node_id
+
+
 def _make_chunks(
     blocks: list[DocumentBlockWrite],
     nodes: dict[str, DocumentNodeWrite],
@@ -484,15 +539,19 @@ def _make_chunks(
             or block.block_type == "table"
             or groups[-1][-1].block_type == "table"
         ):
-            groups.append([block])
+            if _joins_clause_group(groups[-1] if groups else None, block, nodes):
+                groups[-1].append(block)
+            else:
+                groups.append([block])
         else:
             groups[-1].append(block)
     for group in groups:
         if not group:
             continue
         block = group[0]
+        group_node_id = _group_node_id(group, nodes)
         path: list[str] = []
-        node_id: str | None = block.node_id
+        node_id: str | None = group_node_id
         while node_id is not None:
             node = nodes[node_id]
             if node.kind not in {"document"} and node.label:
@@ -505,7 +564,7 @@ def _make_chunks(
             chunks.extend(_table_chunks(block, prefix, breadcrumb, token_counter, max_tokens, len(chunks)))
             continue
         context_blocks: list[str] = []
-        node = nodes[block.node_id] if block.node_id is not None else None
+        node = nodes[group_node_id] if group_node_id is not None else None
         if node is not None and node.kind in {"point", "clause"}:
             lead = next(
                 (
@@ -542,7 +601,7 @@ def _make_chunks(
                     chunk_key=chunk_key,
                     content=content,
                     content_sha256=hashlib.sha256(content.encode("utf-8")).hexdigest(),
-                    node_id=block.node_id,
+                    node_id=group_node_id,
                     block_id=first.block_id,
                     chunk_type=first.block_type if len(covered) == 1 else "text",
                     ordinal=chunk_ordinal,
@@ -651,17 +710,21 @@ def _split_content(
     token_counter: Callable[[str], int],
     max_tokens: int,
 ) -> list[str]:
+    if token_counter(prefix.rstrip()) >= max_tokens:
+        # An oversized breadcrumb cannot fit any chunk; truncating it keeps the
+        # document ingestable (the full breadcrumb is preserved in chunk metadata).
+        prefix = _truncate_to_tokens(prefix, token_counter, max_tokens - 2).rstrip() + "…"
     if token_counter(f"{prefix}{content}") <= max_tokens:
         return [content]
-    if token_counter(prefix.rstrip()) >= max_tokens:
-        raise ValueError("Legal breadcrumb exceeds the configured maximum chunk token count")
 
     def split(value: str, level: int = 0) -> list[str]:
         if token_counter(f"{prefix}{value}") <= max_tokens:
             return [value]
         separators = (r"\n+", r"(?<=[.!?;])\s+(?=[A-ZÀ-ỸĐ])", r"\s+")
         if level == len(separators):
-            raise ValueError("A single word exceeds the configured maximum chunk token count")
+            # A single unbreakable run (URL, base64 blob) is sliced into
+            # contiguous windows instead of failing the whole document.
+            return _hard_split(value, prefix, token_counter, max_tokens)
         # Preserve exact substrings so each emitted piece can map back to its blocks.
         boundaries = [0, *(match.end() for match in re.finditer(separators[level], value)), len(value)]
         result: list[str] = []
@@ -689,6 +752,66 @@ def _split_content(
         return result
 
     return split(content)
+
+
+def _largest_fitting_end(
+    value: str,
+    start: int,
+    prefix: str,
+    token_counter: Callable[[str], int],
+    max_tokens: int,
+) -> int:
+    """Return the largest end > start such that prefix + value[start:end] fits."""
+    lo, hi, best = start + 1, len(value), None
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if token_counter(f"{prefix}{value[start:mid]}") <= max_tokens:
+            best = mid
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    # Even a single character may overflow when the prefix consumes the budget;
+    # emit it anyway rather than looping forever.
+    return best if best is not None else start + 1
+
+
+def _hard_split(
+    value: str,
+    prefix: str,
+    token_counter: Callable[[str], int],
+    max_tokens: int,
+) -> list[str]:
+    pieces: list[str] = []
+    start = 0
+    while start < len(value):
+        end = len(value)
+        if token_counter(f"{prefix}{value[start:]}") > max_tokens:
+            end = _largest_fitting_end(value, start, prefix, token_counter, max_tokens)
+        piece = value[start:end].strip()
+        if piece:
+            pieces.append(piece)
+        start = end
+    return pieces
+
+
+def _truncate_to_tokens(
+    value: str,
+    token_counter: Callable[[str], int],
+    max_tokens: int,
+) -> str:
+    if max_tokens <= 0:
+        return ""
+    if token_counter(value) <= max_tokens:
+        return value
+    lo, hi, best = 1, len(value), 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if token_counter(value[:mid]) <= max_tokens:
+            best = mid
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return value[:best]
 
 
 def _estimate_tokens(text: str) -> int:

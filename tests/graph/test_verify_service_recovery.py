@@ -99,6 +99,36 @@ def test_nontransient_root_with_skipped_claims_does_not_retry(code):
     assert output.recovery_info["stop_reason"] == "NON_RETRYABLE_VERIFY_ERROR"
 
 
+def test_claim_scoped_internal_error_completes_instead_of_error():
+    """A claim-scoped transient internal failure (agent.py boundary) degrades that
+    claim to UNVERIFIED with the execution gate disclosed; the completed draft must
+    not be voided as QA_INTERNAL_ERROR (run 2026-12-30: 1/11 claims hiccuped and the
+    whole answer was lost)."""
+    import json
+
+    class OneClaimFails(FixtureVerifier):
+        def __init__(self):
+            self.calls = 0
+
+        def assess(self, claim, *args):
+            self.calls += 1
+            if self.calls == 2:
+                raise RuntimeError("transient provider hiccup")
+            return super().assess(claim, *args)
+
+    output = run(setup(OneClaimFails()))
+    report = output.verification_report
+    assert output.workflow_status == "COMPLETED"
+    assert report["run_status"] == "PARTIAL"
+    assert output.verification_status == "PARTIAL"
+    assert any(e["code"] == "VERIFY_INTERNAL_ERROR" for e in report["errors"])
+    # Envelope không được chèn lỗi kỹ thuật VERIFY_PARTIAL vào workflow errors
+    assert "VERIFY_PARTIAL" not in (getattr(output, "errors", None) or [])
+    # Claim lỗi được công bố: report errors mang claim_id, không biến mất
+    internal = [e for e in report["errors"] if e["code"] == "VERIFY_INTERNAL_ERROR"]
+    assert internal and internal[0].get("claim_id")
+
+
 def test_real_call_budget_not_treated_as_transient_skip():
     verifier = FailingVerifier()
     output = run(setup(verifier, limits=VerifyLimits(max_calls=2)))

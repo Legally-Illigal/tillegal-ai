@@ -3,10 +3,13 @@
 import asyncio
 import json
 import logging
+import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 from uuid import uuid4
 from zoneinfo import ZoneInfo
+
+from typing import Any
 
 from src.application.dto.chat import ConsultationResponse
 from src.application.services.consultation_errors import (
@@ -19,10 +22,13 @@ from src.application.services.consultation_errors import (
     workflow_failure,
 )
 from src.applications.tillegal.agents.response.renderer import safe_source_url, source_location
+from src.applications.tillegal.agents.verify.integration import SOFT_VERIFY_CODES
 from src.applications.tillegal.agents.verify.temporal import citation_reported_validity, citation_validity
 from src.applications.tillegal.conversation import ContextResolutionError
+from src.application.services.stage_details import build_stage_detail
 from src.applications.tillegal.graphs.display import render_workflow_display
 from src.applications.tillegal.runtime_profile import build_live_workflow, profile_for_mode
+from src.framework.observability.events import log_event
 from src.framework.runtime.execution_context import ExecutionContext
 
 # Graph node name -> (stage key, human label) emitted as SSE "status" events.
@@ -104,6 +110,15 @@ class ChatService:
         try:
             day = day or request.as_of_date or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
             run_id = run_id or "consult-" + uuid4().hex
+            started = time.perf_counter()
+            log_event(
+                "consultation_started",
+                component="consultation.service",
+                run_id=run_id,
+                workflow_mode=request.workflow_mode,
+                input_chars=len(request.prompt),
+                history_turns=len(request.history),
+            )
             context = ExecutionContext(run_id=run_id, request_id=request_id)
             if self.factory is not None:
                 service = self.factory(profile, day, run_id)
@@ -200,6 +215,18 @@ class ChatService:
                             else None,
                         }
                     )
+            stop_reason = output.stop_reason if output else result.resolution.reason_code
+            log_event(
+                "consultation_completed",
+                component="consultation.service",
+                run_id=run_id,
+                duration_ms=round((time.perf_counter() - started) * 1000),
+                workflow_status=result.workflow_status,
+                stop_reason=stop_reason,
+                citation_count=len(citations),
+                verification_status=output.verification_status if output else "NOT_RUN",
+            )
+            verify_report = output.verification_report if output else None
             return ConsultationResponse(
                 content=(
                     render_workflow_display(output, temporal_enabled=profile.check_temporal, web_compatible=True)
@@ -215,9 +242,15 @@ class ChatService:
                 used_history_turns=result.resolution.used_history_turns,
                 verification_status=output.verification_status if output else "NOT_RUN",
                 verification_overall_status=(
-                    output.verification_report["overall_status"] if output and output.verification_report else None
+                    verify_report["overall_status"] if output and verify_report else None
                 ),
-                stop_reason=output.stop_reason if output else result.resolution.reason_code,
+                verification_soft_partial=(
+                    output is not None
+                    and output.verification_status == "PARTIAL"
+                    and verify_report is not None
+                    and not ({e.get("code") for e in verify_report.get("errors", [])} - SOFT_VERIFY_CODES)
+                ),
+                stop_reason=stop_reason,
             )
         except ConsultationExecutionError:
             raise
@@ -262,9 +295,18 @@ class ChatService:
             return
         self.inflight += 1
         queue: asyncio.Queue = asyncio.Queue()
+        run_started = time.perf_counter()
 
         async def progress(node_name, delta):
-            queue.put_nowait(node_name)
+            elapsed_ms = round((time.perf_counter() - run_started) * 1000)
+            log_event(
+                "pipeline_stage",
+                component="consultation.service",
+                run_id=run_id,
+                node=node_name,
+                elapsed_ms=elapsed_ms,
+            )
+            queue.put_nowait((node_name, delta))
 
         exec_task = None
         try:
@@ -283,16 +325,26 @@ class ChatService:
                 self._execute_consultation(request, request_id, profile, progress=progress, day=day, run_id=run_id)
             )
             self.tasks.add(exec_task)
+            detail_plan: Any = None
             while True:
                 getter = asyncio.create_task(queue.get())
                 done, _ = await asyncio.wait({getter, exec_task}, return_when=asyncio.FIRST_COMPLETED)
                 if getter in done:
-                    node_name = getter.result()
+                    node_name, node_delta = getter.result()
                     stage, label = STAGE_LABELS.get(node_name, (node_name, node_name))
-                    yield (
-                        "status",
-                        {"stage": stage, "label": label, "at": datetime.now(UTC).isoformat()},
-                    )
+                    status_payload: dict[str, object] = {
+                        "stage": stage,
+                        "label": label,
+                        "at": datetime.now(UTC).isoformat(),
+                    }
+                    if isinstance(node_delta, dict):
+                        latest_plan = node_delta.get("plan") or node_delta.get("canonical_plan")
+                        if latest_plan is not None:
+                            detail_plan = latest_plan
+                    detail = build_stage_detail(node_name, node_delta, plan=detail_plan)
+                    if detail is not None:
+                        status_payload["detail"] = detail
+                    yield ("status", status_payload)
                 if exec_task in done:
                     getter.cancel()
                     break
@@ -320,5 +372,14 @@ class ChatService:
             self.tasks.discard(exec_task)
             self.inflight -= 1
         done_payload = response.model_dump(mode="json", by_alias=True)
+        log_event(
+            "consultation_stream_completed",
+            component="consultation.service",
+            run_id=run_id,
+            duration_ms=round((time.perf_counter() - run_started) * 1000),
+            workflow_status=response.workflow_status,
+            stop_reason=response.stop_reason,
+            citation_count=len(response.citations),
+        )
         yield ("citations", {"citations": done_payload["citations"]})
         yield ("done", done_payload)

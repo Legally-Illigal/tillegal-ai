@@ -136,43 +136,76 @@ def build_live_workflow(
     from src.multi_round_bootstrap import create_multi_round_workflow
     from src.query_search_bootstrap import create_query_search
 
-    if any(not env.get(name, "").strip() for name in ["GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]):
+    llm_provider = (env.get("LLM_PROVIDER") or "gemini").strip().lower()
+    required_keys = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]
+    required_keys.append("VIETTEL_API_KEY" if llm_provider == "viettel" else "GOOGLE_API_KEY")
+    if any(not env.get(name, "").strip() for name in required_keys):
         raise ValueError("MULTI_ROUND_CONFIGURATION_REQUIRED")
 
     from src.applications.tillegal.agents.query.semantic import SemanticQueryAgent
-    from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion, GenerationBudget
 
-    ledger = GenerationBudget(
-        Path(env.get("GEMINI_BUDGET_LEDGER", run_folder / "generation-budget.json")), max_attempts=20
-    )
-    key = SecretStr(env["GOOGLE_API_KEY"])
+    if llm_provider == "viettel":
+        # Private-capacity OpenAI-compatible gateway: no generation pacing, no
+        # Gemini budget ledger; agents inherit the configured gateway model.
+        # Content audit mirrors BudgetedGeminiCompletion(audit_content=True): one
+        # JSONL line per LLM call (prompt + raw response), under the bind-mounted
+        # logs directory so runs stay inspectable from the host.
+        from src.framework.llm.providers.viettel_adapter import ViettelStructuredCompletion
 
-    # Share pacing across agents and concurrent requests, including direct Judge.
-    from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
+        audit_ledger = Path("logs") / "llm-audit" / f"{run_folder.name}.jsonl"
 
-    batch_pacer = SHARED_BATCH_PACER
+        def completion(stage, output=4096, inputs=8000):
+            return ViettelStructuredCompletion(
+                SecretStr(env["VIETTEL_API_KEY"]),
+                base_url=env.get("VIETTEL_BASE_URL", ""),
+                configured_model=env.get("VIETTEL_MODEL", ""),
+                timeout_seconds=90 if stage != "verify" else 60,
+                max_output_tokens=output,
+                max_retries=int(env.get("VIETTEL_MAX_RETRIES", "1")),
+                audit_content=True,
+                audit_ledger=audit_ledger,
+                stage=stage,
+            )
 
-    def completion(stage, output=4096, inputs=8000):
-        return BudgetedGeminiCompletion(
-            key,
-            ledger,
-            stage=stage,
-            timeout_seconds=90 if stage != "verify" else 60,
-            max_input_tokens=inputs,
-            max_output_tokens=output,
-            audit_content=True,
-            generation_pacer=batch_pacer,
+        query_agent = SemanticQueryAgent(
+            complete=completion("query"),
+            model=env.get("VIETTEL_MODEL", ""),
+            timeout_seconds=95,
         )
+    else:
+        from src.framework.llm.providers.gemini_budgeted import BudgetedGeminiCompletion, GenerationBudget
 
-    query_agent = create_gemini_query_agent(environ=env)
-    query_agent = SemanticQueryAgent(complete=completion("query"), model=query_agent.model, timeout_seconds=95)
+        ledger = GenerationBudget(
+            Path(env.get("GEMINI_BUDGET_LEDGER", run_folder / "generation-budget.json")), max_attempts=20
+        )
+        key = SecretStr(env["GOOGLE_API_KEY"])
+
+        # Share pacing across agents and concurrent requests, including direct Judge.
+        from src.framework.llm.providers.generation_pacing import SHARED_BATCH_PACER
+
+        batch_pacer = SHARED_BATCH_PACER
+
+        def completion(stage, output=4096, inputs=8000):
+            return BudgetedGeminiCompletion(
+                key,
+                ledger,
+                stage=stage,
+                timeout_seconds=90 if stage != "verify" else 60,
+                max_input_tokens=inputs,
+                max_output_tokens=output,
+                audit_content=True,
+                generation_pacer=batch_pacer,
+            )
+
+        query_agent = create_gemini_query_agent(environ=env)
+        query_agent = SemanticQueryAgent(complete=completion("query"), model=query_agent.model, timeout_seconds=95)
     options = SearchOptions(
         mode=profile.retrieval_mode,
         top_k=profile.top_k,
         as_of_date=as_of_date,
         allowed_usage_policies=("EXPERIMENTAL_ONLY",),
     )
-    if retrieval_service is None or profile.retrieval_mode == "hybrid":
+    if retrieval_service is None:
         dense_path = Path(profile.dense_model_path) if profile.dense_model_path else None
         if profile.retrieval_mode == "hybrid" and dense_path is None:
             raise ValueError("ORCHESTRATOR_HYBRID_DENSE_MODEL_REQUIRED")
@@ -180,7 +213,14 @@ def build_live_workflow(
         if profile.rerank_enabled:
             from src.applications.tillegal.retrieval.reranking_models import RerankConfig
 
-            rerank_config = RerankConfig(enabled=True, candidate_pool=50)
+            if not profile.rerank_model_path:
+                raise ValueError("ORCHESTRATOR_RERANK_MODEL_PATH_REQUIRED")
+            rerank_config = RerankConfig(
+                enabled=True,
+                # Keep in sync with bootstrap.py: wide pool keeps rerank recall high.
+                candidate_pool=20,
+                model_path=Path(profile.rerank_model_path),
+            )
         pipeline = create_query_search(
             settings.supabase,
             options,
@@ -193,6 +233,7 @@ def build_live_workflow(
             search_timeout_seconds=profile.search_timeout_seconds,
         )
     else:
+        # Shared startup service: dense/rerank models stay warm across requests.
         from src.query_search_bootstrap import QuerySearch
 
         pipeline = QuerySearch(retrieval_service, options, query_agent, profile.search_timeout_seconds)

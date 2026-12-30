@@ -94,7 +94,11 @@ class LangGraphSettings(StrictConfig):
 
 class VbplCrawlSettings(StrictConfig):
     api_worker_enabled: bool = True
-    search_action_id: str = Field(default="c529d164f28418e5898a834422629e64c6816af1", pattern=r"^[a-f0-9]{40}$")
+    search_action_id: str = Field(
+        default="409f33adb14770dd050353aa51175adfc249f963bd",
+        # Next.js server action IDs: 40 chars on older deployments, 42 on current ones.
+        pattern=r"^[a-f0-9]{40,42}$",
+    )
     max_sitemap_size_mb: int = Field(default=10, ge=1)
     max_sitemap_count: int = Field(default=100, ge=1)
     sitemap_timeout_seconds: float = Field(default=45, gt=0)
@@ -105,9 +109,13 @@ class VbplCrawlSettings(StrictConfig):
     page_timeout_seconds: float = Field(default=45, gt=0)
     attachment_timeout_seconds: float = Field(default=90, gt=0)
     doc_conversion_timeout_seconds: float = Field(default=60, gt=0)
+    docker_parser_enabled: bool = False
+    docker_parser_image: str = "vbpl-parser:1.0"
+    docker_parser_timeout_seconds: float = Field(default=240, gt=0)
     worker_poll_interval_seconds: float = Field(default=5, gt=0)
     worker_lease_seconds: int = Field(default=180, ge=1)
     worker_heartbeat_interval_seconds: float = Field(default=45, gt=0)
+    checkpoint_interval_seconds: float = Field(default=30, gt=0)
     chunk_max_tokens: int = Field(default=480, ge=16, le=512)
     embedding_batch_size: int = Field(default=32, ge=1, le=256)
 
@@ -124,13 +132,13 @@ class OrchestratorSettings(StrictConfig):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
     profile: Literal["full", "lean"] = "full"
     retrieval_mode: Literal["bm25", "hybrid"] = "bm25"
-    judge_input_token_limit: int = Field(default=15000, ge=8000, le=16000, strict=True)
+    judge_input_token_limit: int = Field(default=15000, ge=8000, le=65536, strict=True)
     judge_batch_max_overlap_tokens: int = Field(default=2000, ge=0, le=8000, strict=True)
     judge_batch_max_cross_checks: int = Field(default=8, ge=1, le=16, strict=True)
     judge_batch_max_cross_requests: int = Field(default=4, ge=0, le=8, strict=True)
     judge_context_mode: Literal["selection", "batch"] = "batch"
     judge_context_pack_enabled: bool = Field(default=False, strict=True)
-    judge_pack_reserve_tokens: int = Field(default=512, ge=0, le=15999, strict=True)
+    judge_pack_reserve_tokens: int = Field(default=512, ge=0, le=65535, strict=True)
     judge_pack_max_counts: int = Field(default=12, ge=2, le=32, strict=True)
     judge_pack_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
     retrieval_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
@@ -156,6 +164,7 @@ class OrchestratorSettings(StrictConfig):
     verify_max_concurrency: int = Field(default=1, ge=1, le=16, strict=True)
     dense_model_path: str | None = None
     rerank_enabled: bool = Field(default=False, strict=True)
+    rerank_model_path: str | None = None
 
     @model_validator(mode="after")
     def feature_dependencies(self):
@@ -175,9 +184,12 @@ class OrchestratorSettings(StrictConfig):
 # Verify/repair/refine are LLM-only stages, so lean disables them outright;
 # citation grounding is still preserved because Summary only receives
 # usable_evidence_ids approved by the Judge.
+# max_judge_retries=1: guided decoding still cannot enforce cross-field
+# consistency (evidence id references), and GLM behind vLLM batching is
+# occasionally inconsistent at temp=0; one contract-feedback retry recovers it.
 LEAN_ORCHESTRATOR_OVERRIDES: dict[str, object] = {
     "max_search_rounds": 1,
-    "max_judge_retries": 0,
+    "max_judge_retries": 1,
     "max_summary_retries": 0,
     "no_progress_patience": 1,
     "max_draft_revisions": 0,
@@ -292,6 +304,7 @@ def load_settings(
         "VBPL_WORKER_POLL_INTERVAL_SECONDS": "worker_poll_interval_seconds",
         "VBPL_WORKER_LEASE_SECONDS": "worker_lease_seconds",
         "VBPL_WORKER_HEARTBEAT_INTERVAL_SECONDS": "worker_heartbeat_interval_seconds",
+        "VBPL_CHECKPOINT_INTERVAL_SECONDS": "checkpoint_interval_seconds",
         "VBPL_CHUNK_MAX_TOKENS": "chunk_max_tokens",
         "VBPL_EMBEDDING_BATCH_SIZE": "embedding_batch_size",
     }

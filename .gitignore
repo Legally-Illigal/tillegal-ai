@@ -239,3 +239,7 @@ tests/evaluation/results/
 
 # Local diagnostics and run artifacts (regenerable)
 tmp/
+logs/
+
+# Local ML model checkpoints (provisioned from HF cache, not committed)
+.models/

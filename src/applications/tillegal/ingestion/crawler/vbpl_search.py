@@ -37,6 +37,26 @@ def search_payload(start: date, end: date, page: int, size: int = 10) -> list[di
     ]
 
 
+def _action_result(records: dict[str, object], root: object) -> dict[str, object] | None:
+    """Locate the flight record holding the action result.
+
+    Older VBPL deployments expose record 0 as a list of ``$@`` references; the
+    current deployment exposes it as a dict (``{"a": "$@1", ...}``). Both
+    shapes must resolve to the record containing the search ``items``.
+    """
+    candidates: list[object] = []
+    if isinstance(root, list):
+        candidates.extend(root)
+    elif isinstance(root, dict):
+        candidates.extend(root.values())
+    for candidate in candidates:
+        if isinstance(candidate, str) and candidate.startswith("$@"):
+            result = records.get(candidate[2:])
+            if isinstance(result, dict) and isinstance(result.get("items"), list):
+                return result
+    return None
+
+
 def parse_search_response(body: str, start: date, end: date, page: int, size: int = 10) -> SearchPage:
     # Flight record 0 references the action result; other records can contain UI data.
     records = {}
@@ -47,13 +67,9 @@ def parse_search_response(body: str, start: date, end: date, page: int, size: in
                 records[key] = json.loads(value)
             except json.JSONDecodeError:
                 continue
-    root = records.get("0")
-    reference = root[0] if isinstance(root, list) and root else None
-    if not isinstance(reference, str) or not reference.startswith("$@"):
+    result = _action_result(records, records.get("0"))
+    if result is None:
         raise ValueError("Unrecognized VBPL action response; verify Next-Action configuration")
-    result = records.get(reference[2:])
-    if not isinstance(result, dict) or not isinstance(result.get("items"), list):
-        raise ValueError("VBPL action returned no search result")
     total = result.get("total")
     items = result["items"]
     if type(total) is not int or total < 0 or result.get("pageNumber") != page:

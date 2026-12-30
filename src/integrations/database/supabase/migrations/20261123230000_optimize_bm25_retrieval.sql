@@ -1,4 +1,4 @@
-﻿-- Versioned shared DB contract; do not auto-deploy. Candidate cap occurs BEFORE eligibility.
+-- Versioned shared DB contract; do not auto-deploy. Candidate cap occurs BEFORE eligibility.
 CREATE OR REPLACE FUNCTION public.search_sparse_legal_chunks(p_terms text[], p_sparse_index_name text, p_top_k integer, p_as_of_date date, p_usage_policies text[])
  RETURNS TABLE(retrieval_chunk_id uuid, score double precision)
  LANGUAGE sql

@@ -76,8 +76,16 @@ def test_no_provider_on_error_or_no_usable(status):
     assert r["status"] == ("ERROR" if status == "ERROR" else "ABSTAINED_UNVERIFIED")
 
 
-@pytest.mark.parametrize("kind", ["foreign", "url", "marker", "mapping", "application"])
-def test_invalid_model_content(kind):
+@pytest.mark.parametrize(
+    "kind,expected",
+    [
+        ("foreign", "ABSTAINED_UNVERIFIED"),
+        ("url", "ERROR"),
+        ("marker", "ERROR"),
+        ("mapping", "ABSTAINED_UNVERIFIED"),
+    ],
+)
+def test_invalid_model_content(kind, expected):
     v = value("INSUFFICIENT")
     o = output(v)
     if kind == "foreign":
@@ -88,9 +96,22 @@ def test_invalid_model_content(kind):
         o["units"][0]["text"] = "Citation [R1]"
     if kind == "mapping":
         o["units"][0]["issue_ids"] = ["foreign"]
-    if kind == "application":
-        o["units"][0]["statement_type"] = "application"
-    assert SummaryAgent(FixtureSummaryProvider(o)).summarize(v)["status"] == "ERROR"
+    # Foreign references/mappings are deterministically dropped (never
+    # published); URL/marker content has no safe repair and fails the run.
+    assert SummaryAgent(FixtureSummaryProvider(o)).summarize(v)["status"] == expected
+
+
+def test_invalid_application_label_is_salvaged_not_published():
+    """An application-labelled unit on a partially-covered issue is salvaged:
+    verbatim text is relabelled, non-verbatim text is dropped — content is
+    never published with the invalid label."""
+    v = value("INSUFFICIENT")
+    dropped = output(v)
+    dropped["units"][0]["statement_type"] = "application"
+    dropped["units"][0]["text"] = " diễn giải ngoài nguồn "  # not verbatim anywhere
+    r = SummaryAgent(FixtureSummaryProvider(dropped)).summarize(v)
+    assert r["status"] == "ABSTAINED_UNVERIFIED"
+    assert r["answer_draft"] is None or not r["answer_draft"].get("units")
 
 
 def test_tampered_mapping_and_schema():
@@ -185,5 +206,8 @@ def test_actual_issue_evidence_mismatch():
     v["carrier"]["judge_result"] = deepcopy(v["judge_result"])
     o = output(v)
     o["units"][0]["evidence_ids"] = [eid]
+    # Salvage drops the unverifiable mapping instead of failing the run; the
+    # mismatched claim is never published.
     r = SummaryAgent(FixtureSummaryProvider(o)).summarize(v)
-    assert r["error"]["code"] == "SUMMARY_ISSUE_EVIDENCE_MAPPING_MISMATCH"
+    assert r["status"] == "ABSTAINED_UNVERIFIED"
+    assert not (r.get("answer_draft") or {}).get("units")

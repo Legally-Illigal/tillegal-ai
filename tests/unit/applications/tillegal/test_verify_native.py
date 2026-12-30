@@ -149,7 +149,9 @@ def test_reject_unsupported(obj):
 
 
 def test_size_and_detached_json():
+    from src.applications.tillegal.agents.verify.binding import MAX_BYTES
+
     with pytest.raises(VerifyError):
-        strict_loads('"' + "x" * 2500000 + '"')
+        strict_loads('"' + "x" * (MAX_BYTES + 1) + '"')
     s, c = bundle()
     assert bind_native(json.dumps(s), c).summary() == s

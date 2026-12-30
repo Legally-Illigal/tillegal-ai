@@ -170,7 +170,7 @@ def test_verify_partial_provider_503_is_not_success(caplog):
     assert event["run_id"] == body["run_id"] and event["code"] == body["error"]["code"]
 
 
-def test_bad_summary_reference_is_502():
+def test_bad_summary_reference_is_salvaged():
     from examples.orchestrator_multiround_offline import FixtureSummary
 
     class Bad(FixtureSummary):
@@ -181,8 +181,9 @@ def test_bad_summary_reference_is_502():
 
     with TestClient(app_for(fixture_service(summary_provider=Bad()))) as client:
         response = client.post("/consultation", json={"prompt": question()}, headers=HEADERS)
-    assert response.status_code == 502
-    assert response.json()["error"]["code"] == "QA_UPSTREAM_INVALID_OUTPUT"
+    # The invalid unit is dropped deterministically (never published) instead of
+    # failing the whole run as an upstream error.
+    assert response.status_code == 200
     assert "FOREIGN_REFERENCE" not in response.text
 
 
@@ -415,6 +416,27 @@ def test_success_dto_rejects_technical_verify_errors():
     }
     with pytest.raises(ValidationError):
         ConsultationResponse.model_validate(example)
+
+
+def test_success_dto_accepts_soft_partial_verify():
+    """Soft-partial verify (budget/deadline/scan-cap) completes with a usable draft."""
+    example = {
+        "content": "draft",
+        "request_id": "r",
+        "run_id": "run",
+        "as_of_date": "2026-11-30",
+        "workflow_status": "COMPLETED",
+        "history_used": False,
+        "used_history_turns": [],
+        "verification_status": "PARTIAL",
+        "verification_soft_partial": True,
+        "stop_reason": "search_budget_exhausted",
+    }
+    response = ConsultationResponse.model_validate(example)
+    assert response.verification_soft_partial is True
+    # ERROR (kỹ thuật thật) vẫn bị chặn dù gắn cờ soft-partial
+    with pytest.raises(ValidationError):
+        ConsultationResponse.model_validate({**example, "verification_status": "ERROR"})
 
 
 @pytest.mark.parametrize("code", ["GEMINI_HTTP_408", "GEMINI_HTTP_504"])

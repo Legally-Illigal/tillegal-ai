@@ -371,7 +371,11 @@ def validate_output(value, judge_input):
         raise JudgeError("INVALID_OUTPUT_CONSISTENCY")
     full = all(c["coverage"] == "full" for c in value["issue_checks"])
     if status == "SUFFICIENT":
-        if not full or value["missing_items"] or value["next_queries"] or used != referenced:
+        # used ⊆ referenced is enforced above: every usable evidence was cited
+        # with full coverage, so omitting a cited evidence from the list merely
+        # excludes it from the summary (safe); demanding exact equality made the
+        # model fail the run by duplicating the list imperfectly.
+        if not full or value["missing_items"] or value["next_queries"]:
             raise JudgeError("INVALID_OUTPUT_CONSISTENCY")
     elif full or not value["missing_items"]:
         raise JudgeError("INVALID_OUTPUT_CONSISTENCY")

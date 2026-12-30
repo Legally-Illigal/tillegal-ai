@@ -93,12 +93,18 @@ def validate_report_content(summary, report):
             and list(claim_report.original_citation_ids) == original["citation_ids"],
             "VERIFY_REPORT_ORIGINAL_CLAIM_MISMATCH",
         )
-        require(set(claim_report.pairs) == set(original["citation_ids"]), "VERIFY_REPORT_PAIR_COVERAGE")
+        # The context scan cap bounds a claim's evaluated citations to a prefix of
+        # citation_ids (VERIFY_CITATION_SCAN_CAP); pairs cover exactly that subset.
+        require(
+            claim_report.pairs
+            and list(claim_report.pairs) == list(original["citation_ids"][: len(claim_report.pairs)]),
+            "VERIFY_REPORT_PAIR_COVERAGE",
+        )
         contexts = tuple(c for c in report.context_manifest if c.claim_id == claim_report.claim_id)
         technical = bool(claim_report.errors)
         pairs = {}
         supported_seen = False
-        for rid in original["citation_ids"]:
+        for rid in claim_report.pairs:
             pair = claim_report.pairs[rid]
             require(
                 set(pair)

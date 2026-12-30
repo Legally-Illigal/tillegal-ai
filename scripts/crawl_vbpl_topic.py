@@ -146,13 +146,21 @@ def fetch_vbpl_topic_page(
                 continue
 
     root = records.get("0")
-    reference = root[0] if isinstance(root, list) and root else None
-    if not isinstance(reference, str) or not reference.startswith("$@"):
+    result: object = None
+    candidates: list[object] = []
+    if isinstance(root, list):
+        candidates.extend(root)
+    elif isinstance(root, dict):
+        # Newer VBPL deployments expose record 0 as a dict (e.g. {"a": "$@1", ...}).
+        candidates.extend(root.values())
+    for candidate in candidates:
+        if isinstance(candidate, str) and candidate.startswith("$@"):
+            resolved = records.get(candidate[2:])
+            if isinstance(resolved, dict) and isinstance(resolved.get("items"), list):
+                result = resolved
+                break
+    if not isinstance(result, dict):
         raise ValueError("Unrecognized VBPL server action response; verify VBPL_SEARCH_ACTION_ID in .env")
-
-    result = records.get(reference[2:])
-    if not isinstance(result, dict) or not isinstance(result.get("items"), list):
-        raise ValueError("VBPL action returned no search result structure")
 
     total = int(result.get("total", 0))
     items = list(result.get("items", []))

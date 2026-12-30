@@ -164,6 +164,28 @@ def test_find_file_list_action_from_public_bundle() -> None:
     assert found == action_id
 
 
+def test_find_file_list_action_from_named_server_action_reference() -> None:
+    # Current VBPL bundles declare actions via createServerReference with a
+    # 42-char id and the action name as the last argument.
+    action_id = "6060648863201a6ffd98303495e329d4db0d549d8e"
+    bundle = (
+        'var m=(0,c.createServerReference)("40f4a89e45ee8a778d2ad748273dfc51138fa10fae",'
+        'c.callServer,void 0,c.findSourceMapURL,"exportDocuments"),'
+        f'g=(0,c.createServerReference)("{action_id}",'
+        'c.callServer,void 0,c.findSourceMapURL,"getDownloadFiles");'
+    )
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, text=bundle))
+
+    with httpx.Client(transport=transport) as client:
+        found = _find_file_list_action(
+            client,
+            '<html><script src="/_next/static/chunks/files.js"></script></html>',
+            "https://vbpl.vn/van-ban/chi-tiet/document--164372",
+        )
+
+    assert found == action_id
+
+
 def test_parse_action_attachments_returns_metadata_without_signed_url() -> None:
     response = (
         '0:["$@1",["build",null]]\n'

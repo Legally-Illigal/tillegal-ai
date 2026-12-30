@@ -76,7 +76,7 @@ def test_missing_article_keeps_only_stored_navigation_not_body_reference():
     )
     assert source_location(citation) == []
     assert source_scope(citation) == ["Chương II", "Mục 1"]
-    assert "Chương II; Mục 1 — chưa xác định điều/khoản/điểm" in text
+    assert "Chương II; Mục 1" in text and "chưa xác định" not in text
     assert "Điều 12" not in text and "Khoản 7" not in text
     assert citation == before
 

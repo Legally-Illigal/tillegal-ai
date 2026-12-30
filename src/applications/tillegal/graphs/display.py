@@ -88,7 +88,18 @@ def render_workflow_display(output, *, temporal_enabled=None, web_compatible=Fal
         c["verification_status"] == "INVALID" or c.get("content_supported") is False for c in report["claim_reports"]
     ):
         lines.append("Lưu ý: bản nháp còn nội dung chưa được nguồn hỗ trợ đầy đủ hoặc có lỗi kiểm chứng.")
-    lines += ["Câu trả lời", answer_text(summary) or "Chưa có đủ căn cứ để tạo câu trả lời."]
+    answer = answer_text(summary)
+    if answer:
+        lines += ["Câu trả lời", answer]
+    else:
+        # Abstain: invite missing context instead of a bare refusal; the
+        # limitations section below still lists the specific evidence gaps.
+        lines += [
+            "Câu trả lời",
+            "Chưa tìm thấy căn cứ trực tiếp trong kho văn bản để trả lời câu hỏi này. "
+            "Bạn bổ sung thêm chi tiết về tình huống (đối tượng liên quan, quyền đang quan tâm, "
+            "bối cảnh áp dụng hoặc thời điểm) thì tôi sẽ tra cứu và tư vấn chính xác hơn.",
+        ]
     if any(c.get("source_metadata", {}).get("document_lookup_scope") for c in summary.get("citations", [])):
         lines.insert(
             0,
